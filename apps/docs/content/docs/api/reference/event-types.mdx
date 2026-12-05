@@ -1,0 +1,62 @@
+---
+title: "Tipos de evento"
+description: "Los eventos que Olibia entrega por webhook y guarda en el diario de eventos, y la forma de cada entrega."
+reference: "event-types"
+---
+
+{/* Generado por `pnpm --filter docs gen:api` a partir de openapi/olibia-v1.openapi.yaml. No lo edites a mano. */}
+
+## Tipos de evento [#tipos]
+
+La versión 1 tiene 40 tipos de evento, en 18 familias. Se pueden sumar tipos nuevos sin cambiar de versión: ignora los que no conozcas.
+
+| Tipo | Cuándo se entrega |
+| --- | --- |
+| `record.created` | Se creó un registro. |
+| `record.updated` | Cambió alguna propiedad de un registro. `changes` trae el valor anterior y el nuevo de cada una. |
+| `record.archived` | Se archivó un registro. |
+| `record.restored` | Se restauró un registro archivado. |
+| `record.merged` | Un registro se combinó en otro. |
+| `record.purged` | Un registro se borró para siempre. Solo trae su id, su objeto y la fecha. |
+| `record.stage_changed` | Un registro cambió de etapa. |
+| `relation.linked` | Dos registros quedaron vinculados por una relación. |
+| `relation.unlinked` | Dos registros dejaron de estar vinculados. |
+| `note.created` | Se dejó una nota en un registro. |
+| `note.updated` | Cambió una nota. |
+| `note.deleted` | Se borró una nota. |
+| `task.created` | Se creó una tarea. |
+| `task.updated` | Cambió una tarea. |
+| `task.completed` | Se completó una tarea. |
+| `task.deleted` | Se borró una tarea. |
+| `comment.created` | Se comentó una nota, una tarea o un registro. |
+| `email.sent` | Salió un correo. |
+| `email.received` | Llegó un correo. |
+| `call.logged` | Se registró una llamada. |
+| `meeting.created` | Se creó una reunión. |
+| `meeting.updated` | Cambió una reunión. |
+| `whatsapp.message.sent` | Salió un mensaje de WhatsApp. |
+| `whatsapp.message.received` | Llegó un mensaje de WhatsApp. |
+| `form.submitted` | Llegó un envío a un formulario. |
+| `workflow.run.completed` | Terminó bien una corrida de un workflow. |
+| `workflow.run.failed` | Falló una corrida de un workflow. |
+| `action.run.completed` | Terminó la ejecución de una acción. |
+| `object.created` | Se creó un objeto. |
+| `object.updated` | Cambió un objeto. |
+| `attribute.created` | Se creó una propiedad. |
+| `attribute.updated` | Cambió una propiedad. |
+| `attribute.archived` | Se archivó una propiedad. |
+| `member.added` | Entró una persona al espacio. |
+| `member.removed` | Salió una persona del espacio. |
+| `app.published` | Se publicó una app o una versión de una app. |
+| `app.installed` | Se instaló una app en el espacio. |
+| `app.uninstalled` | Se desinstaló una app del espacio. |
+| `import.completed` | Terminó una importación. |
+| `export.completed` | Terminó una exportación. |
+
+<ApiOperation id="receiveOlibiaEvent">
+
+## La entrega de un evento a tu URL [#receiveOlibiaEvent]
+
+</ApiOperation>
+
+Lee más en [Webhooks y eventos](/api/webhooks-and-events).

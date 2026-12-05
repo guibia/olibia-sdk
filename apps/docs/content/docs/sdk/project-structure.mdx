@@ -1,0 +1,181 @@
+---
+title: Estructura del proyecto
+description: "Una app del SDK se descubre por sus carpetas: cada archivo en su lugar declara una página, una extensión, los ajustes o una función de servidor."
+short: Qué va en cada carpeta y qué declara cada archivo
+---
+
+## Resumen
+
+Una app no tiene un manifiesto escrito a mano. El comando `olibia` recorre las carpetas del proyecto y arma la descripción de la app: qué lugares tiene, en qué objetos aparecen, qué permisos pide y a dónde puede salir.
+
+Por eso las carpetas y los nombres de archivo son fijos. Un archivo fuera de su lugar no se ignora: `olibia validate` lo señala.
+
+## Las carpetas
+
+Una app recién creada se ve así:
+
+```text
+seguimiento/
+├── olibia.config.ts
+├── package.json
+├── tsconfig.json
+├── AGENTS.md
+├── CLAUDE.md
+├── .mcp.json
+├── .cursor/mcp.json
+├── .claude/skills/olibia-apps/SKILL.md
+├── .github/workflows/olibia.yml
+└── src/
+    └── app/
+        ├── pages/
+        │   └── inicio/page.tsx
+        └── extensions/
+            └── corregir-nombre/
+                ├── extension.tsx
+                └── rename-dialog.tsx
+```
+
+| Carpeta o archivo | Qué declara |
+| --- | --- |
+| `olibia.config.ts` | El nombre de la app, su ícono, los alcances que pide, los hosts a los que puede salir y sus conexiones |
+| `src/app/pages/<slug>/page.tsx` | Una página en el menú **Apps**. El nombre de la carpeta es el final de su dirección. Las páginas no se anidan |
+| `src/app/extensions/<carpeta>/extension.tsx` | Una extensión: una pestaña, un widget, una acción o un comando |
+| `src/app/settings/schema.ts` y `page.tsx` | Los ajustes de la app en un espacio, y su página |
+| `src/**/*.server.ts` | Una función que corre en el servidor |
+| `package.json` | La versión de la app, en `version` |
+
+Lo demás es tuyo. Junto a un `extension.tsx` puedes poner los componentes que usa, y el código compartido va donde quieras dentro de `src`.
+
+Los archivos de un agente (`AGENTS.md`, `CLAUDE.md`, `.mcp.json`, `.cursor/mcp.json` y el skill) se explican en [Construir con agentes](/ai/building-with-agents). El flujo de GitHub Actions, en [Publicar desde CI](/sdk/publish/ci).
+
+## La configuración [#configuracion]
+
+`olibia.config.ts` exporta por defecto lo que devuelve `defineConfig`. Son valores fijos: el comando los copia a la descripción de la app y quien administra los ve antes de aceptarla.
+
+Esta es la configuración de Cobranza, la app de ejemplo del SDK:
+
+```ts title="olibia.config.ts"
+import { defineConfig } from 'olibia';
+
+export default defineConfig({
+  slug: 'cobranza',
+  name: 'Cobranza',
+  description: 'Seguimiento de cobro: cartera por etapa, acuerdos de pago y saldo de cada empresa',
+  icon: { name: 'wallet', color: 'success' },
+
+  // Lee y cambia negocios y empresas, siempre con los permisos de quien mira.
+  scopes: ['records:read', 'records:write'],
+
+  permittedHosts: {
+    // La llamada firmada que trae el saldo de una empresa (src/lib/erp.ts).
+    fetch: ['https://erp.example.com/api/'],
+    images: [],
+    // El enlace «Abrir en el ERP» del widget de saldo.
+    links: ['https://erp.example.com/']
+  },
+
+  // La credencial del ERP se carga en Olibia. En desarrollo va en `.env.local`,
+  // como `OLIBIA_CONNECTION_ERP=...`.
+  connections: [{ key: 'erp', label: 'ERP', kind: 'secret', scope: 'workspace' }]
+});
+```
+
+| Opción | Qué es |
+| --- | --- |
+| `slug` | El nombre corto. Identifica la app y no cambia nunca. En minúsculas, con números y guiones, de 3 a 40 caracteres |
+| `name` | El nombre que ve la persona |
+| `description` | Una frase que dice para qué sirve. Opcional |
+| `icon` | El ícono de la app: un nombre y, si quieres, un color. Opcional |
+| `scopes` | Los alcances que pide la app. Solo recortan lo que la persona ya puede: nunca le dan acceso a algo que no tenía |
+| `permittedHosts.fetch` | A dónde puede hacer llamadas firmadas |
+| `permittedHosts.images` | De dónde puede mostrar imágenes |
+| `permittedHosts.links` | A dónde pueden llevar sus enlaces |
+| `connections` | Las credenciales que necesita. Se declaran aquí; el valor se carga en Olibia |
+
+Cada host va como `https://host` o `https://host/prefijo`, sin comodines y sin `localhost`. Una opción que no existe se ignora, y `olibia validate` lo avisa.
+
+Los alcances son los mismos de la API. Lee más en [Autenticación](/api/authentication) y en [Conexiones](/sdk/connections).
+
+<Note>
+Agregar un alcance, un host o una conexión cambia lo que la app le pide a quien la instala. Una versión que pide más espera la aprobación de quien administra.
+</Note>
+
+## Los imports
+
+El paquete `olibia` tiene tres entradas, una por cada lugar donde corre el código:
+
+| Import | Para qué |
+| --- | --- |
+| `olibia` | Declarar: `Extensions`, `Settings`, `defineConfig` y los errores |
+| `olibia/client` | Componentes, hooks, diálogos, formularios, datos y navegación |
+| `olibia/server` | Lo que usa una función de servidor. Solo dentro de un archivo `*.server.ts` |
+
+Para pruebas hay una cuarta, `olibia/testing`, que pinta una app sin navegador y sin Olibia.
+
+## Lo que el código no puede usar [#limites]
+
+La app corre aislada dentro de Olibia: no tiene página, ni red, ni almacenamiento propios.
+
+- Sin HTML ni CSS. Nada de `<div>`, clases, colores ni tamaños: la interfaz se describe con los [componentes](/sdk/components).
+- Sin `document`, `window`, `localStorage` ni `sessionStorage`. Para guardar algo por espacio están los [ajustes](/sdk/places/settings).
+- Sin `fetch` global. Para salir hay dos caminos: una [llamada firmada](/sdk/server/signed-requests) o una [función de servidor](/sdk/server/functions).
+- Sin `alert`, `confirm` ni `prompt` del navegador. Los [diálogos y avisos](/sdk/dialogs-and-toasts) se importan de `olibia/client`.
+- Sin `eval` ni `new Function`.
+- `react` y `olibia` no se empaquetan: los pone Olibia. No agregues `react-dom` ni librerías que dependan de él.
+
+El `tsconfig.json` de la plantilla hace que casi todo esto falle al compilar: con `types: ["olibia/globals"]`, el código solo ve lo que existe dentro de Olibia.
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "types": ["olibia/globals"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src", "olibia.config.ts", ".olibia/*.d.ts"]
+}
+```
+
+## Valores literales [#literales]
+
+En una extensión, `type`, `id`, `label`, `icon` y `objects` van escritos como textos literales. El comando los lee sin ejecutar el código, así que no pueden venir de una variable ni de una función.
+
+El `id` de una extensión identifica al lugar entre versiones. Un `id` nuevo es un lugar nuevo: pierde la posición que quien administra le dio en la ficha.
+
+## Los tipos generados
+
+Al compilar, el comando escribe `.olibia/register.d.ts` con los nombres de las páginas y los ids de las pestañas de la app:
+
+```ts title=".olibia/register.d.ts"
+// Generado por olibia. No se edita: sale de las carpetas de src/app.
+import 'olibia';
+
+declare module 'olibia' {
+  interface Register {
+    pageSlug: "resumen";
+    recordTabId: "cobranza";
+  }
+}
+```
+
+Con ese archivo, un destino que no existe falla al compilar: `Destinations.appPage('otra')` es un error de tipos. La carpeta `.olibia` es del comando y no va al repositorio.
+
+## Topes
+
+| Qué | Tope |
+| --- | --- |
+| Lugares de una app | 50, de los cuales hasta 20 páginas |
+| Funciones de servidor | 100 |
+| Código de la app | 2 MB |
+| Paquete `.olibia` | 3 MB |
+
+Lee más en [Lugares](/sdk/places) y en [CLI](/sdk/cli).

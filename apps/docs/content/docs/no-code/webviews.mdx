@@ -1,0 +1,177 @@
+---
+title: Webviews
+description: Una webview es una web de tu equipo que se muestra dentro de Olibia y sabe quién la está usando.
+short: Muestra una web de tu equipo dentro de Olibia
+---
+
+<Hero alt="Una consola de créditos abierta dentro de Olibia, con la barra que dice Conectada a Olibia y un saludo a la persona que la mira.">
+  <WebviewFigure />
+</Hero>
+
+## Resumen
+
+Muchos equipos tienen webs propias, como una consola de créditos o un tablero de medidores, que viven fuera de Olibia: otra pestaña, otro inicio de sesión y ninguna idea de qué registro estaba mirando la persona.
+
+Como webview, esa web se abre desde el menú **Apps** o dentro de un registro. No es un marco suelto: Olibia le dice quién la está mirando, la web puede pedirle cosas a Olibia y, con el token de sesión, tu backend puede verificar quién es antes de dejarle hacer algo.
+
+<Note>
+El contexto, los avisos y la navegación ya funcionan. El token de sesión firmado llega en la siguiente etapa. Hasta entonces, `Olibia.getSessionToken()` responde con el error `session_token_unavailable`.
+</Note>
+
+## Agregar una webview
+
+Hay dos formas de agregar una web:
+
+- Una URL que tú hospedas, como `https://app.tuempresa.com/olibia`.
+- Un archivo HTML que subes: una sola página, de hasta 512 KB.
+
+Para agregarla necesitas poder gestionar la configuración.
+
+<Steps>
+
+1. En el menú **Apps**, elige **Agregar**.
+2. En **Origen**, pega la URL o sube el archivo HTML. Ponle un nombre y un ícono.
+3. En **Conexión**, elige qué datos de la persona recibe tu web y copia el fragmento para pegar en tu página.
+4. En **Acceso**, elige quién ve la app.
+
+</Steps>
+
+La app se abre a pantalla completa, con una barra que dice **Conectada a Olibia** o **Vista externa**.
+
+### Dentro de un registro
+
+Una webview también puede ser una pestaña de la ficha.
+
+<Steps>
+
+1. Abre la **Apariencia** del objeto y, en la barra de pestañas, elige **Agregar** y después **App webview**.
+2. Elige la app, el nombre y el ícono de la pestaña.
+3. En **Conexión > Datos del registro**, elige qué propiedades del registro abierto recibe tu web.
+4. Si la pestaña solo debe verse en algunos registros, define la condición en la lógica condicional.
+
+</Steps>
+
+Una app creada para la pestaña de un registro no aparece en el menú **Apps**. Si la app deja de existir, la pestaña muestra «Esta app ya no está disponible».
+
+## Conectar tu web
+
+En una web por URL, carga el SDK y saluda:
+
+```html title="index.html"
+<script src="https://<tu-olibia>/embed/olibia-embed.v1.js"></script>
+<script>
+  Olibia.ready().then(function (context) {
+    console.log('Quién mira:', context.user.id);
+    console.log('Espacio:', context.workspace.id);
+  });
+</script>
+```
+
+En un archivo HTML subido, Olibia carga el SDK por ti. Usa `Olibia` directamente, sin la primera línea.
+
+Cuando tu web saluda, la barra de la app pasa de **Vista externa** a **Conectada a Olibia**.
+
+## El contexto
+
+`Olibia.ready()` y `Olibia.getContext()` devuelven el contexto:
+
+```json title="Contexto"
+{
+  "version": 1,
+  "app": { "id": "…", "name": "Consola de créditos" },
+  "user": {
+    "id": "…",
+    "email": "ana@empresa.com",
+    "name": "Ana",
+    "role": "sales",
+    "teamIds": ["…"]
+  },
+  "workspace": { "id": "…" },
+  "placement": "app.full_page",
+  "record": { "objectKey": "company", "recordId": "…", "values": { "nit": "900123456" } },
+  "theme": "light",
+  "locale": "es"
+}
+```
+
+- `user.id` y `workspace.id` van siempre. El correo, el nombre, el rol y los equipos van solo si quien configuró la app los encendió en **Conexión**.
+- `record` viene solo cuando la app está dentro de un registro. `values` trae, por su nombre interno, las propiedades que se eligieron en **Conexión > Datos del registro**, y solo las que quien mira puede ver. Si llegan después de `ready`, llega también un `contextChanged`.
+- `placement` dice dónde está montada la app: `app.full_page` o `record.tab`.
+
+## Lo que tu web le puede pedir a Olibia
+
+| Método | Qué hace |
+| --- | --- |
+| `Olibia.ready()` | Conecta y devuelve el contexto |
+| `Olibia.getContext()` | Devuelve el contexto actual |
+| `Olibia.on('contextChanged', fn)` | Avisa cuando el contexto cambia: otro registro, otro tema |
+| `Olibia.toast(mensaje, estado)` | Muestra un aviso de Olibia. El estado es `success`, `error`, `warning` o `information` |
+| `Olibia.navigate(ruta)` | Navega a una ruta de Olibia. No acepta URLs externas |
+| `Olibia.setHeight(px)` | Pide un alto para el marco, entre 120 y 4000 |
+| `Olibia.refreshRecord()` | Pide volver a leer el registro abierto. Solo dentro de un registro |
+| `Olibia.getSessionToken()` | Entrega un token corto y firmado para tu backend. Llega en la siguiente etapa |
+
+Todos devuelven una promesa. Si Olibia rechaza un pedido, la promesa falla con un código: `invalid_path`, `invalid_payload`, `no_record` o `session_token_unavailable`.
+
+## Seguridad
+
+Olibia le da identidad a tu web sin compartir su sesión. Conviene saber qué puedes creer y qué no.
+
+- El contexto llega por el navegador. Sirve para adaptar la pantalla, como saludar o elegir qué mostrar. Cualquiera puede abrir tu URL fuera de Olibia y simular un contexto, así que no autorices nada en tu backend con él.
+- Para autorizar, usa el token de sesión. `Olibia.getSessionToken()` entregará un JWT de cinco minutos, firmado por Olibia, con el usuario, el espacio y la app. Tu backend lo verifica con la llave pública de Olibia y solo entonces decide qué deja hacer.
+- Tu web nunca recibe la sesión de Olibia ni una llave del espacio. No puede llamar a la API de Olibia en nombre de la persona.
+- Si quieres ser estricto, fija el origen de Olibia antes de `ready()`. Sin eso, el SDK toma el del primer mensaje válido.
+
+```js title="Fijar el origen"
+Olibia.init({ hostOrigin: 'https://<tu-olibia>' });
+```
+
+## Requisitos de una web por URL
+
+- Tiene que ser `https` y de un origen distinto al de Olibia.
+- Tiene que permitir que Olibia la muestre en un marco. Si tu servidor manda `X-Frame-Options` o `Content-Security-Policy: frame-ancestors`, agrega el origen de Olibia.
+- No dependas de cookies de terceros para tu sesión: muchos navegadores las bloquean dentro de un marco. Usa el token de sesión de Olibia para iniciar la tuya.
+- Abre los enlaces externos en otra pestaña, con `target="_blank"`. El marco no puede navegar la ventana de Olibia.
+
+```http title="Encabezado de tu servidor"
+Content-Security-Policy: frame-ancestors https://<tu-olibia>
+```
+
+## Un archivo HTML subido
+
+Un archivo subido corre aislado y sin origen propio. No puede leer cookies ni almacenamiento, ni de Olibia ni suyos, y no recuerda nada entre visitas.
+
+Es una buena opción para una vista simple que consulta tu API. Para hablar con tu backend, pide el token de sesión y mándalo en tus llamadas.
+
+## Si algo no funciona
+
+| Lo que ves | Qué revisar |
+| --- | --- |
+| La barra dice **Vista externa** | Tu página no cargó el SDK o no llamó `Olibia.ready()` |
+| El marco queda en blanco | Tu servidor bloquea el marco: revisa `frame-ancestors` |
+| `Olibia: sin respuesta (ready)` | La página no está dentro de Olibia, o el origen fijado no coincide |
+| `invalid_path` al navegar | `navigate` solo acepta rutas internas, que empiezan con `/` |
+
+## Preguntas frecuentes
+
+<Faq>
+
+<Question title="¿Qué datos de la persona recibe mi web?">
+
+Siempre el identificador de la persona y el del espacio. El correo, el nombre, el rol y los equipos son opcionales: los elige quien configura la app.
+
+</Question>
+
+<Question title="¿Mi web puede llamar a la API de Olibia como la persona?">
+
+No. Tu web no recibe la sesión de Olibia. Recibe el contexto, para adaptar la pantalla, y un token corto y firmado, para que tu backend autorice.
+
+</Question>
+
+<Question title="¿El token de una app sirve para otra?">
+
+No. Cada token se emite para una app y no pasa la verificación de otra.
+
+</Question>
+
+</Faq>

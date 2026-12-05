@@ -1,0 +1,61 @@
+{
+  "name": "@olibia-internal/runtime",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lo que corre dentro del Worker de una app: React, el reconciliador y el cliente del puente, en un solo archivo",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/lib/index.d.ts",
+      "default": "./dist/lib/index.js"
+    },
+    "./shared": {
+      "types": "./dist/lib/shared/index.d.ts",
+      "default": "./dist/lib/shared/index.js"
+    },
+    "./client-types": {
+      "types": "./dist/lib/client/types.d.ts",
+      "default": "./dist/lib/client/types.js"
+    },
+    "./pure": {
+      "types": "./dist/lib/client/pure.d.ts",
+      "default": "./dist/lib/client/pure.js"
+    },
+    "./catalog": {
+      "types": "./dist/lib/client/catalog.generated.d.ts",
+      "default": "./dist/lib/client/catalog.generated.js"
+    },
+    "./runtime-manifest.json": "./dist/runtime-manifest.json",
+    "./fixtures/*": "./fixtures/*",
+    "./register": {
+      "types": "./dist/lib/shared/register.d.ts",
+      "default": "./dist/lib/shared/register.js"
+    }
+  },
+  "files": [
+    "dist",
+    "fixtures"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@olibia-internal/protocol": "workspace:*",
+    "react": "19.3.1",
+    "react-reconciler": "0.34.0",
+    "scheduler": "0.28.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-reconciler": "^0.34.0",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

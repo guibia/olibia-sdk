@@ -1,0 +1,100 @@
+---
+title: Developers
+description: Developers es la sección de Configuración donde se crean las credenciales de la API, se revisan las apps del SDK y se conecta Olibia con asistentes de IA.
+short: La sección de Configuración para quien construye sobre Olibia
+---
+
+<PreviewNote>
+La API pública todavía no está abierta. Lo que muestra esta sección es cómo va a funcionar.
+</PreviewNote>
+
+## Resumen
+
+Todo lo que hace falta para construir sobre Olibia está en un solo lugar: **Configuración > Developers**. Cualquier persona del espacio puede abrirla para leer. Crear credenciales y subir apps es de quien administra el espacio.
+
+Para los demás, esos botones se ven apagados, con su motivo.
+
+<Note>
+Si la sección dice que no está disponible, pídele a quien administra tu espacio que la encienda.
+</Note>
+
+## Las pestañas
+
+| Pestaña | Qué tiene |
+| --- | --- |
+| **Resumen** | Las formas de construir en Olibia, de la más simple a la más libre, y cómo conectar asistentes de IA |
+| **API** | Las credenciales, la consola, los webhooks y el uso de la API |
+| **SDK** | Cómo empezar una app con código y las apps de tu espacio |
+| **MCP** | El MCP Olibia y el MCP Olibia: Creador de Apps |
+
+## Resumen
+
+La primera pestaña presenta las cinco formas de construir: acciones personalizadas, tablas de relación, webview, app con Oli y app con código. De cada una dice para qué sirve, dónde aparece y quién puede usarla, y lleva a la pantalla donde se empieza.
+
+Debajo, **Conecta con IA** explica las dos conexiones para trabajar con un asistente, el MCP Olibia y el MCP Olibia: Creador de Apps.
+
+Lee más en [Formas de construir](/start-guide/ways-to-build).
+
+## API
+
+La pestaña **API** tiene cuatro secciones:
+
+- **Credenciales.** Las llaves de API, las apps OAuth y las conexiones salientes.
+- **Consola.** Un lugar para probar cualquier operación de la API con los datos de tu espacio, sin escribir código.
+- **Webhooks.** Las suscripciones, sus entregas y sus pruebas.
+- **Uso y límites.** Los pedidos de los últimos 30 días y los límites vigentes.
+
+### La consola
+
+En la consola eliges una operación, completas sus parámetros y la envías. También muestra el mismo pedido como `curl`, para correrlo desde tu terminal con una llave tuya.
+
+- Una lectura responde con los datos reales de tu espacio, con lo que tu rol te deja ver.
+- Una operación que cambia algo no escribe: la consola muestra cómo responde un ensayo.
+- **Probar un error** muestra cómo responde la API cuando el pedido falla.
+
+### Apps OAuth
+
+Una app OAuth deja que una app tuya entre a Olibia en nombre de una persona. Al crearla se piden su nombre, que es el que ve la persona al autorizar, su URL de retorno, que tiene que ser `https`, y los permisos que pide.
+
+El secreto del cliente se muestra una sola vez. **Rotar el secreto** entrega uno nuevo, y las personas que ya autorizaron la app no tienen que volver a hacerlo.
+
+**Autorizaciones** lista quién le dio acceso a cada app y con qué alcance: todo el espacio o solo lo de la persona. **Quitar el acceso** lo corta. Para volver, la persona tiene que autorizar la app de nuevo.
+
+Lee más en [Autenticación](/api/authentication).
+
+### Uso y límites
+
+Esta sección muestra los pedidos por día, por llave y por resultado: correctos, errores del pedido y límite alcanzado. También muestra los límites vigentes para leer, escribir y buscar, las escrituras del día y lo que tiene el espacio: objetos, propiedades creadas, webhooks y llaves activas.
+
+Lee más en [Límites](/api/conventions/rate-limits).
+
+## SDK
+
+**Cómo empezar** trae los tres comandos para tener una app corriendo dentro de Olibia: crear el proyecto, probarla y empaquetarla. **Apps de tu espacio** lista las apps hechas con el SDK, con sus versiones, quién las ve y el modo desarrollador.
+
+Lee más en [Tu primera app](/sdk/first-app).
+
+## MCP
+
+La pestaña **MCP** reúne dos conexiones, que se usan juntas:
+
+- El **MCP Olibia** conecta un asistente con tu CRM. Cada persona ve y cambia lo que su rol le permite.
+- El **MCP Olibia: Creador de Apps** le enseña a un asistente a construir apps con el SDK. No lee ni cambia tus datos.
+
+Lee más en [MCP Olibia](/ai/data-mcp) y en [MCP Olibia: Creador de Apps](/ai/apps-mcp).
+
+## Sigue con
+
+<Cards>
+  <Card title="Llaves" href="/admin/developers/keys" icon="key">
+    Crea, rota y revoca llaves de API
+  </Card>
+  <Card title="Webhooks" href="/admin/developers/webhooks" icon="webhook">
+    Crea, prueba y revisa tus webhooks
+  </Card>
+  <Card title="Conexiones" href="/admin/developers/connections" icon="plug">
+    Las credenciales para llamar a tus sistemas
+  </Card>
+</Cards>
+
+Lee más en [Permisos y acceso](/admin/permissions-and-access).

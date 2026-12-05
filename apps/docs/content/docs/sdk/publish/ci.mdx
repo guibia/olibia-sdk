@@ -1,0 +1,133 @@
+---
+title: Publicar desde CI
+description: Con un token de despliegue, tu integración continua valida la app en cada cambio y sube una versión al fusionar a la rama principal.
+short: Valida en cada cambio y sube una versión al fusionar
+---
+
+<PreviewNote>
+Las apps con código todavía no están abiertas para todos los espacios. Esta página describe cómo va a funcionar. Validar y empaquetar en integración continua ya funciona.
+</PreviewNote>
+
+## Resumen
+
+Una app nueva trae un flujo de GitHub Actions que hace dos cosas:
+
+- En cada pull request, valida la app.
+- Al fusionar a la rama principal, genera el paquete y, si el repositorio tiene un token de despliegue, sube una versión y espera su revisión.
+
+El token sube versiones. No aprueba ni publica: eso sigue pasando en Olibia, con una persona.
+
+## El flujo de la plantilla
+
+```yaml title=".github/workflows/olibia.yml"
+name: Olibia
+
+# En cada pull request, valida la app. Al fusionar a la rama principal,
+# genera el paquete y, si el repositorio tiene el secreto
+# OLIBIA_DEPLOY_TOKEN, sube una versión nueva y espera sus chequeos.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: olibia-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci || npm install
+      - run: npx olibia validate
+
+  release:
+    name: Subir versión
+    if: github.event_name == 'push'
+    needs: validate
+    runs-on: ubuntu-latest
+    env:
+      OLIBIA_DEPLOY_TOKEN: ${{ secrets.OLIBIA_DEPLOY_TOKEN }}
+      OLIBIA_API_URL: ${{ vars.OLIBIA_API_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci || npm install
+      - run: npx olibia build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paquete-olibia
+          path: dist/*.olibia
+          if-no-files-found: error
+      # Sin el token, el paquete queda como artefacto y se sube a mano en Olibia.
+      - name: Subir la versión a Olibia
+        if: env.OLIBIA_DEPLOY_TOKEN != ''
+        run: npx olibia version create --wait
+```
+
+Sin configurar nada, el flujo ya sirve: valida cada pull request y deja el paquete de cada fusión como un artefacto, para subirlo a mano.
+
+## Conectar el repositorio con Olibia
+
+<Steps>
+
+1. En Olibia, abre el detalle de la app y la pestaña **Publicar desde CI**.
+2. Elige **Crear token** y ponle un nombre, como «GitHub Actions».
+3. Copia el token. Se muestra una sola vez.
+4. En tu repositorio, guárdalo como el secreto `OLIBIA_DEPLOY_TOKEN`.
+5. Guarda la dirección de la API de Olibia como la variable `OLIBIA_API_URL`.
+
+</Steps>
+
+Desde ahí, cada fusión a la rama principal sube una versión.
+
+## El token de despliegue [#token]
+
+- Es de una sola app.
+- Lo crea y lo revoca quien administra el espacio.
+- Sube versiones y consulta su revisión. No aprueba, no publica y no cambia la política del espacio.
+- Al revocarlo, lo que lo usa deja de poder subir versiones de inmediato.
+
+El token es un secreto. Va en los secretos del repositorio, nunca en el código ni en un archivo del proyecto.
+
+## Qué pasa con cada versión
+
+Depende de la política de aprobación del espacio:
+
+| La versión | Con **Solo cuando pide más** | Con **Siempre** |
+| --- | --- | --- |
+| Solo cambia el código | Queda aprobada, lista para publicar | Espera aprobación |
+| Agrega permisos, sitios u objetos | Espera aprobación | Espera aprobación |
+
+El paso del flujo termina bien cuando la revisión automática pasa, aunque la versión quede esperando aprobación. Falla cuando un chequeo que bloquea no pasa.
+
+Lee más en [Chequeos y aprobación](/sdk/publish/checks-and-approval).
+
+## En otro sistema
+
+El flujo no depende de GitHub. En cualquier sistema de integración continua son los mismos comandos, con las dos variables en el entorno:
+
+```bash
+npm ci
+npx olibia validate
+npx olibia build
+npx olibia version create --wait
+```
+
+Cada comando termina con un código que el sistema entiende:
+
+| Código | Qué significa |
+| --- | --- |
+| `0` | Terminó bien |
+| `1` | La app tiene errores, o un chequeo que bloquea falló |
+| `3` | Falta la dirección de la API: `OLIBIA_API_URL` no está definida |
+
+Para leer el resultado desde un programa, `validate`, `build` y `version create` aceptan `--json`. Lee más en [CLI](/sdk/cli).

@@ -1,0 +1,209 @@
+---
+title: Funciones
+description: Una función de servidor es una función que escribes dentro de la app y que Olibia ejecuta fuera del navegador, con acceso a secretos y a otros sistemas.
+short: Funciones de la app que corren en el servidor
+---
+
+<PreviewNote>
+En una app publicada, las funciones de servidor todavía no están abiertas: llamar una falla con el error `server_functions_unavailable`. En el modo desarrollador ya corren, en tu máquina.
+</PreviewNote>
+
+## Resumen
+
+Una función de servidor es un archivo de la app cuyo nombre termina en `.server.ts`. Exporta por defecto una función asíncrona. El código de la interfaz la importa y la llama como a cualquier otra función, pero no corre en el navegador: corre en el servidor, donde puede leer una credencial, llamar a otro sistema y guardar datos de la app.
+
+No hay que mantener un servidor ni escribir una ruta. Al compilar, el comando reemplaza esa importación por una llamada a Olibia.
+
+## Escribir una función
+
+La función de Cobranza que reparte un saldo en cuotas:
+
+```ts title="src/lib/payment-plan.server.ts"
+import { getCurrentUser, kv } from 'olibia/server';
+
+// ── Una función de servidor ─────────────────────────────────────────────────
+//
+// Todo archivo `*.server.ts` exporta por defecto una función asíncrona. El
+// código del cliente la importa y la llama como a cualquier otra: el comando
+// reemplaza esa importación por una llamada a Olibia. Solo cruza JSON.
+//
+// En una app subida todavía no corre (responde
+// `server_functions_unavailable`). Con `olibia dev` corre en tu máquina.
+
+export type PaymentPlanInput = {
+  recordId: string;
+  amount: number;
+  installments: number;
+  /** El día de la primera cuota, como AAAA-MM-DD. */
+  firstDueDate: string;
+};
+
+export type Installment = {
+  number: number;
+  dueDate: string;
+  amount: number;
+};
+
+export type PaymentPlan = {
+  installments: Installment[];
+  total: number;
+  /** El nombre de quien lo calculó. */
+  preparedBy: string;
+};
+
+const MAX_INSTALLMENTS = 24;
+const CENTS = 100;
+
+const addMonths = (day: string, months: number): string => {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCMonth(date.getUTCMonth() + months);
+  return date.toISOString().slice(0, 10);
+};
+
+/** Reparte un saldo en cuotas mensuales. La última absorbe los centavos que sobran. */
+export default async function buildPaymentPlan(input: PaymentPlanInput): Promise<PaymentPlan> {
+  if (!(input.amount > 0)) throw new Error('El saldo a repartir tiene que ser mayor que cero.');
+  const count = Math.min(Math.max(Math.trunc(input.installments), 1), MAX_INSTALLMENTS);
+  const base = Math.floor((input.amount / count) * CENTS) / CENTS;
+  const installments: Installment[] = Array.from({ length: count }, (_item, index) => ({
+    number: index + 1,
+    dueDate: addMonths(input.firstDueDate, index),
+    amount: index === count - 1 ? Math.round((input.amount - base * (count - 1)) * CENTS) / CENTS : base
+  }));
+
+  const user = await getCurrentUser();
+  const plan: PaymentPlan = { installments, total: input.amount, preparedBy: user.name ?? 'Alguien del equipo' };
+  // Queda guardado por empresa, para la app y para este espacio.
+  await kv.set(`plan:${input.recordId}`, plan);
+  return plan;
+}
+```
+
+Y así la llama la pestaña, desde el formulario. Atrapa el error, para que el resto de la pestaña siga funcionando si la función no está disponible:
+
+```tsx title="src/app/extensions/cobranza/extension.tsx"
+        onSubmit={async values => {
+          try {
+            // Parece una función cualquiera, pero corre en el servidor.
+            const plan = await buildPaymentPlan({
+              recordId,
+              amount: values.amount,
+              installments: values.installments,
+              firstDueDate: values.first_due_date
+            });
+            setState({ status: 'ready', plan });
+          } catch (error) {
+            const unavailable = isOlibiaError(error) && error.code === 'server_functions_unavailable';
+            setState({ status: unavailable ? 'unavailable' : 'failed' });
+          }
+        }}
+```
+
+## Reglas
+
+- El archivo va en cualquier carpeta de `src`, con un nombre que termina en `.server.ts`, y exporta por defecto una función asíncrona.
+- El nombre de la función para Olibia es la ruta del archivo desde `src`, sin la terminación: `src/lib/payment-plan.server.ts` es `lib/payment-plan`.
+- Los argumentos y el resultado son JSON. Una función, una fecha o un archivo no cruzan.
+- Un error que lanza la función llega a la app como un error con el mismo mensaje.
+- Una ejecución dura hasta 30 segundos.
+- La función corre a nombre de la persona que la disparó.
+- Una app tiene hasta 100 funciones.
+
+Los tipos sí se comparten: el código de la interfaz puede importar los tipos que exporta el archivo de servidor, como hace la pestaña con `PaymentPlan`.
+
+## Lo que hay en el servidor
+
+Un archivo de servidor importa todo de `olibia/server`. No hay `fetch` ni `process` globales: el proyecto tiene un solo `tsconfig.json`, y si existieran, el código de la interfaz también podría usarlos por error.
+
+La red y el entorno:
+
+| De `olibia/server` | Qué es |
+| --- | --- |
+| `fetch` | Un pedido HTTP desde el servidor. No es el `fetch` de `olibia/client` |
+| `Request`, `Response`, `Headers` | Las clases de un pedido y de una respuesta |
+| `process.env` | Las variables de entorno, de solo lectura. Ahí llegan los secretos de la app |
+
+Lo que da Olibia:
+
+| De `olibia/server` | Qué hace |
+| --- | --- |
+| `getCurrentUser()` | Quién disparó la función |
+| `getUserToken()` | Un token corto de esa persona, para llamar a la API de Olibia a su nombre |
+| `getAppToken()` | Un token de la app, con los alcances aprobados |
+| `getWorkspaceConnection(key)` y `getUserConnection(key)` | Una conexión declarada, con el valor que se cargó en Olibia |
+| `kv.get`, `kv.set` y `kv.delete` | Un almacén de clave y valor, propio de la app en cada espacio |
+| `Settings.getSettings` y `Settings.setSettings` | Los ajustes de la app |
+| `timingSafeEqual(a, b)` | Compara dos valores sin delatar por el tiempo cuánto se parecen |
+
+Una función que llama a otro sistema con la credencial de una conexión:
+
+```ts title="src/lib/erp-balance.server.ts"
+import { fetch, getWorkspaceConnection } from 'olibia/server';
+
+/** El saldo de una empresa en el ERP. Corre en el servidor: la credencial nunca llega al navegador. */
+export default async function getErpBalance(companyId: string): Promise<number> {
+  // La conexión se declara en `olibia.config.ts` y su valor se carga en Olibia.
+  const erp = await getWorkspaceConnection('erp');
+  if (erp.kind !== 'secret') throw new Error('La conexión del ERP tiene que ser una credencial.');
+
+  const response = await fetch(`https://erp.example.com/api/saldos/${encodeURIComponent(companyId)}`, {
+    headers: { Authorization: `Bearer ${erp.value}` }
+  });
+  if (!response.ok) throw new Error(`El ERP respondió ${response.status}.`);
+  const { balance } = await response.json<{ balance: number }>();
+  return balance;
+}
+```
+
+Y una que recuerda algo entre una ejecución y la siguiente:
+
+```ts title="src/lib/sync-cursor.server.ts"
+import { kv } from 'olibia/server';
+
+interface SyncCursor {
+  page: number;
+}
+
+/** Avanza el cursor de una sincronización y devuelve la página que toca leer. */
+export default async function nextSyncPage(): Promise<number> {
+  const cursor = await kv.get<{ page: number }>('sync:cursor');
+  const next: SyncCursor = { page: (cursor?.page ?? 0) + 1 };
+  // Vence en una hora: si la sincronización se abandona, empieza de nuevo.
+  await kv.set('sync:cursor', { page: next.page }, { ttlSeconds: 3600 });
+  return next.page;
+}
+```
+
+Sobre el almacén `kv`:
+
+- Cada app tiene el suyo en cada espacio. Una app no lee el de otra, ni el suyo en otro espacio.
+- Guarda valores JSON. Una clave puede vencer, con `ttlSeconds`.
+- Leer una clave que no existe o que venció devuelve `null`.
+
+## El entorno
+
+El servidor de una app no es Node. No hay archivos, ni procesos, ni conexiones abiertas: hay lo que existe en la web, como `fetch`, `URL`, `TextEncoder` y los temporizadores.
+
+La salida es cerrada. Una función solo llama a los hosts de `permittedHosts.fetch` que quien administra aceptó, y a la API de Olibia.
+
+## En desarrollo
+
+Con `olibia dev`, las funciones corren en Node, en tu máquina. La terminal muestra cada llamada con su nombre y lo que tardó.
+
+| En `olibia/server` | En `olibia dev` |
+| --- | --- |
+| `getCurrentUser()` | La persona que usa la app en Olibia |
+| `getWorkspaceConnection` y `getUserConnection` | El valor de `OLIBIA_CONNECTION_` y la clave en mayúsculas, de `.env.local`. Si falta, un error que dice qué variable poner |
+| `kv` | En memoria: dura mientras corre el comando |
+| `Settings` | En memoria. No son los ajustes guardados en Olibia |
+| `getUserToken()` | El valor de `OLIBIA_DEV_USER_TOKEN`, si está |
+| `getAppToken()` | No está disponible |
+| `process.env` | Lo de `.env` y `.env.local`, más el entorno de la terminal |
+
+Un cambio en un archivo de servidor vuelve a compilar la app, igual que un cambio en la interfaz.
+
+<PreviewNote>
+Con las funciones llegan también los webhooks entrantes, para que un sistema de afuera le avise a la app, y los eventos de instalación. El paquete ya trae sus tipos, pero todavía no corren ni en una app publicada ni en el modo desarrollador.
+</PreviewNote>
+
+Lee más en [Conexiones](/sdk/connections) y en [Llamadas firmadas](/sdk/server/signed-requests).

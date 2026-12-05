@@ -1,0 +1,2549 @@
+{
+ "slug": "oauth",
+ "title": "OAuth 2",
+ "operations": [
+  {
+   "id": "authorizeOAuth",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/oauth/authorize",
+   "summary": "Muestra la pantalla de consentimiento de OAuth",
+   "description": "Muestra la pantalla de consentimiento a la persona, con los alcances que la app pide, y vuelve a `redirect_uri` con el código. Un token de nivel `user` exige PKCE.",
+   "beta": false,
+   "auth": {
+    "mode": "public",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [],
+    "query": [
+     {
+      "name": "client_id",
+      "type": "string",
+      "required": true,
+      "description": "Identificador del cliente."
+     },
+     {
+      "name": "redirect_uri",
+      "type": "string",
+      "required": true,
+      "description": "URL de retorno registrada.",
+      "format": "uri"
+     },
+     {
+      "name": "response_type",
+      "type": "string",
+      "required": true,
+      "description": "Siempre `code`.",
+      "enum": [
+       "code"
+      ]
+     },
+     {
+      "name": "scope",
+      "type": "string",
+      "required": true,
+      "description": "Alcances que pide, separados por espacio."
+     },
+     {
+      "name": "state",
+      "type": "string",
+      "required": false,
+      "description": "Valor opaco que vuelve en el retorno."
+     },
+     {
+      "name": "code_challenge",
+      "type": "string",
+      "required": false,
+      "description": "Desafío de PKCE. Obligatorio en un token `user`."
+     },
+     {
+      "name": "code_challenge_method",
+      "type": "string",
+      "required": false,
+      "description": "Siempre `S256`.",
+      "enum": [
+       "S256"
+      ]
+     },
+     {
+      "name": "token_level",
+      "type": "string",
+      "required": false,
+      "description": "Nivel del token que se pide.",
+      "enum": [
+       "workspace",
+       "user"
+      ]
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [
+    {
+     "status": "302",
+     "description": "Vuelve a `redirect_uri` con `code` y `state`, o con `error`."
+    }
+   ],
+   "errors": [
+    {
+     "status": "400",
+     "description": "El pedido no es válido: falta `code_challenge` en un token `user` o la URL de retorno no está registrada."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/oauth/authorize?client_id=string&redirect_uri=https%3A%2F%2Fempresa.com%2Frecurso&response_type=code&scope=string'"
+     }
+    ],
+    "response": []
+   },
+   "response": {
+    "status": "200",
+    "description": "La pantalla de consentimiento.",
+    "contentType": "text/html",
+    "schema": {
+     "type": "string"
+    }
+   }
+  },
+  {
+   "id": "createOAuthToken",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/oauth/token",
+   "summary": "Canjea un código, un refresco o unas credenciales por un token",
+   "description": "Canjea un código de autorización, un token de refresco, unas credenciales de cliente o un código de dispositivo por un token de acceso. El token de refresco cambia en cada uso; reusar uno ya usado revoca toda la cadena.",
+   "beta": false,
+   "auth": {
+    "mode": "public",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "400",
+     "description": "El pedido no es válido o el código, el refresco o el dispositivo ya no sirven."
+    },
+    {
+     "status": "401",
+     "description": "El cliente no se pudo autenticar."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/oauth/token' \\\n  --data-urlencode 'grant_type=authorization_code'",
+      "generated": true
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"access_token\": \"string\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 1,\n  \"refresh_token\": \"string\",\n  \"scope\": \"string\",\n  \"token_level\": \"workspace\"\n}",
+      "generated": true
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/x-www-form-urlencoded",
+    "schema": {
+     "type": "object",
+     "ref": "OAuthTokenRequest",
+     "description": "Pedido de un token.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Qué se canjea. El flujo de dispositivo es el del ingreso desde la línea de comandos.",
+       "enum": [
+        "authorization_code",
+        "refresh_token",
+        "client_credentials",
+        "urn:ietf:params:oauth:grant-type:device_code"
+       ],
+       "name": "grant_type",
+       "required": true
+      },
+      {
+       "type": "string",
+       "description": "Con `authorization_code`.",
+       "name": "code"
+      },
+      {
+       "type": "string",
+       "description": "Con `authorization_code`.",
+       "format": "uri",
+       "name": "redirect_uri"
+      },
+      {
+       "type": "string",
+       "description": "Con `authorization_code` y PKCE. Obligatorio en un token `user`.",
+       "name": "code_verifier"
+      },
+      {
+       "type": "string",
+       "description": "Con `refresh_token`.",
+       "name": "refresh_token"
+      },
+      {
+       "type": "string",
+       "description": "Con el flujo de dispositivo.",
+       "name": "device_code"
+      },
+      {
+       "type": "string",
+       "description": "Identificador del cliente.",
+       "name": "client_id"
+      },
+      {
+       "type": "string",
+       "description": "Secreto del cliente, cuando aplica.",
+       "name": "client_secret"
+      },
+      {
+       "type": "string",
+       "description": "Alcances, separados por espacio.",
+       "name": "scope"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "El token.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "OAuthTokenResponse",
+     "description": "Un token.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Token de acceso. Dura 1 hora.",
+       "name": "access_token",
+       "required": true
+      },
+      {
+       "type": "string",
+       "const": "Bearer",
+       "name": "token_type",
+       "required": true
+      },
+      {
+       "type": "integer",
+       "description": "Segundos de vida.",
+       "name": "expires_in",
+       "required": true
+      },
+      {
+       "type": "string",
+       "description": "Solo con el alcance `offline_access`. Rota en cada uso.",
+       "name": "refresh_token"
+      },
+      {
+       "type": "string",
+       "description": "Alcances concedidos, separados por espacio.",
+       "name": "scope"
+      },
+      {
+       "type": "string",
+       "ref": "TokenLevel",
+       "description": "Nivel del token: `workspace` lo concede quien administra; `user`, cualquier persona, y ve solo lo que esa persona ve.",
+       "enum": [
+        "workspace",
+        "user"
+       ],
+       "name": "token_level"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "introspectOAuthToken",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/oauth/introspect",
+   "summary": "Dice qué es un token",
+   "description": "Dice qué es un token: si sirve, sus alcances, su nivel y a quién pertenece. Siempre responde `200`; un token inválido responde `{ \"active\": false }`.",
+   "beta": false,
+   "auth": {
+    "mode": "public",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "description": "El cliente no se pudo autenticar."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/oauth/introspect' \\\n  --data-urlencode 'token=string'",
+      "generated": true
+     }
+    ],
+    "response": [
+     {
+      "label": "200 · active",
+      "caption": "Un token vigente",
+      "lang": "json",
+      "code": "{\n  \"active\": true,\n  \"scope\": \"records:read records:write\",\n  \"token_level\": \"user\",\n  \"workspace_id\": \"48388132-9e18-4d4c-a9de-36de6344d76d\",\n  \"user_id\": \"u_8f2k1\",\n  \"client_id\": \"cli_7Hq2\",\n  \"exp\": 1764781445\n}"
+     },
+     {
+      "label": "200 · inactive",
+      "caption": "Un token inventado, vencido o revocado",
+      "lang": "json",
+      "code": "{\n  \"active\": false\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/x-www-form-urlencoded",
+    "schema": {
+     "type": "object",
+     "ref": "OAuthTokenRef",
+     "description": "Un token a consultar o a revocar.",
+     "children": [
+      {
+       "type": "string",
+       "description": "El token.",
+       "name": "token",
+       "required": true
+      },
+      {
+       "type": "string",
+       "description": "Qué clase de token es.",
+       "enum": [
+        "access_token",
+        "refresh_token"
+       ],
+       "name": "token_type_hint"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Qué es el token.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "OAuthIntrospection",
+     "description": "Qué es un token.",
+     "children": [
+      {
+       "type": "boolean",
+       "description": "Si el token sirve. Uno inválido responde solo `{ \"active\": false }`.",
+       "name": "active",
+       "required": true
+      },
+      {
+       "type": "string",
+       "description": "Alcances, separados por espacio.",
+       "name": "scope"
+      },
+      {
+       "type": "string",
+       "ref": "TokenLevel",
+       "description": "Nivel del token: `workspace` lo concede quien administra; `user`, cualquier persona, y ve solo lo que esa persona ve.",
+       "enum": [
+        "workspace",
+        "user"
+       ],
+       "name": "token_level"
+      },
+      {
+       "type": "string",
+       "description": "El espacio.",
+       "format": "uuid",
+       "name": "workspace_id"
+      },
+      {
+       "type": "string",
+       "description": "La persona, si hay una.",
+       "name": "user_id"
+      },
+      {
+       "type": "string",
+       "description": "La app, si hay una.",
+       "format": "uuid",
+       "name": "app_id"
+      },
+      {
+       "type": "string",
+       "description": "El cliente.",
+       "name": "client_id"
+      },
+      {
+       "type": "integer",
+       "description": "Vencimiento, en segundos desde 1970.",
+       "name": "exp"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "revokeOAuthToken",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/oauth/revoke",
+   "summary": "Revoca un token o toda su cadena de refresco",
+   "description": "Revoca un token de acceso, o un token de refresco con toda su cadena.",
+   "beta": false,
+   "auth": {
+    "mode": "public",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "description": "El cliente no se pudo autenticar."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/oauth/revoke' \\\n  --data-urlencode 'token=string'",
+      "generated": true
+     }
+    ],
+    "response": []
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/x-www-form-urlencoded",
+    "schema": {
+     "type": "object",
+     "ref": "OAuthTokenRef",
+     "description": "Un token a consultar o a revocar.",
+     "children": [
+      {
+       "type": "string",
+       "description": "El token.",
+       "name": "token",
+       "required": true
+      },
+      {
+       "type": "string",
+       "description": "Qué clase de token es.",
+       "enum": [
+        "access_token",
+        "refresh_token"
+       ],
+       "name": "token_type_hint"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Revocado. También responde `200` si el token ya no servía."
+   }
+  },
+  {
+   "id": "createDeviceAuthorization",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/oauth/device_authorization",
+   "summary": "Empieza el ingreso desde la línea de comandos",
+   "description": "Empieza el ingreso desde la línea de comandos: devuelve un código para que la persona lo acepte en Olibia y un código de dispositivo para consultar el token con `createOAuthToken`.",
+   "beta": false,
+   "auth": {
+    "mode": "public",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "400",
+     "description": "El pedido no es válido."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/oauth/device_authorization' \\\n  --data-urlencode 'client_id=string'",
+      "generated": true
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"device_code\": \"string\",\n  \"user_code\": \"string\",\n  \"verification_uri\": \"https://empresa.com/recurso\",\n  \"verification_uri_complete\": \"https://empresa.com/recurso\",\n  \"expires_in\": 1,\n  \"interval\": 1\n}",
+      "generated": true
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/x-www-form-urlencoded",
+    "schema": {
+     "type": "object",
+     "ref": "DeviceAuthorizationRequest",
+     "children": [
+      {
+       "type": "string",
+       "description": "Identificador del cliente (el CLI).",
+       "name": "client_id",
+       "required": true
+      },
+      {
+       "type": "string",
+       "description": "Alcances que pide.",
+       "name": "scope"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Los códigos del dispositivo.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "DeviceAuthorization",
+     "description": "Respuesta del flujo de dispositivo (RFC 8628).",
+     "children": [
+      {
+       "type": "string",
+       "description": "Código que el CLI canjea.",
+       "name": "device_code",
+       "required": true
+      },
+      {
+       "type": "string",
+       "description": "Código que la persona escribe.",
+       "name": "user_code",
+       "required": true
+      },
+      {
+       "type": "string",
+       "description": "Dirección de Olibia donde lo acepta.",
+       "format": "uri",
+       "name": "verification_uri",
+       "required": true
+      },
+      {
+       "type": "string",
+       "description": "La misma, con el código incluido.",
+       "format": "uri",
+       "name": "verification_uri_complete"
+      },
+      {
+       "type": "integer",
+       "description": "Segundos de vida. No se puede reusar.",
+       "name": "expires_in",
+       "required": true
+      },
+      {
+       "type": "integer",
+       "description": "Cada cuántos segundos consultar.",
+       "name": "interval"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "registerOAuthClient",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/oauth/register",
+   "summary": "Registra un cliente desde un asistente",
+   "description": "Registra un cliente OAuth sin que nadie copie nada (RFC 7591). Es lo que usa un asistente para conectarse al MCP Olibia: se registra solo, abre el navegador y la persona acepta. Solo crea clientes públicos, que siempre usan PKCE y solo piden tokens de nivel `user`.",
+   "beta": false,
+   "auth": {
+    "mode": "public",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "400",
+     "description": "El pedido no es válido."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/oauth/register' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"client_name\": \"Claude\",\n  \"redirect_uris\": [\n    \"https://claude.ai/api/mcp/auth_callback\"\n  ],\n  \"grant_types\": [\n    \"authorization_code\",\n    \"refresh_token\"\n  ],\n  \"token_endpoint_auth_method\": \"none\"\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "201",
+      "lang": "json",
+      "code": "{\n  \"client_id\": \"olb_dyn_9fK3x\",\n  \"client_id_issued_at\": 1796479200,\n  \"client_name\": \"Claude\",\n  \"redirect_uris\": [\n    \"https://claude.ai/api/mcp/auth_callback\"\n  ],\n  \"grant_types\": [\n    \"authorization_code\",\n    \"refresh_token\"\n  ],\n  \"token_endpoint_auth_method\": \"none\"\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "OAuthClientRegistration",
+     "description": "Pedido de registro de un cliente (RFC 7591). Lo manda el asistente, no una persona.",
+     "children": [
+      {
+       "type": "string",
+       "description": "El nombre del asistente. Es el que ve la persona en la pantalla de consentimiento y en sus conexiones.",
+       "name": "client_name"
+      },
+      {
+       "type": "array de string",
+       "description": "URLs de retorno. Solo `https`, o `http` en `localhost` para un asistente de escritorio.",
+       "name": "redirect_uris",
+       "required": true
+      },
+      {
+       "type": "array de string",
+       "description": "Solo `authorization_code` y `refresh_token`.",
+       "name": "grant_types"
+      },
+      {
+       "type": "string",
+       "description": "Solo `none`. Un cliente registrado así es público y siempre usa PKCE.",
+       "enum": [
+        "none"
+       ],
+       "name": "token_endpoint_auth_method"
+      },
+      {
+       "type": "string",
+       "description": "Los alcances que va a pedir, separados por espacios.",
+       "name": "scope"
+      }
+     ],
+     "open": true
+    }
+   },
+   "response": {
+    "status": "201",
+    "description": "El cliente registrado.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "OAuthClientRegistered",
+     "description": "El cliente registrado (RFC 7591). No lleva secreto.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Identificador del cliente.",
+       "name": "client_id",
+       "required": true
+      },
+      {
+       "type": "integer",
+       "description": "Cuándo se emitió, en segundos.",
+       "name": "client_id_issued_at"
+      },
+      {
+       "type": "string",
+       "name": "client_name"
+      },
+      {
+       "type": "array de string",
+       "name": "redirect_uris",
+       "required": true
+      },
+      {
+       "type": "array de string",
+       "name": "grant_types"
+      },
+      {
+       "type": "string",
+       "enum": [
+        "none"
+       ],
+       "name": "token_endpoint_auth_method"
+      }
+     ],
+     "open": true
+    }
+   }
+  },
+  {
+   "id": "getOAuthServerMetadata",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/.well-known/oauth-authorization-server",
+   "summary": "Publica los datos del servidor de autorización",
+   "description": "Devuelve dónde están las rutas de OAuth y qué soporta el servidor (RFC 8414), para que un asistente o una app lo descubra sin configurar nada a mano.",
+   "beta": false,
+   "auth": {
+    "mode": "public",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/.well-known/oauth-authorization-server'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"issuer\": \"https://api.olibia.example\",\n  \"authorization_endpoint\": \"https://api.olibia.example/oauth/authorize\",\n  \"token_endpoint\": \"https://api.olibia.example/oauth/token\",\n  \"registration_endpoint\": \"https://api.olibia.example/oauth/register\",\n  \"revocation_endpoint\": \"https://api.olibia.example/oauth/revoke\",\n  \"introspection_endpoint\": \"https://api.olibia.example/oauth/introspect\",\n  \"device_authorization_endpoint\": \"https://api.olibia.example/oauth/device_authorization\",\n  \"jwks_uri\": \"https://api.olibia.example/.well-known/jwks.json\",\n  \"response_types_supported\": [\n    \"code\"\n  ],\n  \"grant_types_supported\": [\n    \"authorization_code\",\n    \"refresh_token\",\n    \"client_credentials\"\n  ],\n  \"code_challenge_methods_supported\": [\n    \"S256\"\n  ]\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Los datos del servidor.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "OAuthServerMetadata",
+     "description": "Los datos del servidor de autorización (RFC 8414), para que un cliente lo descubra sin configurar nada a mano.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Quién emite los tokens.",
+       "format": "uri",
+       "name": "issuer",
+       "required": true
+      },
+      {
+       "type": "string",
+       "format": "uri",
+       "name": "authorization_endpoint",
+       "required": true
+      },
+      {
+       "type": "string",
+       "format": "uri",
+       "name": "token_endpoint",
+       "required": true
+      },
+      {
+       "type": "string",
+       "description": "Dónde se registra un cliente solo (`registerOAuthClient`).",
+       "format": "uri",
+       "name": "registration_endpoint"
+      },
+      {
+       "type": "string",
+       "format": "uri",
+       "name": "revocation_endpoint"
+      },
+      {
+       "type": "string",
+       "format": "uri",
+       "name": "introspection_endpoint"
+      },
+      {
+       "type": "string",
+       "format": "uri",
+       "name": "device_authorization_endpoint"
+      },
+      {
+       "type": "string",
+       "format": "uri",
+       "name": "jwks_uri"
+      },
+      {
+       "type": "array de string",
+       "name": "scopes_supported"
+      },
+      {
+       "type": "array de string",
+       "name": "response_types_supported"
+      },
+      {
+       "type": "array de string",
+       "name": "grant_types_supported"
+      },
+      {
+       "type": "array de string",
+       "description": "Solo `S256`.",
+       "name": "code_challenge_methods_supported"
+      }
+     ],
+     "open": true
+    }
+   }
+  },
+  {
+   "id": "getJwks",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/.well-known/jwks.json",
+   "summary": "Publica las llaves públicas de Olibia",
+   "description": "Devuelve las llaves públicas con las que se verifican los tokens firmados por Olibia.",
+   "beta": false,
+   "auth": {
+    "mode": "public",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/.well-known/jwks.json'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"keys\": [\n    {}\n  ]\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "El conjunto de llaves.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "Jwks",
+     "description": "Conjunto de llaves públicas (JWKS).",
+     "children": [
+      {
+       "type": "array de object",
+       "description": "Llaves públicas, cada una con su `kid`. Admite rotación: dos llaves vivas a la vez.",
+       "open": true,
+       "name": "keys",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "listOAuthApps",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/oauth-apps",
+   "summary": "Lista las apps OAuth que desarrolla el espacio",
+   "description": "Devuelve las apps OAuth que desarrolla el espacio.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": [],
+    "role": "El rol de quien llama tiene que poder administrar las llaves de API."
+   },
+   "parameters": {
+    "path": [],
+    "query": [
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/oauth-apps' \\\n  -H 'Authorization: Bearer <sesión de la persona>'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n      \"name\": \"string\",\n      \"client_id\": \"string\",\n      \"redirect_uris\": [\n        \"https://empresa.com/recurso\"\n      ],\n      \"scopes\": [\n        \"string\"\n      ],\n      \"is_published\": true,\n      \"secret_prefix\": \"string\",\n      \"previous_secret_expires_at\": \"2026-11-20T14:12:09Z\",\n      \"created_at\": \"2026-11-20T14:12:09Z\"\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": \"string\",\n    \"has_more\": true,\n    \"total\": 1\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de OAuthClient",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la app OAuth.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Identificador del cliente.",
+         "name": "client_id",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "URLs de retorno.",
+         "name": "redirect_uris",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "Alcances que pide.",
+         "name": "scopes",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Una app sin publicar se puede autorizar en hasta 25 espacios.",
+         "name": "is_published"
+        },
+        {
+         "type": "string",
+         "description": "El comienzo del secreto del cliente, para reconocerlo.",
+         "name": "secret_prefix"
+        },
+        {
+         "type": "string",
+         "description": "Después de rotar el secreto: hasta cuándo sigue valiendo el anterior.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "previous_secret_expires_at"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo.",
+         "format": "date-time",
+         "name": "created_at"
+        }
+       ],
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "createOAuthApp",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/oauth-apps",
+   "summary": "Crea una app OAuth",
+   "description": "Crea una app OAuth con sus URL de retorno y los alcances que pide. El secreto del cliente se muestra una sola vez.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": [],
+    "role": "El rol de quien llama tiene que poder administrar las llaves de API."
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/oauth-apps' \\\n  -H 'Authorization: Bearer <sesión de la persona>' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"name\": \"string\",\n  \"redirect_uris\": [\n    \"https://empresa.com/recurso\"\n  ],\n  \"scopes\": [\n    \"string\"\n  ]\n}'",
+      "generated": true
+     }
+    ],
+    "response": [
+     {
+      "label": "201",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"name\": \"string\",\n    \"client_id\": \"string\",\n    \"redirect_uris\": [\n      \"https://empresa.com/recurso\"\n    ],\n    \"scopes\": [\n      \"string\"\n    ],\n    \"is_published\": true,\n    \"secret_prefix\": \"string\",\n    \"previous_secret_expires_at\": \"2026-11-20T14:12:09Z\",\n    \"created_at\": \"2026-11-20T14:12:09Z\",\n    \"client_secret\": \"string\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "OAuthClientInput",
+     "description": "Datos para crear o cambiar una app OAuth. Al crear, `name` y `redirect_uris` son obligatorios.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Nombre.",
+       "name": "name"
+      },
+      {
+       "type": "array de string",
+       "description": "URLs de retorno.",
+       "name": "redirect_uris"
+      },
+      {
+       "type": "array de string",
+       "description": "Alcances que pide.",
+       "name": "scopes"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "201",
+    "description": "Creado.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "OAuthClientCreated",
+       "description": "La app OAuth con su secreto de cliente. El secreto se muestra una sola vez.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la app OAuth.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Identificador del cliente.",
+         "name": "client_id",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "URLs de retorno.",
+         "name": "redirect_uris",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "Alcances que pide.",
+         "name": "scopes",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Una app sin publicar se puede autorizar en hasta 25 espacios.",
+         "name": "is_published"
+        },
+        {
+         "type": "string",
+         "description": "El comienzo del secreto del cliente, para reconocerlo.",
+         "name": "secret_prefix"
+        },
+        {
+         "type": "string",
+         "description": "Después de rotar el secreto: hasta cuándo sigue valiendo el anterior.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "previous_secret_expires_at"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "El secreto del cliente.",
+         "name": "client_secret",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getOAuthApp",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/oauth-apps/{id}",
+   "summary": "Trae una app OAuth",
+   "description": "Devuelve una app OAuth, sin el secreto del cliente.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": [],
+    "role": "El rol de quien llama tiene que poder administrar las llaves de API."
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/oauth-apps/{id}' \\\n  -H 'Authorization: Bearer <sesión de la persona>'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"name\": \"string\",\n    \"client_id\": \"string\",\n    \"redirect_uris\": [\n      \"https://empresa.com/recurso\"\n    ],\n    \"scopes\": [\n      \"string\"\n    ],\n    \"is_published\": true,\n    \"secret_prefix\": \"string\",\n    \"previous_secret_expires_at\": \"2026-11-20T14:12:09Z\",\n    \"created_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "OAuthClient",
+       "description": "Una app OAuth que desarrolla el espacio.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la app OAuth.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Identificador del cliente.",
+         "name": "client_id",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "URLs de retorno.",
+         "name": "redirect_uris",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "Alcances que pide.",
+         "name": "scopes",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Una app sin publicar se puede autorizar en hasta 25 espacios.",
+         "name": "is_published"
+        },
+        {
+         "type": "string",
+         "description": "El comienzo del secreto del cliente, para reconocerlo.",
+         "name": "secret_prefix"
+        },
+        {
+         "type": "string",
+         "description": "Después de rotar el secreto: hasta cuándo sigue valiendo el anterior.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "previous_secret_expires_at"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo.",
+         "format": "date-time",
+         "name": "created_at"
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "updateOAuthApp",
+   "kind": "operation",
+   "method": "PATCH",
+   "path": "/v1/oauth-apps/{id}",
+   "summary": "Cambia una app OAuth",
+   "description": "Cambia una app OAuth. Si pasa a pedir más alcances, cada espacio tiene que volver a autorizarla; si quita, aplica de inmediato.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": [],
+    "role": "El rol de quien llama tiene que poder administrar las llaves de API."
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "If-Match",
+      "type": "string",
+      "required": false,
+      "description": "El `ETag` de la versión que leíste. Si el recurso cambió, responde `412 precondition_failed`. Sin la cabecera, gana el último.",
+      "example": "\"7\""
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "412",
+     "code": "precondition_failed",
+     "description": "`If-Match` no coincide con la versión vigente."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X PATCH 'https://api.olibia.example/v1/oauth-apps/{id}' \\\n  -H 'Authorization: Bearer <sesión de la persona>' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"name\": \"string\",\n  \"redirect_uris\": [\n    \"https://empresa.com/recurso\"\n  ],\n  \"scopes\": [\n    \"string\"\n  ]\n}'",
+      "generated": true
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"name\": \"string\",\n    \"client_id\": \"string\",\n    \"redirect_uris\": [\n      \"https://empresa.com/recurso\"\n    ],\n    \"scopes\": [\n      \"string\"\n    ],\n    \"is_published\": true,\n    \"secret_prefix\": \"string\",\n    \"previous_secret_expires_at\": \"2026-11-20T14:12:09Z\",\n    \"created_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "OAuthClientInput",
+     "description": "Datos para crear o cambiar una app OAuth. Al crear, `name` y `redirect_uris` son obligatorios.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Nombre.",
+       "name": "name"
+      },
+      {
+       "type": "array de string",
+       "description": "URLs de retorno.",
+       "name": "redirect_uris"
+      },
+      {
+       "type": "array de string",
+       "description": "Alcances que pide.",
+       "name": "scopes"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "OAuthClient",
+       "description": "Una app OAuth que desarrolla el espacio.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la app OAuth.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Identificador del cliente.",
+         "name": "client_id",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "URLs de retorno.",
+         "name": "redirect_uris",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "Alcances que pide.",
+         "name": "scopes",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Una app sin publicar se puede autorizar en hasta 25 espacios.",
+         "name": "is_published"
+        },
+        {
+         "type": "string",
+         "description": "El comienzo del secreto del cliente, para reconocerlo.",
+         "name": "secret_prefix"
+        },
+        {
+         "type": "string",
+         "description": "Después de rotar el secreto: hasta cuándo sigue valiendo el anterior.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "previous_secret_expires_at"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo.",
+         "format": "date-time",
+         "name": "created_at"
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "deleteOAuthApp",
+   "kind": "operation",
+   "method": "DELETE",
+   "path": "/v1/oauth-apps/{id}",
+   "summary": "Borra una app OAuth",
+   "description": "Borra una app OAuth. Todos sus tokens dejan de servir.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": [],
+    "role": "El rol de quien llama tiene que poder administrar las llaves de API."
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "If-Match",
+      "type": "string",
+      "required": false,
+      "description": "El `ETag` de la versión que leíste. Si el recurso cambió, responde `412 precondition_failed`. Sin la cabecera, gana el último.",
+      "example": "\"7\""
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "412",
+     "code": "precondition_failed",
+     "description": "`If-Match` no coincide con la versión vigente."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X DELETE 'https://api.olibia.example/v1/oauth-apps/{id}' \\\n  -H 'Authorization: Bearer <sesión de la persona>'"
+     }
+    ],
+    "response": []
+   },
+   "response": {
+    "status": "204",
+    "description": "Correcto, sin contenido."
+   }
+  },
+  {
+   "id": "rotateOAuthAppSecret",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/oauth-apps/{id}/secret",
+   "summary": "Rota el secreto del cliente de una app OAuth",
+   "description": "Genera un secreto de cliente nuevo para una app OAuth. Se muestra una sola vez. Los tokens que la app ya tiene siguen sirviendo: rotar el secreto no desconecta a nadie. El secreto anterior sigue valiendo el plazo que se elija (`expire_previous_in`; por defecto 24 horas) y con `cancel` se deshace una rotación en curso.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": [],
+    "role": "El rol de quien llama tiene que poder administrar las llaves de API."
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/oauth-apps/{id}/secret' \\\n  -H 'Authorization: Bearer <sesión de la persona>' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"expire_previous_in\": \"24h\"\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"client_secret\": \"string\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "requestBody": {
+    "required": false,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "string",
+       "description": "Cuánto sigue valiendo el secreto anterior: `now` lo corta de inmediato, `24h` (por defecto) o `7d`.",
+       "enum": [
+        "now",
+        "24h",
+        "7d"
+       ],
+       "default": "24h",
+       "name": "expire_previous_in"
+      },
+      {
+       "type": "boolean",
+       "description": "Deshace una rotación en curso. El secreto nuevo deja de valer y el anterior sigue vigente.",
+       "default": "false",
+       "name": "cancel"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto. Al rotar responde el secreto nuevo, que se muestra una sola vez. Con `cancel: true` responde la app sin secreto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "uno de",
+       "variants": [
+        {
+         "label": "OAuthClientSecret",
+         "node": {
+          "type": "object",
+          "ref": "OAuthClientSecret",
+          "children": [
+           {
+            "type": "string",
+            "description": "El secreto nuevo. Se muestra una sola vez.",
+            "name": "client_secret",
+            "required": true
+           }
+          ]
+         }
+        },
+        {
+         "label": "OAuthClient",
+         "node": {
+          "type": "object",
+          "ref": "OAuthClient",
+          "description": "Una app OAuth que desarrolla el espacio.",
+          "children": [
+           {
+            "type": "string",
+            "description": "Id de la app OAuth.",
+            "format": "uuid",
+            "name": "id",
+            "required": true
+           },
+           {
+            "type": "string",
+            "description": "Nombre.",
+            "name": "name",
+            "required": true
+           },
+           {
+            "type": "string",
+            "description": "Identificador del cliente.",
+            "name": "client_id",
+            "required": true
+           },
+           {
+            "type": "array de string",
+            "description": "URLs de retorno.",
+            "name": "redirect_uris",
+            "required": true
+           },
+           {
+            "type": "array de string",
+            "description": "Alcances que pide.",
+            "name": "scopes",
+            "required": true
+           },
+           {
+            "type": "boolean",
+            "description": "Una app sin publicar se puede autorizar en hasta 25 espacios.",
+            "name": "is_published"
+           },
+           {
+            "type": "string",
+            "description": "El comienzo del secreto del cliente, para reconocerlo.",
+            "name": "secret_prefix"
+           },
+           {
+            "type": "string",
+            "description": "Después de rotar el secreto: hasta cuándo sigue valiendo el anterior.",
+            "format": "date-time",
+            "nullable": true,
+            "name": "previous_secret_expires_at"
+           },
+           {
+            "type": "string",
+            "description": "Cuándo.",
+            "format": "date-time",
+            "name": "created_at"
+           }
+          ]
+         }
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "listOAuthGrants",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/oauth-grants",
+   "summary": "Lista lo que el espacio autorizó",
+   "description": "Devuelve las apps conectadas al espacio: qué app, quién la autorizó, con qué alcances y cuántas personas la conectaron. Con `status=pending` trae los pedidos que esperan aprobación. Con `scope=mine`, cualquier persona ve las apps que conectó ella, sin el permiso de administrar.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": [],
+    "role": "El rol de quien llama tiene que poder administrar las llaves de API."
+   },
+   "parameters": {
+    "path": [],
+    "query": [
+     {
+      "name": "scope",
+      "type": "string",
+      "required": false,
+      "description": "`workspace` (por defecto) trae las del espacio y exige `api_keys:manage`. `mine` trae las que conectó quien llama y no exige ningún permiso.",
+      "enum": [
+       "workspace",
+       "mine"
+      ],
+      "default": "workspace"
+     },
+     {
+      "name": "status",
+      "type": "string",
+      "required": false,
+      "description": "Filtra por estado. Sin él, las aprobadas y las pendientes.",
+      "enum": [
+       "active",
+       "pending"
+      ]
+     },
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/oauth-grants' \\\n  -H 'Authorization: Bearer <sesión de la persona>'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n      \"client_id\": \"string\",\n      \"app_name\": \"string\",\n      \"status\": \"active\",\n      \"user_id\": \"string\",\n      \"requested_by\": \"string\",\n      \"token_level\": \"workspace\",\n      \"scopes\": [\n        \"string\"\n      ],\n      \"user_scopes\": [\n        \"string\"\n      ],\n      \"users_count\": 1,\n      \"last_used_at\": \"2026-11-20T14:12:09Z\",\n      \"granted_at\": \"2026-11-20T14:12:09Z\"\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": \"string\",\n    \"has_more\": true,\n    \"total\": 1\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de OAuthGrant",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la autorización.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "La app.",
+         "name": "client_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre de la app.",
+         "name": "app_name"
+        },
+        {
+         "type": "string",
+         "description": "`active` es una app aprobada. `pending` es un pedido de alguien que no administra: no entrega ningún token hasta que quien administra lo aprueba.",
+         "enum": [
+          "active",
+          "pending"
+         ],
+         "default": "active",
+         "name": "status"
+        },
+        {
+         "type": "string",
+         "description": "Quién la autorizó. En un pedido pendiente, quien la aprobaría todavía no existe y este campo trae a quien la pidió.",
+         "name": "user_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Quién pidió la app, si empezó como un pedido de alguien que no administra.",
+         "nullable": true,
+         "name": "requested_by"
+        },
+        {
+         "type": "string",
+         "ref": "TokenLevel",
+         "description": "Nivel del token: `workspace` lo concede quien administra; `user`, cualquier persona, y ve solo lo que esa persona ve.",
+         "enum": [
+          "workspace",
+          "user"
+         ],
+         "name": "token_level"
+        },
+        {
+         "type": "array de string",
+         "description": "Alcances aceptados para el espacio.",
+         "name": "scopes",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "Los alcances que cualquier persona del espacio puede aceptar por su cuenta, con un token de nivel `user`. Siempre dentro de `scopes`. Vacío, solo vale la autorización de quien administra.",
+         "name": "user_scopes"
+        },
+        {
+         "type": "integer",
+         "description": "Cuántas personas la conectaron con un token propio.",
+         "name": "users_count"
+        },
+        {
+         "type": "string",
+         "description": "Último pedido de la app en el espacio, con cualquiera de sus tokens.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "last_used_at"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo.",
+         "format": "date-time",
+         "name": "granted_at",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "updateOAuthGrant",
+   "kind": "operation",
+   "method": "PATCH",
+   "path": "/v1/oauth-grants/{id}",
+   "summary": "Aprueba una app pedida o cambia lo que las personas pueden aceptar",
+   "description": "Aprueba el pedido de una app que hizo alguien que no administra, o cambia los alcances que cualquier persona puede aceptar por su cuenta. Achicar esos alcances revoca los tokens de persona que tenían de más.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": [],
+    "role": "El rol de quien llama tiene que poder administrar las llaves de API."
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X PATCH 'https://api.olibia.example/v1/oauth-grants/{id}' \\\n  -H 'Authorization: Bearer <sesión de la persona>' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"status\": \"active\",\n  \"user_scopes\": [\n    \"records:read\"\n  ]\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"6f2b0c1e-7a44-4d0e-9c51-2f8a1b3d4e5f\",\n    \"client_id\": \"olb_client_7Hq2\",\n    \"app_name\": \"Tablero de cartera\",\n    \"status\": \"active\",\n    \"user_id\": \"usr_ana\",\n    \"requested_by\": \"usr_luis\",\n    \"token_level\": \"workspace\",\n    \"scopes\": [\n      \"records:read\",\n      \"records:write\"\n    ],\n    \"user_scopes\": [\n      \"records:read\"\n    ],\n    \"users_count\": 4,\n    \"last_used_at\": \"2026-12-04T15:12:00Z\",\n    \"granted_at\": \"2026-11-20T14:03:00Z\"\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "OAuthGrantUpdate",
+     "description": "Aprueba un pedido pendiente o cambia lo que las personas pueden aceptar por su cuenta.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Con `active` se aprueba un pedido pendiente. Para rechazarlo se borra la autorización.",
+       "enum": [
+        "active"
+       ],
+       "name": "status"
+      },
+      {
+       "type": "array de string",
+       "description": "Al aprobar, los alcances que se aceptan. Sin él, los que pidió la app.",
+       "name": "scopes"
+      },
+      {
+       "type": "array de string",
+       "description": "Los alcances que cualquier persona puede aceptar por su cuenta. Achicarlos revoca los tokens de persona que tenían de más.",
+       "name": "user_scopes"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "OAuthGrant",
+       "description": "Una app conectada al espacio: quién la autorizó, con qué alcances y qué pueden aceptar las demás personas. Hay una por app.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la autorización.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "La app.",
+         "name": "client_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre de la app.",
+         "name": "app_name"
+        },
+        {
+         "type": "string",
+         "description": "`active` es una app aprobada. `pending` es un pedido de alguien que no administra: no entrega ningún token hasta que quien administra lo aprueba.",
+         "enum": [
+          "active",
+          "pending"
+         ],
+         "default": "active",
+         "name": "status"
+        },
+        {
+         "type": "string",
+         "description": "Quién la autorizó. En un pedido pendiente, quien la aprobaría todavía no existe y este campo trae a quien la pidió.",
+         "name": "user_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Quién pidió la app, si empezó como un pedido de alguien que no administra.",
+         "nullable": true,
+         "name": "requested_by"
+        },
+        {
+         "type": "string",
+         "ref": "TokenLevel",
+         "description": "Nivel del token: `workspace` lo concede quien administra; `user`, cualquier persona, y ve solo lo que esa persona ve.",
+         "enum": [
+          "workspace",
+          "user"
+         ],
+         "name": "token_level"
+        },
+        {
+         "type": "array de string",
+         "description": "Alcances aceptados para el espacio.",
+         "name": "scopes",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "Los alcances que cualquier persona del espacio puede aceptar por su cuenta, con un token de nivel `user`. Siempre dentro de `scopes`. Vacío, solo vale la autorización de quien administra.",
+         "name": "user_scopes"
+        },
+        {
+         "type": "integer",
+         "description": "Cuántas personas la conectaron con un token propio.",
+         "name": "users_count"
+        },
+        {
+         "type": "string",
+         "description": "Último pedido de la app en el espacio, con cualquiera de sus tokens.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "last_used_at"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo.",
+         "format": "date-time",
+         "name": "granted_at",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "deleteOAuthGrant",
+   "kind": "operation",
+   "method": "DELETE",
+   "path": "/v1/oauth-grants/{id}",
+   "summary": "Le quita el acceso a una app",
+   "description": "Le quita el acceso a una app en todo el espacio. Todos sus tokens, los del espacio y los de cada persona, dejan de servir de inmediato. Sobre un pedido pendiente, lo rechaza.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": [],
+    "role": "El rol de quien llama tiene que poder administrar las llaves de API."
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X DELETE 'https://api.olibia.example/v1/oauth-grants/{id}' \\\n  -H 'Authorization: Bearer <sesión de la persona>'"
+     }
+    ],
+    "response": []
+   },
+   "response": {
+    "status": "204",
+    "description": "Correcto, sin contenido."
+   }
+  },
+  {
+   "id": "listOAuthGrantUsers",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/oauth-grants/{id}/users",
+   "summary": "Lista las personas que conectaron una app",
+   "description": "Devuelve las personas que conectaron una app con un token propio: con qué alcances, cuándo y su último uso.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": [],
+    "role": "El rol de quien llama tiene que poder administrar las llaves de API."
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/oauth-grants/{id}/users' \\\n  -H 'Authorization: Bearer <sesión de la persona>'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"user_id\": \"usr_luis\",\n      \"scopes\": [\n        \"records:read\"\n      ],\n      \"granted_at\": \"2026-11-21T09:30:00Z\",\n      \"last_used_at\": \"2026-12-04T15:12:00Z\"\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": null,\n    \"has_more\": false\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de OAuthGrantUser",
+       "children": [
+        {
+         "type": "string",
+         "description": "La persona.",
+         "name": "user_id",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "Los alcances que aceptó.",
+         "name": "scopes",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Cuándo la conectó.",
+         "format": "date-time",
+         "name": "granted_at",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Último pedido de la app en nombre de esta persona.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "last_used_at"
+        }
+       ],
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "deleteOAuthGrantUser",
+   "kind": "operation",
+   "method": "DELETE",
+   "path": "/v1/oauth-grants/{id}/users/{user_id}",
+   "summary": "Desconecta a una persona de una app",
+   "description": "Revoca los tokens que una app tiene en nombre de una persona, sin quitarle la app al resto del espacio. Quien administra desconecta a cualquiera; una persona se desconecta a sí misma sin ese permiso.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     },
+     {
+      "name": "user_id",
+      "type": "string",
+      "required": true,
+      "description": "La persona. `me` es quien llama."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X DELETE 'https://api.olibia.example/v1/oauth-grants/{id}/users/{user_id}' \\\n  -H 'Authorization: Bearer <sesión de la persona>'"
+     }
+    ],
+    "response": []
+   },
+   "response": {
+    "status": "204",
+    "description": "Correcto, sin contenido."
+   }
+  }
+ ]
+}

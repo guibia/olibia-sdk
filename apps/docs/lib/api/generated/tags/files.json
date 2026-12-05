@@ -1,0 +1,1314 @@
+{
+ "slug": "files",
+ "title": "Archivos",
+ "operations": [
+  {
+   "id": "uploadFile",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/files",
+   "summary": "Sube un archivo",
+   "description": "Sube un archivo de hasta 50 MB por multipart y devuelve su `id`. Uno más grande responde `413`: usa `createFileUpload`.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "files:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "413",
+     "code": "payload_too_large",
+     "description": "El cuerpo, el archivo o el lote pasa el tope."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/files' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -F 'file=(el contenido del archivo)' \\\n  -F 'name=propuesta-acme.pdf'"
+     }
+    ],
+    "response": [
+     {
+      "label": "201",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"b3d5f791-4e60-428a-bdcf-9b3e5a7c1d46\",\n    \"name\": \"propuesta-acme.pdf\",\n    \"content_type\": \"application/pdf\",\n    \"size_bytes\": 482113,\n    \"download_url\": \"https://files.olibia.example/d/b3d5f791?firma=9c1e7a\",\n    \"download_url_expires_at\": \"2026-12-03T15:09:05Z\",\n    \"created_by\": \"u_8f2k1\",\n    \"created_at\": \"2026-12-03T15:04:05Z\"\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "multipart/form-data",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "string",
+       "description": "El archivo.",
+       "format": "binary",
+       "name": "file",
+       "required": true
+      },
+      {
+       "type": "string",
+       "description": "Nombre con el que queda.",
+       "name": "name"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "201",
+    "description": "Creado.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "File",
+       "description": "Un archivo. No hay enlaces abiertos.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del archivo. Una propiedad de tipo archivo se escribe con él.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre del archivo.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Tipo de contenido.",
+         "name": "content_type"
+        },
+        {
+         "type": "integer",
+         "description": "Tamaño.",
+         "name": "size_bytes"
+        },
+        {
+         "type": "string",
+         "description": "URL firmada de descarga. Vence a los 5 minutos y solo se entrega a quien puede ver el registro.",
+         "format": "uri",
+         "name": "download_url"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo vence la URL.",
+         "format": "date-time",
+         "name": "download_url_expires_at"
+        },
+        {
+         "type": "string",
+         "description": "Quién lo subió.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se subió.",
+         "format": "date-time",
+         "name": "created_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "createFileUpload",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/files/uploads",
+   "summary": "Pide una URL de subida directa para un archivo grande",
+   "description": "Pide una URL de subida directa para un archivo grande. Sube el contenido a esa URL y usa el `file_id` que devuelve.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "files:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/files/uploads' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"name\": \"grabacion-reunion.mp4\",\n  \"content_type\": \"video/mp4\",\n  \"size_bytes\": 187654321\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "201",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"file_id\": \"b3d5f791-4e60-428a-bdcf-9b3e5a7c1d46\",\n    \"upload_url\": \"https://uploads.olibia.example/u/b3d5f791?firma=2d6f9a\",\n    \"expires_at\": \"2026-12-03T15:19:05Z\",\n    \"headers\": {\n      \"Content-Type\": \"video/mp4\"\n    }\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "FileUploadRequest",
+     "description": "Pide una URL de subida directa para un archivo grande.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Nombre del archivo.",
+       "name": "name",
+       "required": true
+      },
+      {
+       "type": "string",
+       "description": "Tipo de contenido.",
+       "name": "content_type"
+      },
+      {
+       "type": "integer",
+       "description": "Tamaño.",
+       "name": "size_bytes",
+       "required": true
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "201",
+    "description": "Creado.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "FileUpload",
+       "description": "Dónde subir un archivo grande.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id que tendrá el archivo.",
+         "format": "uuid",
+         "name": "file_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "URL a la que se sube el contenido.",
+         "format": "uri",
+         "name": "upload_url",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Cuándo vence la URL.",
+         "format": "date-time",
+         "name": "expires_at"
+        },
+        {
+         "type": "object",
+         "description": "Cabeceras que hay que mandar al subir.",
+         "children": [
+          {
+           "type": "string",
+           "name": "{clave}",
+           "mapKey": true
+          }
+         ],
+         "name": "headers"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getFile",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/files/{id}",
+   "summary": "Trae los metadatos de un archivo y su URL de descarga",
+   "description": "Devuelve los metadatos de un archivo y una `download_url` firmada que vence a los 5 minutos. Quien no puede ver el registro al que pertenece recibe `404`.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "files:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/files/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"b3d5f791-4e60-428a-bdcf-9b3e5a7c1d46\",\n    \"name\": \"propuesta-acme.pdf\",\n    \"content_type\": \"application/pdf\",\n    \"size_bytes\": 482113,\n    \"download_url\": \"https://files.olibia.example/d/b3d5f791?firma=9c1e7a\",\n    \"download_url_expires_at\": \"2026-12-03T15:09:05Z\",\n    \"created_by\": \"u_8f2k1\",\n    \"created_at\": \"2026-12-03T15:04:05Z\"\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "File",
+       "description": "Un archivo. No hay enlaces abiertos.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del archivo. Una propiedad de tipo archivo se escribe con él.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre del archivo.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Tipo de contenido.",
+         "name": "content_type"
+        },
+        {
+         "type": "integer",
+         "description": "Tamaño.",
+         "name": "size_bytes"
+        },
+        {
+         "type": "string",
+         "description": "URL firmada de descarga. Vence a los 5 minutos y solo se entrega a quien puede ver el registro.",
+         "format": "uri",
+         "name": "download_url"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo vence la URL.",
+         "format": "date-time",
+         "name": "download_url_expires_at"
+        },
+        {
+         "type": "string",
+         "description": "Quién lo subió.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se subió.",
+         "format": "date-time",
+         "name": "created_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "deleteFile",
+   "kind": "operation",
+   "method": "DELETE",
+   "path": "/v1/files/{id}",
+   "summary": "Borra un archivo",
+   "description": "Borra un archivo. Deja de estar adjunto en donde se usaba.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "files:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X DELETE 'https://api.olibia.example/v1/files/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": []
+   },
+   "response": {
+    "status": "204",
+    "description": "Correcto, sin contenido."
+   }
+  },
+  {
+   "id": "listRecordFiles",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/objects/{object}/records/{id}/files",
+   "summary": "Lista los archivos de un registro",
+   "description": "Devuelve los archivos de un registro: los de sus propiedades de tipo archivo y los adjuntos de sus notas y tareas.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "files:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "object",
+      "type": "string",
+      "required": true,
+      "description": "Key del objeto: `company`, `contact`, `lead`, `deal`, `energy_site`, `energy_community`, `project` o la de un objeto creado.",
+      "example": "deal"
+     },
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del registro.",
+      "format": "uuid",
+      "example": "7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10"
+     }
+    ],
+    "query": [
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/objects/deal/records/7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10/files' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"b3d5f791-4e60-428a-bdcf-9b3e5a7c1d46\",\n      \"name\": \"propuesta-acme.pdf\",\n      \"content_type\": \"application/pdf\",\n      \"size_bytes\": 482113,\n      \"download_url\": \"https://files.olibia.example/d/b3d5f791?firma=9c1e7a\",\n      \"download_url_expires_at\": \"2026-12-03T15:09:05Z\",\n      \"created_by\": \"u_8f2k1\",\n      \"created_at\": \"2026-12-03T15:04:05Z\"\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": null,\n    \"has_more\": false\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de File",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del archivo. Una propiedad de tipo archivo se escribe con él.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre del archivo.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Tipo de contenido.",
+         "name": "content_type"
+        },
+        {
+         "type": "integer",
+         "description": "Tamaño.",
+         "name": "size_bytes"
+        },
+        {
+         "type": "string",
+         "description": "URL firmada de descarga. Vence a los 5 minutos y solo se entrega a quien puede ver el registro.",
+         "format": "uri",
+         "name": "download_url"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo vence la URL.",
+         "format": "date-time",
+         "name": "download_url_expires_at"
+        },
+        {
+         "type": "string",
+         "description": "Quién lo subió.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se subió.",
+         "format": "date-time",
+         "name": "created_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "attachFileToNote",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/notes/{id}/attachments",
+   "summary": "Adjunta un archivo a una nota",
+   "description": "Adjunta a una nota un archivo ya subido.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "files:write",
+      "activity:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/notes/{id}/attachments' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"file_id\": \"b3d5f791-4e60-428a-bdcf-9b3e5a7c1d46\"\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"2a6c8e04-1b3d-4f57-8a9c-6e0b2d4f8a13\",\n    \"parent_object\": \"deal\",\n    \"parent_record_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"title\": \"Llamada de seguimiento\",\n    \"content\": \"El cliente pide la propuesta antes del viernes. @{u_3m9x7} la prepara.\",\n    \"author_id\": \"u_8f2k1\",\n    \"attachments\": [\n      {\n        \"id\": \"b3d5f791-4e60-428a-bdcf-9b3e5a7c1d46\",\n        \"name\": \"propuesta-acme.pdf\",\n        \"content_type\": \"application/pdf\",\n        \"size_bytes\": 482113,\n        \"download_url\": \"https://files.olibia.example/d/b3d5f791?firma=9c1e7a\",\n        \"download_url_expires_at\": \"2026-12-03T15:09:05Z\",\n        \"created_by\": \"u_8f2k1\",\n        \"created_at\": \"2026-12-03T15:04:05Z\"\n      }\n    ],\n    \"reactions\": [],\n    \"created_at\": \"2026-12-03T15:04:05Z\",\n    \"updated_at\": \"2026-12-03T15:04:05Z\"\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "AttachmentRequest",
+     "description": "Archivo a adjuntar.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Archivo ya subido.",
+       "format": "uuid",
+       "name": "file_id",
+       "required": true
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Note",
+       "description": "Una nota de un registro.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la nota.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto del registro.",
+         "name": "parent_object",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Id del registro.",
+         "format": "uuid",
+         "name": "parent_record_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Título.",
+         "nullable": true,
+         "name": "title"
+        },
+        {
+         "type": "string",
+         "description": "Contenido, en Markdown. Las menciones van como `@{user_id}`.",
+         "name": "content",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Quién la escribió.",
+         "name": "author_id"
+        },
+        {
+         "type": "array de File",
+         "description": "Archivos adjuntos.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Id del archivo. Una propiedad de tipo archivo se escribe con él.",
+           "format": "uuid",
+           "name": "id",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Nombre del archivo.",
+           "name": "name",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Tipo de contenido.",
+           "name": "content_type"
+          },
+          {
+           "type": "integer",
+           "description": "Tamaño.",
+           "name": "size_bytes"
+          },
+          {
+           "type": "string",
+           "description": "URL firmada de descarga. Vence a los 5 minutos y solo se entrega a quien puede ver el registro.",
+           "format": "uri",
+           "name": "download_url"
+          },
+          {
+           "type": "string",
+           "description": "Cuándo vence la URL.",
+           "format": "date-time",
+           "name": "download_url_expires_at"
+          },
+          {
+           "type": "string",
+           "description": "Quién lo subió.",
+           "name": "created_by"
+          },
+          {
+           "type": "string",
+           "description": "Cuándo se subió.",
+           "format": "date-time",
+           "name": "created_at"
+          }
+         ],
+         "open": true,
+         "name": "attachments"
+        },
+        {
+         "type": "array de object",
+         "description": "Reacciones.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Emoji.",
+           "name": "emoji",
+           "required": true
+          },
+          {
+           "type": "array de string",
+           "description": "Quiénes reaccionaron.",
+           "name": "user_ids"
+          }
+         ],
+         "open": true,
+         "name": "reactions"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "detachFileFromNote",
+   "kind": "operation",
+   "method": "DELETE",
+   "path": "/v1/notes/{id}/attachments/{file_id}",
+   "summary": "Quita un adjunto de una nota",
+   "description": "Quita un adjunto de una nota. El archivo no se borra.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "files:write",
+      "activity:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     },
+     {
+      "name": "file_id",
+      "type": "string",
+      "required": true,
+      "description": "Id del archivo."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X DELETE 'https://api.olibia.example/v1/notes/{id}/attachments/{file_id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": []
+   },
+   "response": {
+    "status": "204",
+    "description": "Correcto, sin contenido."
+   }
+  },
+  {
+   "id": "attachFileToTask",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/tasks/{id}/attachments",
+   "summary": "Adjunta un archivo a una tarea",
+   "description": "Adjunta a una tarea un archivo ya subido.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "files:write",
+      "activity:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/tasks/{id}/attachments' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"file_id\": \"b3d5f791-4e60-428a-bdcf-9b3e5a7c1d46\"\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"8e0a2c46-3d5f-4179-acbe-8a2d4f6b0c35\",\n    \"title\": \"Enviar la propuesta\",\n    \"description\": null,\n    \"type_id\": null,\n    \"status\": \"open\",\n    \"due_at\": \"2026-12-05T22:00:00Z\",\n    \"assignee_ids\": [\n      \"u_3m9x7\"\n    ],\n    \"records\": [\n      {\n        \"object\": \"deal\",\n        \"record_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\"\n      }\n    ],\n    \"completed_at\": null,\n    \"created_by\": \"u_8f2k1\",\n    \"created_at\": \"2026-12-03T15:04:05Z\",\n    \"updated_at\": \"2026-12-03T15:04:05Z\"\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "AttachmentRequest",
+     "description": "Archivo a adjuntar.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Archivo ya subido.",
+       "format": "uuid",
+       "name": "file_id",
+       "required": true
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Task",
+       "description": "Una tarea.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la tarea.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Título.",
+         "name": "title",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Detalle.",
+         "nullable": true,
+         "name": "description"
+        },
+        {
+         "type": "string",
+         "description": "Tipo de tarea.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "type_id"
+        },
+        {
+         "type": "string",
+         "description": "Estado, por ejemplo `open` o `completed`.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Vencimiento.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "due_at"
+        },
+        {
+         "type": "array de string",
+         "description": "Responsables.",
+         "name": "assignee_ids"
+        },
+        {
+         "type": "array de RecordRef",
+         "description": "Registros vinculados.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Key del objeto.",
+           "name": "object",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Id del registro.",
+           "format": "uuid",
+           "name": "record_id",
+           "required": true
+          }
+         ],
+         "name": "records"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se completó.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "completed_at"
+        },
+        {
+         "type": "string",
+         "description": "Quién la creó.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "detachFileFromTask",
+   "kind": "operation",
+   "method": "DELETE",
+   "path": "/v1/tasks/{id}/attachments/{file_id}",
+   "summary": "Quita un adjunto de una tarea",
+   "description": "Quita un adjunto de una tarea. El archivo no se borra.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "files:write",
+      "activity:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     },
+     {
+      "name": "file_id",
+      "type": "string",
+      "required": true,
+      "description": "Id del archivo."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X DELETE 'https://api.olibia.example/v1/tasks/{id}/attachments/{file_id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": []
+   },
+   "response": {
+    "status": "204",
+    "description": "Correcto, sin contenido."
+   }
+  }
+ ]
+}

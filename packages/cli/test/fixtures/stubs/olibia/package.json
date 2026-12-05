@@ -1,0 +1,12 @@
+{
+  "name": "olibia",
+  "version": "9.9.9",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./client": { "types": "./client.d.ts", "default": "./client.js" },
+    "./server": { "types": "./server.d.ts", "default": "./server.js" },
+    "./components.json": "./components.json",
+    "./package.json": "./package.json"
+  }
+}

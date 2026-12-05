@@ -1,0 +1,281 @@
+---
+title: CLI
+description: olibia es el comando con el que se crea, se prueba, se valida, se empaqueta y se sube una app del SDK.
+short: Cada comando, con sus opciones y sus códigos de salida
+---
+
+<PreviewNote>
+Los comandos que hablan con Olibia (`version`, `logs`, `login`, `logout` y `whoami`) todavía no están abiertos: sin la dirección de la API terminan con el código 3. Mientras tanto, el archivo de `olibia build` se sube a mano.
+</PreviewNote>
+
+## Resumen
+
+El comando `olibia` viene con el paquete del SDK. En un proyecto se corre con `npx olibia`, o con los scripts de `package.json` que trae la plantilla: `npm run dev`, `npm run validate` y `npm run build`.
+
+| Comando | Qué hace |
+| --- | --- |
+| [`init`](#init) | Crea una app nueva a partir de la plantilla |
+| [`add`](#add) | Agrega una extensión, una página o los ajustes |
+| [`dev`](#dev) | Sirve la app en tu máquina para probarla en Olibia |
+| [`validate`](#validate) | Revisa carpetas, configuración, tipos y reglas de diseño |
+| [`build`](#build) | Valida y genera el archivo `.olibia` |
+| [`doctor`](#doctor) | Revisa el entorno y los errores más comunes |
+| [`version`](#version) | Sube una versión o lista las que hay |
+| [`logs`](#logs) | Muestra los registros de la app |
+| [`login`, `logout` y `whoami`](#sesion) | Inician y cierran la sesión de la terminal, y dicen con qué cuenta está |
+| [`mcp`](#mcp) | Levanta el MCP Olibia: Creador de Apps para un agente de programación |
+
+## Opciones generales
+
+Valen para todos los comandos:
+
+| Opción | Qué hace |
+| --- | --- |
+| `-C`, `--cwd <carpeta>` | La carpeta del proyecto. Por defecto, la actual |
+| `-h`, `--help` | La ayuda general, o la de un comando: `olibia build --help` |
+| `-v`, `--version` | La versión de `olibia` |
+
+## Códigos de salida [#codigos]
+
+| Código | Qué significa |
+| --- | --- |
+| `0` | El comando terminó bien |
+| `1` | Falló: la app tiene errores, un chequeo que bloquea no pasó o algo salió mal |
+| `2` | El comando está mal escrito: un comando que no existe, una opción inválida o un argumento que falta |
+| `3` | El comando necesita un servicio de Olibia que no está configurado o no está disponible |
+
+Los avisos no cambian el código de salida: solo los errores hacen fallar.
+
+## init [#init]
+
+Crea una app nueva. Es lo que corre `npm create olibia@latest`.
+
+```bash
+npx olibia init seguimiento --name "Seguimiento de clientes"
+```
+
+| Opción | Qué hace |
+| --- | --- |
+| `<slug>` | El nombre corto de la app: en minúsculas, con números y guiones, de 3 a 40 caracteres. No cambia nunca |
+| `--name <nombre>` | El nombre que ve la persona, de hasta 60 caracteres. Por defecto sale del nombre corto |
+| `--dir <carpeta>` | Dónde crearla. Por defecto, una carpeta con el nombre corto |
+| `--json` | Escribe el resultado como JSON |
+
+Termina con `2` si el nombre corto o el nombre no sirven, y con `1` si la carpeta ya existe y no está vacía.
+
+## add [#add]
+
+Agrega una pieza a la app, con lo mínimo para que compile.
+
+```bash
+npx olibia add record-widget estado-de-cuenta --label "Estado de cuenta" --objects company
+```
+
+| Opción | Qué hace |
+| --- | --- |
+| `<tipo>` | `record-action`, `bulk-record-action`, `record-widget`, `record-tab`, `object-action`, `command`, `page` o `settings` |
+| `[id]` | El `id` de la extensión o el nombre de la carpeta de la página. `settings` no lo lleva |
+| `--label <texto>` | El nombre que ve la persona. Por defecto sale del `id` |
+| `--objects <a,b>` | Los objetos donde aparece, separados por coma. Sin esto, en todos |
+| `--json` | Escribe el resultado como JSON, con los archivos que creó |
+
+Termina con `2` si falta el `id` o no sirve, y con `1` si el archivo ya existe o el `id` ya lo usa otra extensión.
+
+## dev [#dev]
+
+Compila la app, la sirve desde tu máquina y la vuelve a compilar cada vez que guardas.
+
+```bash
+npx olibia dev --port 4747
+```
+
+| Opción | Qué hace |
+| --- | --- |
+| `-p`, `--port <n>` | El puerto. Por defecto 4747; si está ocupado, prueba los siguientes. Con esta opción usa ese y falla si está ocupado |
+| `--origin <url>` | Otra dirección de Olibia que puede conectarse. Se puede repetir |
+| `--public-url <url>` | La dirección https de tu propio túnel, si el navegador bloquea `localhost` |
+
+El comando muestra una dirección y un código. La dirección se pega en el **Modo desarrollador** de Olibia.
+
+- Escucha solo en tu máquina. Sin el código correcto responde como si no hubiera nada.
+- El código se guarda en el proyecto, en la carpeta `.olibia`: reiniciar el comando no obliga a conectar de nuevo.
+- Vuelve a compilar con un cambio en `src`, `olibia.config.ts`, `package.json`, `tsconfig.json`, `.env` o `.env.local`.
+- No revisa los tipos: para eso está `validate`.
+- Las funciones de servidor y las llamadas firmadas corren en tu máquina. Los secretos de desarrollo van en `.env.local`.
+- Además de `--origin`, acepta las direcciones de la variable `OLIBIA_APP_ORIGIN`, separadas por coma.
+
+Se detiene con <Kbd>Ctrl</Kbd> <Kbd>C</Kbd>.
+
+## validate [#validate]
+
+Revisa todo lo que revisa `build`, sin generar el paquete.
+
+```bash
+npx olibia validate --json
+```
+
+| Opción | Qué hace |
+| --- | --- |
+| `--json` | Escribe `{ ok, issues }` como JSON, para integración continua y para agentes |
+| `--no-typecheck` | No revisa los tipos con TypeScript |
+
+Termina con `1` si hay algún error. Qué revisa:
+
+- **Las carpetas y la configuración.** Que cada archivo esté en su lugar, que los `id` no se repitan y que la configuración sea válida.
+- **Los tipos**, con el TypeScript y el `tsconfig.json` del proyecto. Una propiedad que un componente no tiene es un error de tipos.
+- **Lo que el código de la interfaz no puede usar**: HTML, `document`, `window`, el almacenamiento del navegador, el `fetch` global, `alert`, `confirm`, `prompt` y `eval`.
+- **Las reglas de diseño de los textos.** Son avisos, no errores.
+
+Cada problema trae la misma forma:
+
+| Dato | Qué es |
+| --- | --- |
+| `code` | La clase de problema. No cambia entre versiones |
+| `severity` | `error` o `warning` |
+| `file` | El archivo, desde la raíz del proyecto. `null` si no es de un archivo |
+| `line` | La línea, desde 1. `null` si no se conoce |
+| `message` | Qué pasa y cómo se arregla |
+
+Los problemas más comunes:
+
+| Código | Qué pasa |
+| --- | --- |
+| `type_error` | Un error de tipos de TypeScript |
+| `html_element` | El código usa una etiqueta de HTML |
+| `dom_access`, `browser_storage`, `browser_dialog` | El código usa algo del navegador que no existe dentro de Olibia |
+| `client_network` | El código de la interfaz usa el `fetch` global u otra forma de red |
+| `eval_used`, `function_constructor_used` | El código arma código desde texto |
+| `config_missing`, `config_invalid_export` | Falta `olibia.config.ts`, o no exporta `defineConfig` |
+| `invalid_slug`, `invalid_version` | El nombre corto o la versión de `package.json` no sirven |
+| `extension_outside_folder`, `page_outside_folder`, `nested_page` | Un archivo está fuera de su carpeta |
+| `duplicate_extension_id` | Dos extensiones tienen el mismo `id` |
+| `reserved_record_tab_id` | Una pestaña usa el `id` de una pestaña propia de la ficha |
+| `command_has_no_objects` | Un comando lleva `objects` |
+| `non_literal_value` | Un campo que tiene que ser un texto literal viene de una variable |
+| `settings_page_without_schema` | Hay página de ajustes y no hay esquema |
+| `server_missing_default_export` | Un archivo de servidor no exporta por defecto una función |
+| `react_in_bundle` | Una dependencia metió su propia copia de React en el paquete |
+| `bundle_too_large`, `package_too_large` | El código o el paquete pasan de su tope |
+| `app_has_no_surfaces` | La app no declara ningún lugar |
+
+Y los avisos de diseño:
+
+| Código | Qué pasa |
+| --- | --- |
+| `internal_name_visible` | Un texto muestra un nombre interno en lugar de uno para personas |
+| `vague_action_label` | El nombre de una acción no dice qué hace |
+| `all_caps_label` | Un texto va todo en mayúsculas |
+| `long_dash` | Un texto usa un guion largo |
+
+## build [#build]
+
+Valida y, si no hay errores, genera el paquete.
+
+```bash
+npx olibia build
+```
+
+| Opción | Qué hace |
+| --- | --- |
+| `--json` | Escribe el resultado como JSON: los problemas, la ruta del paquete y la descripción de la app |
+| `--no-typecheck` | No revisa los tipos con TypeScript |
+
+El paquete queda en `dist`, con el nombre corto y la versión de `package.json`, y la terminación `.olibia`. Termina con `1` si la validación tiene errores. Lee más en [Empaquetar](/sdk/publish/packaging).
+
+## doctor [#doctor]
+
+Revisa el entorno y la forma del proyecto.
+
+```bash
+npx olibia doctor
+```
+
+Con `--json` escribe el resultado como JSON. Termina con `1` si algo impide trabajar. Qué mira:
+
+- Que Node sea 20.19 o más nuevo.
+- Que la carpeta tenga la forma de una app: `package.json`, `olibia.config.ts` y `src/app`.
+- Que el paquete `olibia` esté instalado y sea de la misma versión que el comando.
+- Que TypeScript esté instalado y los tipos de React también.
+- Que `react` y `react-dom` no estén en las dependencias de la app.
+- Que `tsconfig.json` tenga las opciones de la plantilla.
+- Que `.gitignore` deje afuera `.env.local`, `node_modules` y `dist`.
+- Que las carpetas y la configuración no tengan errores.
+
+## version [#version]
+
+Sube una versión a Olibia o lista las que hay.
+
+```bash
+npx olibia version create --wait
+npx olibia version list
+```
+
+| Opción | Qué hace |
+| --- | --- |
+| `create` | Valida, compila y sube una versión nueva |
+| `list` | Lista las versiones de la app, con su estado y cuál es la activa |
+| `--wait` | Espera los chequeos automáticos, hasta cinco minutos. Termina con `1` si alguno que bloquea falla |
+| `--bump <minor\|major>` | Qué número de la versión sube. Por defecto, `minor` |
+| `--token <token>` | El token de despliegue. Por defecto, la variable `OLIBIA_DEPLOY_TOKEN` o la sesión de `olibia login` |
+| `--json` | Escribe el resultado como JSON |
+
+Necesita la dirección de la API en la variable `OLIBIA_API_URL`. Sin ella termina con `3`. Si la app no pasa la validación, no sube nada y termina con `1`.
+
+Lee más en [Versiones](/sdk/publish/versions) y en [Publicar desde CI](/sdk/publish/ci).
+
+## logs [#logs]
+
+Muestra los registros de la app publicada.
+
+```bash
+npx olibia logs --follow --level error
+```
+
+| Opción | Qué hace |
+| --- | --- |
+| `-f`, `--follow` | Sigue los registros en vivo |
+| `--level <nivel>` | `debug`, `info`, `warn` o `error` |
+| `--kind <clase>` | `function`, `outbound`, `action`, `webhook`, `workflow_block` o `client` |
+| `--since <fecha>` | Desde cuándo, en ISO 8601 |
+| `--json` | Una línea de JSON por registro |
+
+Necesita `OLIBIA_API_URL`. En desarrollo, los registros están en la terminal de `olibia dev` y en la consola del navegador.
+
+## login, logout y whoami [#sesion]
+
+```bash
+npx olibia login
+npx olibia whoami
+npx olibia logout
+```
+
+- `login` muestra una dirección y un código. Abres la dirección en el navegador, confirmas el código en Olibia y la terminal queda con sesión.
+- `whoami` dice con qué cuenta y en qué espacio está la sesión. Con `--json`, como JSON.
+- `logout` cierra la sesión.
+
+La sesión se guarda en la carpeta de configuración de tu usuario, nunca dentro del proyecto. `login` necesita `OLIBIA_API_URL`.
+
+Para trabajar en tu máquina no hace falta una sesión: `dev`, `validate` y `build` no hablan con Olibia.
+
+## mcp [#mcp]
+
+Levanta el MCP Olibia: Creador de Apps, el servidor que le enseña el SDK a un agente de programación.
+
+```bash
+npx olibia mcp
+```
+
+Habla por la entrada y la salida estándar: lo arranca tu editor, no hace falta correrlo a mano. Una app nueva ya lo trae registrado, en `.mcp.json` y en `.cursor/mcp.json`. Lee más en [MCP Olibia: Creador de Apps](/ai/apps-mcp).
+
+## Variables de entorno
+
+| Variable | Para qué |
+| --- | --- |
+| `OLIBIA_API_URL` | La dirección de la API de Olibia, para `version`, `logs`, `login` y `whoami` |
+| `OLIBIA_DEPLOY_TOKEN` | El token de despliegue de la app, para subir versiones desde integración continua |
+| `OLIBIA_APP_ORIGIN` | Direcciones de Olibia que pueden conectarse a `olibia dev`, separadas por coma |
+| `OLIBIA_CONNECTION_<KEY>` | En `.env.local`: la credencial de una conexión, en desarrollo |
+| `OLIBIA_SIGNING_SECRET` | En `.env.local`: el secreto con que se firman las llamadas, en desarrollo |
+| `OLIBIA_DEV_USER_TOKEN` | En `.env.local`: un token para `getUserToken()`, en desarrollo |
+
+Lee más en [Tu primera app](/sdk/first-app) y en [Empaquetar](/sdk/publish/packaging).

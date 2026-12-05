@@ -1,0 +1,938 @@
+{
+ "slug": "mcp",
+ "title": "MCP Olibia",
+ "operations": [
+  {
+   "id": "getMcpSettings",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/mcp/settings",
+   "summary": "Trae el nivel del MCP Olibia en el espacio",
+   "description": "Devuelve el nivel del MCP Olibia en el espacio y las acciones apagadas.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/mcp/settings' \\\n  -H 'Authorization: Bearer <sesión de la persona>'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"level\": \"read\",\n    \"disabled_actions\": [\n      \"string\"\n    ],\n    \"max_batch_size\": 10,\n    \"enabled\": true,\n    \"access\": {\n      \"mode\": \"everyone\",\n      \"subjects\": [\n        {\n          \"subject_type\": \"role\",\n          \"subject_id\": \"string\"\n        }\n      ]\n    }\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "McpSettings",
+       "description": "Los ajustes del MCP Olibia en el espacio.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Nivel del espacio. Filtra el catálogo por riesgo.",
+         "enum": [
+          "read",
+          "write",
+          "delete"
+         ],
+         "name": "level",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "Claves de acciones apagadas para el MCP. Siguen disponibles por la API.",
+         "name": "disabled_actions"
+        },
+        {
+         "type": "integer",
+         "description": "Cuántos registros puede escribir una sola llamada de una herramienta del MCP. Fijo en 10; por la API el tope de un lote sigue siendo 100.",
+         "default": "10",
+         "readOnly": true,
+         "name": "max_batch_size"
+        },
+        {
+         "type": "boolean",
+         "description": "Si el MCP está encendido en el espacio. Apagado, nadie lo conecta ni lo usa.",
+         "default": "true",
+         "name": "enabled"
+        },
+        {
+         "type": "object",
+         "description": "Quién puede conectar el MCP. Sin él, todas las personas del espacio.",
+         "children": [
+          {
+           "type": "string",
+           "description": "`everyone` es todo el espacio; `restricted`, solo los sujetos listados.",
+           "enum": [
+            "everyone",
+            "restricted"
+           ],
+           "name": "mode",
+           "required": true
+          },
+          {
+           "type": "array de Subject",
+           "description": "Quiénes, cuando `mode` es `restricted`.",
+           "children": [
+            {
+             "type": "string",
+             "description": "Clase de sujeto. Un rol se nombra por su nombre; un equipo y una persona, por su id.",
+             "enum": [
+              "role",
+              "team",
+              "user"
+             ],
+             "name": "subject_type",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "El nombre del rol o el id del equipo o de la persona.",
+             "name": "subject_id",
+             "required": true
+            }
+           ],
+           "name": "subjects",
+           "required": true
+          }
+         ],
+         "name": "access"
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "updateMcpSettings",
+   "kind": "operation",
+   "method": "PUT",
+   "path": "/v1/mcp/settings",
+   "summary": "Cambia el nivel del MCP Olibia en el espacio",
+   "description": "Cambia el nivel del MCP Olibia en el espacio: `read`, `write` o `delete`. También apaga acciones sueltas, que siguen disponibles por la API.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": [],
+    "role": "El rol de quien llama tiene que poder administrar las llaves de API."
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": [
+     {
+      "name": "If-Match",
+      "type": "string",
+      "required": false,
+      "description": "El `ETag` de la versión que leíste. Si el recurso cambió, responde `412 precondition_failed`. Sin la cabecera, gana el último.",
+      "example": "\"7\""
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "412",
+     "code": "precondition_failed",
+     "description": "`If-Match` no coincide con la versión vigente."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X PUT 'https://api.olibia.example/v1/mcp/settings' \\\n  -H 'Authorization: Bearer <sesión de la persona>' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"level\": \"read\"\n}'",
+      "generated": true
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"level\": \"read\",\n    \"disabled_actions\": [\n      \"string\"\n    ],\n    \"max_batch_size\": 10,\n    \"enabled\": true,\n    \"access\": {\n      \"mode\": \"everyone\",\n      \"subjects\": [\n        {\n          \"subject_type\": \"role\",\n          \"subject_id\": \"string\"\n        }\n      ]\n    }\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "McpSettings",
+     "description": "Los ajustes del MCP Olibia en el espacio.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Nivel del espacio. Filtra el catálogo por riesgo.",
+       "enum": [
+        "read",
+        "write",
+        "delete"
+       ],
+       "name": "level",
+       "required": true
+      },
+      {
+       "type": "array de string",
+       "description": "Claves de acciones apagadas para el MCP. Siguen disponibles por la API.",
+       "name": "disabled_actions"
+      },
+      {
+       "type": "integer",
+       "description": "Cuántos registros puede escribir una sola llamada de una herramienta del MCP. Fijo en 10; por la API el tope de un lote sigue siendo 100.",
+       "default": "10",
+       "readOnly": true,
+       "name": "max_batch_size"
+      },
+      {
+       "type": "boolean",
+       "description": "Si el MCP está encendido en el espacio. Apagado, nadie lo conecta ni lo usa.",
+       "default": "true",
+       "name": "enabled"
+      },
+      {
+       "type": "object",
+       "description": "Quién puede conectar el MCP. Sin él, todas las personas del espacio.",
+       "children": [
+        {
+         "type": "string",
+         "description": "`everyone` es todo el espacio; `restricted`, solo los sujetos listados.",
+         "enum": [
+          "everyone",
+          "restricted"
+         ],
+         "name": "mode",
+         "required": true
+        },
+        {
+         "type": "array de Subject",
+         "description": "Quiénes, cuando `mode` es `restricted`.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Clase de sujeto. Un rol se nombra por su nombre; un equipo y una persona, por su id.",
+           "enum": [
+            "role",
+            "team",
+            "user"
+           ],
+           "name": "subject_type",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "El nombre del rol o el id del equipo o de la persona.",
+           "name": "subject_id",
+           "required": true
+          }
+         ],
+         "name": "subjects",
+         "required": true
+        }
+       ],
+       "name": "access"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "McpSettings",
+       "description": "Los ajustes del MCP Olibia en el espacio.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Nivel del espacio. Filtra el catálogo por riesgo.",
+         "enum": [
+          "read",
+          "write",
+          "delete"
+         ],
+         "name": "level",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "Claves de acciones apagadas para el MCP. Siguen disponibles por la API.",
+         "name": "disabled_actions"
+        },
+        {
+         "type": "integer",
+         "description": "Cuántos registros puede escribir una sola llamada de una herramienta del MCP. Fijo en 10; por la API el tope de un lote sigue siendo 100.",
+         "default": "10",
+         "readOnly": true,
+         "name": "max_batch_size"
+        },
+        {
+         "type": "boolean",
+         "description": "Si el MCP está encendido en el espacio. Apagado, nadie lo conecta ni lo usa.",
+         "default": "true",
+         "name": "enabled"
+        },
+        {
+         "type": "object",
+         "description": "Quién puede conectar el MCP. Sin él, todas las personas del espacio.",
+         "children": [
+          {
+           "type": "string",
+           "description": "`everyone` es todo el espacio; `restricted`, solo los sujetos listados.",
+           "enum": [
+            "everyone",
+            "restricted"
+           ],
+           "name": "mode",
+           "required": true
+          },
+          {
+           "type": "array de Subject",
+           "description": "Quiénes, cuando `mode` es `restricted`.",
+           "children": [
+            {
+             "type": "string",
+             "description": "Clase de sujeto. Un rol se nombra por su nombre; un equipo y una persona, por su id.",
+             "enum": [
+              "role",
+              "team",
+              "user"
+             ],
+             "name": "subject_type",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "El nombre del rol o el id del equipo o de la persona.",
+             "name": "subject_id",
+             "required": true
+            }
+           ],
+           "name": "subjects",
+           "required": true
+          }
+         ],
+         "name": "access"
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "listMcpTools",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/mcp/tools",
+   "summary": "Lista las herramientas del MCP que resultan del catálogo",
+   "description": "Devuelve las herramientas que ofrece el MCP Olibia en el espacio, según su nivel.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/mcp/tools' \\\n  -H 'Authorization: Bearer <sesión de la persona>'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"name\": \"string\",\n      \"action_key\": \"string\",\n      \"description\": \"string\",\n      \"risk\": \"read\",\n      \"annotations\": {\n        \"readOnlyHint\": true,\n        \"destructiveHint\": true\n      },\n      \"aliases\": [\n        \"string\"\n      ]\n    }\n  ]\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de McpTool",
+       "children": [
+        {
+         "type": "string",
+         "description": "Nombre de la herramienta.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "La acción del catálogo de la que sale.",
+         "name": "action_key",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Qué hace.",
+         "name": "description"
+        },
+        {
+         "type": "string",
+         "description": "Riesgo.",
+         "enum": [
+          "read",
+          "write",
+          "destructive",
+          "admin"
+         ],
+         "name": "risk"
+        },
+        {
+         "type": "object",
+         "description": "Las anotaciones del protocolo MCP, calculadas del riesgo, para que el asistente pida confirmación antes de escribir.",
+         "children": [
+          {
+           "type": "boolean",
+           "description": "La herramienta solo lee.",
+           "name": "readOnlyHint"
+          },
+          {
+           "type": "boolean",
+           "description": "La herramienta borra o no se puede deshacer.",
+           "name": "destructiveHint"
+          }
+         ],
+         "name": "annotations"
+        },
+        {
+         "type": "array de string",
+         "description": "Otros nombres con los que también responde la herramienta.",
+         "name": "aliases"
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "listMcpTokens",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/mcp/tokens",
+   "summary": "Lista las conexiones del MCP",
+   "description": "Devuelve las conexiones del MCP de quien llama: las autorizadas por OAuth desde un asistente y los tokens personales, sin su secreto. Con `scope=workspace`, quien administra ve las de todo el espacio.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [],
+    "query": [
+     {
+      "name": "scope",
+      "type": "string",
+      "required": false,
+      "description": "`mine` (por defecto) trae las de quien llama. `workspace` trae las de todo el espacio y exige `api_keys:manage`.",
+      "enum": [
+       "mine",
+       "workspace"
+      ],
+      "default": "mine"
+     },
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/mcp/tokens' \\\n  -H 'Authorization: Bearer <sesión de la persona>'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"string\",\n      \"name\": \"string\",\n      \"kind\": \"oauth\",\n      \"user_id\": \"string\",\n      \"level\": \"read\",\n      \"created_at\": \"2026-11-20T14:12:09Z\",\n      \"last_used_at\": \"2026-11-20T14:12:09Z\",\n      \"expires_at\": \"2026-11-20T14:12:09Z\"\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": \"string\",\n    \"has_more\": true,\n    \"total\": 1\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de McpToken",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la conexión.",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre. En una conexión por OAuth, el del asistente.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Cómo se conectó. `oauth` es la autorización en el navegador; `token`, un token personal copiado.",
+         "enum": [
+          "oauth",
+          "token"
+         ],
+         "name": "kind"
+        },
+        {
+         "type": "string",
+         "description": "La persona dueña de la conexión. Sirve al listar las del espacio.",
+         "name": "user_id"
+        },
+        {
+         "type": "string",
+         "description": "El nivel que la persona aceptó al conectar. Nunca supera el del espacio.",
+         "enum": [
+          "read",
+          "write",
+          "delete"
+         ],
+         "name": "level"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último uso.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "last_used_at"
+        },
+        {
+         "type": "string",
+         "description": "Vencimiento.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "expires_at"
+        }
+       ],
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "createMcpToken",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/mcp/tokens",
+   "summary": "Crea un token personal del MCP",
+   "description": "Crea un token personal del MCP para quien llama, para un asistente que no sabe conectarse por el navegador. Se muestra una sola vez y siempre vence. Si el MCP está apagado en el espacio, o la persona no está entre quienes pueden conectarlo, responde `403`.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/mcp/tokens' \\\n  -H 'Authorization: Bearer <sesión de la persona>' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"name\": \"string\"\n}'",
+      "generated": true
+     }
+    ],
+    "response": [
+     {
+      "label": "201",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"string\",\n    \"name\": \"string\",\n    \"kind\": \"oauth\",\n    \"user_id\": \"string\",\n    \"level\": \"read\",\n    \"created_at\": \"2026-11-20T14:12:09Z\",\n    \"last_used_at\": \"2026-11-20T14:12:09Z\",\n    \"expires_at\": \"2026-11-20T14:12:09Z\",\n    \"token\": \"string\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "McpTokenCreate",
+     "children": [
+      {
+       "type": "string",
+       "description": "Nombre.",
+       "name": "name",
+       "required": true
+      },
+      {
+       "type": "integer",
+       "description": "En cuántos días vence. Un token nuevo siempre vence. Sin él, 90.",
+       "enum": [
+        "30",
+        "90",
+        "365"
+       ],
+       "default": "90",
+       "name": "expires_in_days"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "201",
+    "description": "Creado.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "McpTokenCreated",
+       "description": "El token recién creado. Se muestra una sola vez.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la conexión.",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre. En una conexión por OAuth, el del asistente.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Cómo se conectó. `oauth` es la autorización en el navegador; `token`, un token personal copiado.",
+         "enum": [
+          "oauth",
+          "token"
+         ],
+         "name": "kind"
+        },
+        {
+         "type": "string",
+         "description": "La persona dueña de la conexión. Sirve al listar las del espacio.",
+         "name": "user_id"
+        },
+        {
+         "type": "string",
+         "description": "El nivel que la persona aceptó al conectar. Nunca supera el del espacio.",
+         "enum": [
+          "read",
+          "write",
+          "delete"
+         ],
+         "name": "level"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último uso.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "last_used_at"
+        },
+        {
+         "type": "string",
+         "description": "Vencimiento.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "expires_at"
+        },
+        {
+         "type": "string",
+         "description": "El token.",
+         "name": "token",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "deleteMcpToken",
+   "kind": "operation",
+   "method": "DELETE",
+   "path": "/v1/mcp/tokens/{id}",
+   "summary": "Revoca una conexión del MCP",
+   "description": "Revoca una conexión del MCP, sea por OAuth o un token personal: el asistente deja de entrar en el siguiente pedido. Cada persona revoca las suyas; quien administra (`api_keys:manage`) revoca la de cualquiera.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X DELETE 'https://api.olibia.example/v1/mcp/tokens/{id}' \\\n  -H 'Authorization: Bearer <sesión de la persona>'"
+     }
+    ],
+    "response": []
+   },
+   "response": {
+    "status": "204",
+    "description": "Correcto, sin contenido."
+   }
+  }
+ ]
+}

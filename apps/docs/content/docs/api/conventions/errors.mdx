@@ -1,0 +1,93 @@
+---
+title: Errores
+description: Un error de la API es siempre el mismo sobre, con un código estable para que tu sistema decida qué hacer.
+short: La forma de un error y sus códigos
+---
+
+<PreviewNote />
+
+## Resumen
+
+Todas las operaciones fallan con la misma forma. El estado HTTP dice la clase del problema y el campo `code` dice cuál es. Decide por `code`, nunca por el texto de `message`.
+
+## La forma de un error
+
+```json title="422"
+{
+  "error": {
+    "code": "validation_failed",
+    "message": "Hay campos con problemas.",
+    "details": [{ "path": "values.nit", "code": "required", "message": "El NIT es obligatorio." }],
+    "request_id": "req_01JE6Z2K8M4T"
+  }
+}
+```
+
+| Campo | Qué trae |
+| --- | --- |
+| `code` | El código estable del error |
+| `message` | Una explicación para una persona, en el idioma de `Accept-Language` |
+| `reason` | En un `403`, el motivo exacto |
+| `details` | Los problemas puntuales, uno por campo o por regla, cada uno con `path`, `code` y `message`. Siempre es una lista, aunque venga vacía |
+| `context` | Los datos del error, cuando los hay: la política que se pasó, los alcances que faltan, el registro en el que se combinó otro |
+| `request_id` | El id del pedido. Es el mismo de la cabecera `X-Request-Id` |
+
+## Códigos comunes
+
+| Código | Estado | Cuándo |
+| --- | --- | --- |
+| `unauthorized` | `401` | Sin token, vencido o revocado |
+| `forbidden` | `403` | Sin permiso del rol o sin el alcance |
+| `not_found` | `404` | No existe, o existe fuera del alcance de quien llama |
+| `conflict` | `409` | Choca con el estado actual: un `slug` repetido o un upsert con varias coincidencias |
+| `idempotency_conflict` | `409` | La misma `Idempotency-Key` con otro cuerpo |
+| `record_merged` | `410` | El registro se combinó en otro. `context.merged_into` dice en cuál |
+| `precondition_failed` | `412` | `If-Match` no coincide con la versión vigente |
+| `payload_too_large` | `413` | El cuerpo, el archivo o el lote pasa el tope |
+| `validation_failed` | `422` | Hay campos con problemas, uno por elemento de `details` |
+| `rate_limited` | `429` | Se pasó un límite. Trae `Retry-After` y `context.policy` |
+| `unavailable` | `503` | El servicio no está disponible por un momento. Trae `Retry-After` |
+
+Un `422` también puede traer un código de negocio, como `stage_requirement_missing`, `not_visible` o `calculated_attribute`.
+
+## Permisos
+
+Un `403` trae en `reason` por qué se negó:
+
+| Motivo | Qué pasó |
+| --- | --- |
+| `scope_missing` | Al token le falta un alcance. `context.required` dice cuál |
+| `object_access` | El rol no puede hacer esa acción sobre el objeto |
+| `field_read_only` | El pedido escribe un campo que el rol solo puede ver. El error trae su `path` |
+| `field_hidden` | El pedido filtra, ordena o agrega por un campo oculto para el rol |
+| `action_access` | Quien llama no puede ejecutar esa acción |
+| `app_access` | Quien llama no tiene acceso a esa app |
+| `scope_not_grantable` | Quien concede quiere dar un alcance que su propio rol no tiene |
+
+```json title="403"
+{
+  "error": {
+    "code": "forbidden",
+    "message": "A este token le falta el alcance records:write.",
+    "reason": "scope_missing",
+    "context": { "required": ["records:write"] },
+    "request_id": "req_01JE6Z2K8M4T"
+  }
+}
+```
+
+<Note>
+Un registro que existe fuera del alcance de quien llama responde `404` y no `403`, para no revelar que existe.
+</Note>
+
+## Qué hacer con cada uno
+
+- Con `429` o `503`, espera los segundos de `Retry-After` y reintenta.
+- Si no sabes si un `POST` llegó, reintenta con la misma `Idempotency-Key`. Con el mismo cuerpo, la respuesta se repite sin volver a ejecutar.
+- Con `412`, vuelve a leer el recurso y decide de nuevo.
+- Con `422`, corrige lo que dicen `details` o el código de negocio. Reintentar igual no sirve.
+- Con `410` y `record_merged`, sigue con el registro de `context.merged_into`.
+
+En un lote, el error viene por elemento: cada resultado trae `ok` o su propio `error`, con la misma forma.
+
+Lee más en [Límites](/api/conventions/rate-limits) y en [Permisos y acceso](/admin/permissions-and-access).

@@ -1,0 +1,1485 @@
+{
+ "slug": "members-and-access",
+ "title": "Personas, espacio y acceso",
+ "operations": [
+  {
+   "id": "getSelf",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/self",
+   "summary": "Dice qué es el token",
+   "description": "Dice qué es el token: su espacio, su rol, sus alcances, su nivel y si es una persona, una llave o una app. Es lo primero que conviene llamar al conectar una integración.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/self' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"kind\": \"api_key\",\n    \"workspace_id\": \"48388132-9e18-4d4c-a9de-36de6344d76d\",\n    \"user_id\": null,\n    \"api_key_id\": \"d5a7c9e1-3b46-4f08-8c2e-6a4f0b9d7e64\",\n    \"app_id\": null,\n    \"role\": \"Ventas\",\n    \"token_level\": \"workspace\",\n    \"scopes\": [\n      \"records:read\",\n      \"records:write\"\n    ]\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Self",
+       "description": "Qué es el token. Es lo primero que llama una integración.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Qué es el token.",
+         "enum": [
+          "person",
+          "api_key",
+          "app"
+         ],
+         "name": "kind",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "El espacio.",
+         "format": "uuid",
+         "name": "workspace_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "La persona, o aquella en cuyo nombre actúa.",
+         "nullable": true,
+         "name": "user_id"
+        },
+        {
+         "type": "string",
+         "description": "La llave.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "api_key_id"
+        },
+        {
+         "type": "string",
+         "description": "La app.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "app_id"
+        },
+        {
+         "type": "string",
+         "description": "El rol con el que actúa.",
+         "name": "role",
+         "required": true
+        },
+        {
+         "type": "string",
+         "ref": "TokenLevel",
+         "description": "Nivel del token: `workspace` lo concede quien administra; `user`, cualquier persona, y ve solo lo que esa persona ve.",
+         "enum": [
+          "workspace",
+          "user"
+         ],
+         "name": "token_level"
+        },
+        {
+         "type": "array de string",
+         "description": "Sus alcances.",
+         "name": "scopes",
+         "required": true
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getSelfAccess",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/self/access",
+   "summary": "Dice lo que el token puede hacer",
+   "description": "Dice lo que el token puede hacer: por objeto, su alcance de filas para ver, crear, editar y borrar, y los permisos sobre las apps. Es una ayuda para mostrar apagado lo que no se puede hacer: cada pedido se vuelve a validar.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/self/access' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"actor\": {\n      \"kind\": \"person\",\n      \"user_id\": \"u_8f2k1\",\n      \"role\": \"Ventas\",\n      \"team_ids\": [\n        \"c8e2a6b4-7d19-4f30-9a5c-3b1e8d4f6a72\"\n      ]\n    },\n    \"token_level\": \"user\",\n    \"scopes\": [\n      \"records:read\",\n      \"records:write\"\n    ],\n    \"objects\": {\n      \"deal\": {\n        \"view\": \"team\",\n        \"create\": \"own\",\n        \"edit\": \"own\",\n        \"delete\": \"none\",\n        \"configure\": false\n      },\n      \"company\": {\n        \"view\": \"all\",\n        \"create\": \"all\",\n        \"edit\": \"team\",\n        \"delete\": \"none\",\n        \"configure\": false\n      }\n    },\n    \"apps\": {\n      \"use\": true,\n      \"create\": true,\n      \"publish\": false,\n      \"manage\": false\n    }\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "SelfAccess",
+       "description": "El acceso efectivo del token. Es una ayuda para pintar apagado lo que no se puede hacer: el servidor vuelve a validar cada pedido.",
+       "children": [
+        {
+         "type": "object",
+         "children": [
+          {
+           "type": "string",
+           "description": "Qué es el token.",
+           "enum": [
+            "person",
+            "api_key",
+            "app"
+           ],
+           "name": "kind",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "La persona.",
+           "name": "user_id"
+          },
+          {
+           "type": "string",
+           "description": "Su rol.",
+           "name": "role"
+          },
+          {
+           "type": "array de string",
+           "description": "Sus equipos.",
+           "name": "team_ids"
+          }
+         ],
+         "open": true,
+         "name": "actor",
+         "required": true
+        },
+        {
+         "type": "string",
+         "ref": "TokenLevel",
+         "description": "Nivel del token: `workspace` lo concede quien administra; `user`, cualquier persona, y ve solo lo que esa persona ve.",
+         "enum": [
+          "workspace",
+          "user"
+         ],
+         "name": "token_level"
+        },
+        {
+         "type": "array de string",
+         "description": "Los alcances del token.",
+         "name": "scopes",
+         "required": true
+        },
+        {
+         "type": "object",
+         "description": "Por key de objeto. Un objeto sin acceso no aparece.",
+         "children": [
+          {
+           "type": "object",
+           "ref": "ObjectPermissions",
+           "description": "Lo que el token puede hacer sobre un objeto.",
+           "children": [
+            {
+             "type": "string",
+             "description": "Alcance de filas para ver.",
+             "enum": [
+              "all",
+              "team",
+              "own",
+              "none"
+             ],
+             "name": "view",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Alcance de filas para crear.",
+             "enum": [
+              "all",
+              "team",
+              "own",
+              "none"
+             ],
+             "name": "create",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Alcance de filas para editar.",
+             "enum": [
+              "all",
+              "team",
+              "own",
+              "none"
+             ],
+             "name": "edit",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Alcance de filas para borrar.",
+             "enum": [
+              "all",
+              "team",
+              "own",
+              "none"
+             ],
+             "name": "delete",
+             "required": true
+            },
+            {
+             "type": "boolean",
+             "description": "Si puede gestionar la configuración del objeto.",
+             "name": "configure",
+             "required": true
+            }
+           ],
+           "name": "{clave}",
+           "mapKey": true
+          }
+         ],
+         "name": "objects",
+         "required": true
+        },
+        {
+         "type": "object",
+         "description": "Los permisos de App Studio.",
+         "children": [
+          {
+           "type": "boolean",
+           "description": "`apps:use`.",
+           "name": "use",
+           "required": true
+          },
+          {
+           "type": "boolean",
+           "description": "`apps:create`.",
+           "name": "create",
+           "required": true
+          },
+          {
+           "type": "boolean",
+           "description": "`apps:publish`.",
+           "name": "publish",
+           "required": true
+          },
+          {
+           "type": "boolean",
+           "description": "`apps:manage`.",
+           "name": "manage",
+           "required": true
+          }
+         ],
+         "name": "apps",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getSelfObjectAccess",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/self/access/objects/{object}",
+   "summary": "Dice el nivel de cada propiedad de un objeto para el token",
+   "description": "Dice el nivel de cada propiedad de un objeto para el token: `edit`, `view` u `hidden`.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "object",
+      "type": "string",
+      "required": true,
+      "description": "Key del objeto: `company`, `contact`, `lead`, `deal`, `energy_site`, `energy_community`, `project` o la de un objeto creado.",
+      "example": "deal"
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/self/access/objects/deal' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"attributes\": {\n      \"name\": \"edit\",\n      \"amount\": \"edit\",\n      \"owner\": \"view\",\n      \"margen\": \"hidden\"\n    }\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "FieldAccess",
+       "description": "El nivel de cada propiedad de un objeto para quien llama.",
+       "children": [
+        {
+         "type": "object",
+         "description": "El nivel de cada propiedad, por slug.",
+         "children": [
+          {
+           "type": "string",
+           "enum": [
+            "edit",
+            "view",
+            "hidden"
+           ],
+           "name": "{clave}",
+           "mapKey": true
+          }
+         ],
+         "name": "attributes",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getWorkspace",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/workspace",
+   "summary": "Trae el espacio",
+   "description": "Devuelve el espacio: su nombre, su moneda, su zona horaria, su idioma y los módulos encendidos.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/workspace' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"48388132-9e18-4d4c-a9de-36de6344d76d\",\n    \"name\": \"ACME Energía\",\n    \"currency\": \"COP\",\n    \"timezone\": \"America/Bogota\",\n    \"locale\": \"es\",\n    \"modules\": [\n      \"crm\",\n      \"workflows\"\n    ]\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Workspace",
+       "description": "El espacio.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del espacio.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Moneda, en ISO 4217.",
+         "name": "currency"
+        },
+        {
+         "type": "string",
+         "description": "Zona horaria, por ejemplo `America/Bogota`.",
+         "name": "timezone"
+        },
+        {
+         "type": "string",
+         "description": "Idioma.",
+         "name": "locale"
+        },
+        {
+         "type": "array de string",
+         "description": "Módulos encendidos.",
+         "name": "modules"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "listMembers",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/members",
+   "summary": "Lista las personas del espacio",
+   "description": "Devuelve las personas del espacio con su rol y sus equipos.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "members:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/members' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"u_8f2k1\",\n      \"name\": \"Ana Ejemplo\",\n      \"email\": \"ana@acme.example\",\n      \"role\": \"Ventas\",\n      \"team_ids\": [\n        \"c8e2a6b4-7d19-4f30-9a5c-3b1e8d4f6a72\"\n      ],\n      \"status\": \"active\"\n    },\n    {\n      \"id\": \"u_3m9x7\",\n      \"name\": \"Luis Ejemplo\",\n      \"email\": \"luis@acme.example\",\n      \"role\": \"Ventas\",\n      \"team_ids\": [\n        \"c8e2a6b4-7d19-4f30-9a5c-3b1e8d4f6a72\"\n      ],\n      \"status\": \"active\"\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": null,\n    \"has_more\": false\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de Member",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la persona.",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Correo.",
+         "name": "email"
+        },
+        {
+         "type": "string",
+         "description": "Rol en el espacio.",
+         "name": "role"
+        },
+        {
+         "type": "array de string",
+         "description": "Equipos.",
+         "name": "team_ids"
+        },
+        {
+         "type": "string",
+         "description": "Estado, por ejemplo `active` o `inactive`.",
+         "name": "status"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getMember",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/members/{id}",
+   "summary": "Trae una persona",
+   "description": "Devuelve una persona con su rol, sus equipos y su estado.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "members:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/members/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"u_8f2k1\",\n    \"name\": \"Ana Ejemplo\",\n    \"email\": \"ana@acme.example\",\n    \"role\": \"Ventas\",\n    \"team_ids\": [\n      \"c8e2a6b4-7d19-4f30-9a5c-3b1e8d4f6a72\"\n    ],\n    \"status\": \"active\"\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Member",
+       "description": "Una persona del espacio.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la persona.",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Correo.",
+         "name": "email"
+        },
+        {
+         "type": "string",
+         "description": "Rol en el espacio.",
+         "name": "role"
+        },
+        {
+         "type": "array de string",
+         "description": "Equipos.",
+         "name": "team_ids"
+        },
+        {
+         "type": "string",
+         "description": "Estado, por ejemplo `active` o `inactive`.",
+         "name": "status"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "listTeams",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/teams",
+   "summary": "Lista los equipos y sus miembros",
+   "description": "Devuelve los equipos del espacio con sus miembros.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "members:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/teams' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"c8e2a6b4-7d19-4f30-9a5c-3b1e8d4f6a72\",\n      \"name\": \"Ventas Bogotá\",\n      \"member_ids\": [\n        \"u_8f2k1\",\n        \"u_3m9x7\"\n      ]\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": null,\n    \"has_more\": false\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de Team",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del equipo.",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "Miembros.",
+         "name": "member_ids"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getTeam",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/teams/{id}",
+   "summary": "Trae un equipo",
+   "description": "Devuelve un equipo con sus miembros.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "members:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/teams/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"c8e2a6b4-7d19-4f30-9a5c-3b1e8d4f6a72\",\n    \"name\": \"Ventas Bogotá\",\n    \"member_ids\": [\n      \"u_8f2k1\",\n      \"u_3m9x7\"\n    ]\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Team",
+       "description": "Un equipo.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del equipo.",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "Miembros.",
+         "name": "member_ids"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "listRoles",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/roles",
+   "summary": "Lista los roles del espacio",
+   "description": "Devuelve los roles del espacio.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "members:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/roles' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"rol_ventas\",\n      \"name\": \"Ventas\"\n    },\n    {\n      \"id\": \"rol_admin\",\n      \"name\": \"Administradores\"\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": null,\n    \"has_more\": false\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de Role",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del rol.",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre. Es lo que se usa como `subject_id` de un sujeto de tipo `role`.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "Sus permisos, como `apps:publish` o `crmConfigObjects:edit`. Solo viaja al leer un rol.",
+         "name": "permissions"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getRole",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/roles/{id}",
+   "summary": "Trae un rol con sus permisos",
+   "description": "Devuelve un rol con sus permisos.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "members:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/roles/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"rol_ventas\",\n    \"name\": \"Ventas\",\n    \"permissions\": [\n      \"apps:use\",\n      \"apps:create\"\n    ]\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Role",
+       "description": "Un rol del espacio.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del rol.",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre. Es lo que se usa como `subject_id` de un sujeto de tipo `role`.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "Sus permisos, como `apps:publish` o `crmConfigObjects:edit`. Solo viaja al leer un rol.",
+         "name": "permissions"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "checkAccess",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/access/check",
+   "summary": "Dice qué puede hacer una persona sobre unos registros",
+   "description": "Dice si una persona puede ver, editar o borrar hasta 200 registros. Consultar a otra persona exige poder administrar el espacio; consultarse a uno mismo, no.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "members:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/access/check' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"user_id\": \"u_8f2k1\",\n  \"object\": \"deal\",\n  \"record_ids\": [\n    \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"0b7d2a44-91c3-4e0f-8a6d-5e2c7f3b9a21\"\n  ],\n  \"actions\": [\n    \"view\",\n    \"edit\"\n  ]\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"results\": [\n      {\n        \"record_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n        \"view\": true,\n        \"edit\": true\n      },\n      {\n        \"record_id\": \"0b7d2a44-91c3-4e0f-8a6d-5e2c7f3b9a21\",\n        \"view\": true,\n        \"edit\": false\n      }\n    ]\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "AccessCheckRequest",
+     "description": "Qué puede hacer una persona sobre unos registros.",
+     "children": [
+      {
+       "type": "string",
+       "description": "La persona. Consultar a otra exige administrar el espacio.",
+       "name": "user_id",
+       "required": true
+      },
+      {
+       "type": "string",
+       "description": "Key del objeto.",
+       "name": "object",
+       "required": true
+      },
+      {
+       "type": "array de string",
+       "description": "Registros a consultar.",
+       "constraints": [
+        "al menos 1 elementos",
+        "hasta 200 elementos"
+       ],
+       "name": "record_ids",
+       "required": true
+      },
+      {
+       "type": "array de string",
+       "description": "Qué se quiere saber de cada registro.",
+       "enum": [
+        "view",
+        "edit",
+        "delete"
+       ],
+       "name": "actions",
+       "required": true
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "AccessCheckResult",
+       "description": "Resultado de consultar el acceso. Coincide con lo que la API permite al intentar la operación.",
+       "children": [
+        {
+         "type": "array de object",
+         "description": "Un resultado por registro.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Registro.",
+           "format": "uuid",
+           "name": "record_id",
+           "required": true
+          },
+          {
+           "type": "boolean",
+           "description": "Si lo ve.",
+           "name": "view"
+          },
+          {
+           "type": "boolean",
+           "description": "Si lo edita.",
+           "name": "edit"
+          },
+          {
+           "type": "boolean",
+           "description": "Si lo borra.",
+           "name": "delete"
+          }
+         ],
+         "open": true,
+         "name": "results",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

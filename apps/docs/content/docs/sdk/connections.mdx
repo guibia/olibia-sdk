@@ -1,0 +1,93 @@
+---
+title: Conexiones
+description: Una conexión es una credencial con la que la app llama a un sistema de afuera, que se declara en la app y se carga en Olibia.
+short: Las credenciales con las que una app llama a otros sistemas
+---
+
+<PreviewNote>
+Una app ya puede declarar sus conexiones, y quien administra las ve al revisarla. Cargar su valor en Olibia todavía no está abierto: en el modo desarrollador, el valor va en `.env.local`.
+</PreviewNote>
+
+## Resumen
+
+Para traer el saldo de un cliente, la app necesita la credencial del ERP de esa empresa. Esa credencial no es de quien programa la app: es de cada espacio que la instala. Y no puede ir en el código, que corre en el navegador de cada persona.
+
+Una conexión resuelve las dos cosas. La app declara que necesita una credencial y le pone una clave. Quien administra el espacio carga el valor en Olibia, una sola vez. La app la usa por su clave y nunca ve el valor en el navegador.
+
+## Declarar una conexión
+
+Las conexiones van en `olibia.config.ts`:
+
+```ts title="olibia.config.ts"
+  // La credencial del ERP se carga en Olibia. En desarrollo va en `.env.local`,
+  // como `OLIBIA_CONNECTION_ERP=...`.
+  connections: [{ key: 'erp', label: 'ERP', kind: 'secret', scope: 'workspace' }]
+```
+
+| Campo | Qué es |
+| --- | --- |
+| `key` | La clave con la que la app nombra la conexión |
+| `label` | El nombre que ve quien la configura |
+| `kind` | `secret`, una credencial fija como una llave o un token, u `oauth2`, una cuenta que se autoriza |
+| `scope` | De quién es: `workspace` o `user` |
+
+De quién es una conexión:
+
+| `scope` | Cuántas hay | Quién la configura | Para qué |
+| --- | --- | --- | --- |
+| `workspace` | Una por espacio | Quien administra | La credencial compartida: el ERP de la empresa |
+| `user` | Una por persona | Cada persona, la primera vez que la app la necesita | La cuenta propia: su calendario, su buzón |
+
+## Usar una conexión
+
+En una [llamada firmada](/sdk/server/signed-requests), se nombra en la opción `connection`. Olibia agrega la credencial al pedido y el código de la app nunca la ve:
+
+```ts title="src/lib/erp.ts"
+    const response = await fetch(`${ERP_API}/saldos/${encodeURIComponent(companyId)}`, { connection: 'erp' });
+```
+
+En una [función de servidor](/sdk/server/functions), se pide con `getWorkspaceConnection` o con `getUserConnection`:
+
+```ts title="src/lib/erp-balance.server.ts"
+  // La conexión se declara en `olibia.config.ts` y su valor se carga en Olibia.
+  const erp = await getWorkspaceConnection('erp');
+  if (erp.kind !== 'secret') throw new Error('La conexión del ERP tiene que ser una credencial.');
+```
+
+Lo que devuelven depende de la clase de la conexión:
+
+| `kind` | Trae |
+| --- | --- |
+| `secret` | `value`, la credencial |
+| `oauth2` | `accessToken`, el token de acceso, y si está, `expiresAt` |
+
+## Reglas
+
+- Una app solo usa las conexiones que declaró, por su clave. No puede leer ni usar otras del espacio.
+- Al instalar la app, quien administra puede enlazar la conexión que pide con una que el espacio ya tiene, en vez de crear otra.
+- Si una llamada necesita una conexión que nadie configuró, Olibia le pide a la persona que la conecte y reintenta. La app no maneja ese caso.
+- Una conexión de una persona se usa solo en lo que esa persona dispara.
+- Cuando una persona sale del espacio, sus conexiones se borran.
+- Al desinstalar la app, las conexiones que se crearon para ella se borran. Las que se enlazaron desde el espacio, no.
+- El valor de una conexión no se puede leer después de guardarlo. Se rota.
+
+## En desarrollo
+
+Con `olibia dev`, el valor de cada conexión va en `.env.local`, en la raíz del proyecto, en una variable con el prefijo `OLIBIA_CONNECTION_` y la clave en mayúsculas. Un guion de la clave pasa a guion bajo.
+
+```bash title=".env.local"
+OLIBIA_CONNECTION_ERP=un-token-de-prueba
+```
+
+En una llamada firmada, ese valor sale como `Authorization: Bearer` y el valor. Si el valor trae un espacio, se usa entero, como viene.
+
+`.env.local` no va al repositorio. La plantilla ya lo deja fuera, y `olibia doctor` avisa si no es así.
+
+## Conexión o secreto
+
+Son dos cosas distintas, y no se mezclan:
+
+- Una **conexión** es de quien instala la app: la credencial del ERP de esa empresa. Cada espacio carga la suya.
+- Un **secreto** es de quien programa la app: la llave con la que la app habla con un proveedor propio. Es el mismo para todos los espacios y llega a las funciones de servidor en `process.env`.
+
+Lee más en [Conexiones](/admin/developers/connections), en Administración, para ver cómo las maneja quien administra el espacio.

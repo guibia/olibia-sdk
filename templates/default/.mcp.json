@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "olibia-apps": {
+      "command": "npx",
+      "args": ["olibia", "mcp"]
+    }
+  }
+}

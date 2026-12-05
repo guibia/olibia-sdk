@@ -1,0 +1,165 @@
+---
+title: Apps con Oli
+description: Una app con Oli es una pantalla que le pides a Oli con tus palabras y que Olibia arma con sus propios componentes, sin que nadie escriba código.
+short: Pídele a Oli la pantalla que le falta a tu equipo
+---
+
+<Hero alt="El constructor de apps: a la izquierda una app de cobranza con tres cifras y una tabla de facturas; a la derecha, el panel de Oli con el pedido y los cambios que hizo.">
+  <OliBuilderFigure />
+</Hero>
+
+## Resumen
+
+Con Oli, cada equipo arma las pantallas que le faltan sin pedir un desarrollo: una pestaña de cobranza en Empresas con las facturas vencidas, un tablero de negocios en riesgo o un widget con el saldo del cliente.
+
+Le describes a Oli lo que necesitas, ves la app armarse en su lugar real y sigues pidiendo cambios hasta que quede. La app lee datos reales con los permisos de quien la mira.
+
+## Crear una app
+
+Hay dos formas de empezar:
+
+- En el menú **Apps**, elige **Crear con Oli**.
+- En la **Apariencia** de un objeto, elige **Agregar > App**, en las pestañas o en el Resumen.
+
+Para crearla con Oli:
+
+<Steps>
+
+1. En el menú **Apps**, elige **Crear con Oli**.
+2. Elige dónde vive la app: pantalla completa, pestaña de registro o widget del Resumen. Si vive en la ficha, elige también sobre qué objeto.
+3. Escribe qué quieres construir. La app se crea con ese primer pedido.
+4. Mira cómo Oli arma la app y pídele los cambios que falten.
+5. Cuando esté lista, publícala.
+
+</Steps>
+
+<Note>
+La ubicación queda fija al crear la app. El objeto de una app de registro se puede cambiar mientras la app no se haya publicado.
+</Note>
+
+## El constructor
+
+El constructor muestra la app a la izquierda, en su marco real y con datos reales, y a Oli a la derecha.
+
+- El borrador se guarda solo.
+- Puedes deshacer y rehacer con el teclado. Un turno completo de Oli cuenta como un paso.
+- <Kbd>Esc</Kbd> detiene a Oli a mitad de un turno.
+- Oli le pone a la app un nombre, una descripción y un ícono. Los cambias en la barra del constructor.
+
+Una app de registro se arma sobre una simulación de la ficha, con su cabecera, su panel de detalles y sus pestañas. Para ver datos, eliges un registro de ejemplo de una lista o buscándolo.
+
+## Dónde vive una app
+
+| Ubicación | Dónde se ve | Qué la distingue |
+| --- | --- | --- |
+| Pantalla completa | Menú **Apps** | Tiene un encabezado con hasta 3 acciones y puede tener varias páginas |
+| Pestaña de registro | Una pestaña de la ficha | Recibe el registro abierto y puede tener varias páginas |
+| Widget del Resumen | Un bloque del **Resumen** | Recibe el registro abierto. Mide hasta 360 px de alto y tiene una sola página, sin secciones ni pestañas |
+
+<Note>
+Las apps de registro ya se construyen sobre la simulación de la ficha. Que aparezcan en la ficha real llega en una siguiente etapa. Mientras tanto, quien puede editarlas las encuentra en el menú **Apps** y entra desde ahí a su constructor.
+</Note>
+
+## De qué está hecha una app
+
+Una app es un documento, no código. Olibia lo pinta con un catálogo cerrado de componentes de su sistema de diseño. No lleva JavaScript, CSS ni direcciones libres.
+
+El catálogo tiene 22 componentes:
+
+- Para organizar: secciones, pestañas y columnas.
+- Para mostrar: texto, cifras, insignias, barras de progreso, alertas, listas, tablas, gráficas y estados vacíos.
+- Del registro: sus campos, sus registros relacionados, su actividad, sus etapas y un resumen escrito por Oli.
+- Para actuar: formularios, con sus campos, y botones.
+
+La app no elige colores ni tamaños: el diseño lo pone Olibia. Hay un solo botón principal por pantalla.
+
+### Datos
+
+Una app lee registros con consultas, que usan los mismos filtros de las vistas. Las consultas pasan por Olibia con los permisos de quien mira la app.
+
+Un cálculo, como una suma o un promedio, es parte de la consulta. Una tabla con más registros que los que pide su consulta muestra el rango en el pie, como «1-10 de 37», y pide cada página al servidor.
+
+### Lo que puede hacer
+
+Un botón, una fila o un formulario pueden disparar pasos, que corren en orden. Si uno falla, los siguientes no corren. Un paso puede:
+
+- Abrir o cerrar una ventana de la app.
+- Navegar a otra página de la app, a un registro, a otra app o a una dirección `https`.
+- Volver a leer los datos.
+- Pedir confirmación.
+- Mostrar un aviso.
+- Actualizar un registro o crear uno.
+- Ejecutar una acción personalizada.
+
+<Note>
+Actualizar un registro, crear uno y ejecutar una acción llegan en una siguiente etapa. Hasta entonces, la app avisa que esos pasos no están disponibles.
+</Note>
+
+Una app nunca lleva una dirección a la que llamar. Para hablar con un sistema tuyo, ejecuta una [acción personalizada](/no-code/custom-actions), con su formulario, su confirmación y su historial. La URL y las credenciales las define quien administra: Oli no puede escribir una.
+
+## Límites
+
+| Qué | Límite |
+| --- | --- |
+| Componentes | 300 |
+| Niveles de anidación | 6 |
+| Páginas | 10 |
+| Ventanas | 10 |
+| Consultas | 8 en pantalla completa y en pestaña, 2 en un widget |
+| Filas por consulta | 100, y 20 en un widget |
+
+## Publicar
+
+Mientras la armas, la app es un borrador tuyo. Publicar crea una versión que ya no cambia.
+
+Para publicar necesitas poder gestionar la configuración del objeto, o del espacio si la app es de pantalla completa. Sin ese permiso, puedes pedir la publicación desde el constructor.
+
+Al publicar eliges quién puede usar la app:
+
+- **Solo yo**.
+- **Todos**.
+- **Solo algunos**: los equipos, las personas y los roles que elijas.
+
+En una app ya publicada, **Permisos** cambia ese acceso sin publicar otra versión.
+
+Antes de publicar, Olibia valida la app. Solo los errores impiden publicarla, como una columna que no existe. Las advertencias de diseño no.
+
+<Note>
+El acceso decide quién ve la app. Qué datos ve adentro lo decide el rol de cada persona.
+</Note>
+
+## Preguntas frecuentes
+
+<Faq>
+
+<Question title="¿Oli ve los datos de mis registros?">
+
+No. Oli recibe la estructura de la app y el esquema del objeto, nunca los valores de los registros.
+
+</Question>
+
+<Question title="¿Puedo cambiar una app de lugar?">
+
+No. La ubicación se elige al crearla y no cambia.
+
+</Question>
+
+<Question title="¿Cómo vuelvo a una versión anterior?">
+
+Restaura esa versión. Se copia al borrador, y la versión publicada sigue igual hasta que publiques de nuevo.
+
+</Question>
+
+<Question title="¿Qué pasa si alguien más guardó el borrador antes que yo?">
+
+El borrador lleva una revisión. Si ya no es la vigente, el constructor carga lo que está guardado en vez de pisarlo.
+
+</Question>
+
+<Question title="¿Por qué veo un guion donde esperaba un dato?">
+
+Una app nunca muestra un nombre interno. Si un valor no tiene un nombre para mostrar, se pinta «-».
+
+</Question>
+
+</Faq>

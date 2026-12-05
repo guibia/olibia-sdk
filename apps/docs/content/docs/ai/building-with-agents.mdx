@@ -1,0 +1,122 @@
+---
+title: Construir con agentes
+description: Una app del SDK trae las reglas, las herramientas y el ciclo de validación que un agente de programación necesita para construirla bien.
+short: Cómo pedirle una app a un agente y qué no debe hacer
+---
+
+## Resumen
+
+Una app del SDK está pensada para escribirse con un agente de programación. El proyecto trae las reglas en un archivo que el agente lee solo, el MCP Olibia: Creador de Apps ya registrado y un validador que devuelve cada problema con su archivo y su línea, para que el agente lo corrija sin adivinar.
+
+Tu parte es decir qué necesitas y revisar lo que la app pide antes de subirla.
+
+## Los archivos que trae una app nueva [#archivos]
+
+| Archivo | Para qué |
+| --- | --- |
+| `AGENTS.md` | Las reglas para construir en el proyecto: la arquitectura, lo que el código no puede usar, cómo se escriben los textos, cómo se valida y qué no se hace sin que lo pidas |
+| `CLAUDE.md` | Una línea que le dice a Claude Code que lea `AGENTS.md` |
+| `.mcp.json` y `.cursor/mcp.json` | Registran el MCP Olibia: Creador de Apps con el nombre `olibia-apps`, para Claude Code y para Cursor |
+| `.claude/skills/olibia-apps/SKILL.md` | El ciclo de trabajo, paso a paso, como un skill de Claude Code |
+| `.github/workflows/olibia.yml` | Valida la app en cada pull request y, con un token de despliegue, sube una versión al fusionar |
+
+Son archivos del proyecto: se pueden editar. Si tu equipo tiene reglas propias, agrégalas a `AGENTS.md`.
+
+## El ciclo de trabajo [#ciclo]
+
+El agente sigue siempre el mismo orden. Es el de `AGENTS.md`, y cada herramienta del MCP Olibia: Creador de Apps le dice cuál sigue.
+
+| Paso | Con el MCP Olibia: Creador de Apps | Sin el Creador de Apps |
+| --- | --- | --- |
+| 1. Aprender | `learn_olibia_apps`, una vez por sesión | `AGENTS.md` |
+| 2. Elegir la forma | `get_build_ways`. Si alcanza con una forma sin código, recomienda esa | No tiene |
+| 3. Consultar | `list_components`, `get_component`, `get_extension_schema`, `search_docs`, `fetch_doc`, `search_api`, `get_api_operation` y `list_actions` | La referencia del SDK y el catálogo de componentes, que vienen dentro del paquete `olibia` |
+| 4. Crear la estructura | `add_extension`, y `create_app` para una app nueva | `npx olibia add` |
+| 5. Escribir | Solo con componentes de `olibia/client` | Igual |
+| 6. Validar hasta que quede limpio | `validate_app` | `npx olibia validate --json` |
+| 7. Empaquetar | `build_app` | `npm run build` |
+
+Tres cosas del ciclo que conviene conocer:
+
+- **Antes de escribir, el agente te cuenta el plan:** qué lugares necesita la app y en qué objetos, qué datos lee y qué escribe, y si tiene que salir a otro sistema.
+- **La validación se repite.** El agente corrige cada problema y vuelve a validar. Los avisos de diseño también se corrigen. Si después de tres intentos seguidos la app sigue con errores, se detiene y te cuenta qué queda.
+- **Subir la versión no es parte del ciclo.** Lo haces tú.
+
+Si algo de las herramientas o del SDK lo confunde, el agente deja una nota con `submit_feedback`. Queda en un archivo de la app y no se envía a ningún lado.
+
+## Cómo pedir [#pedir]
+
+Un buen pedido dice cuatro cosas: qué necesita ver o hacer la persona, dónde tiene que aparecer, con qué datos y si hay que hablar con otro sistema.
+
+```text
+Agrega a esta app una pestaña en la ficha de las empresas que muestre sus
+negocios con saldo, ordenados por monto. Al hacer clic en uno, abre su ficha.
+No necesita salir a ningún otro sistema.
+
+Antes de escribir, cuéntame el plan. Después valida hasta que no queden
+problemas.
+```
+
+Algunas costumbres que ayudan:
+
+- **Pide el plan primero.** Es más barato corregir un plan que una app.
+- **Pregunta si hace falta código.** Si alcanza con una acción personalizada, una tabla de relación o una app con Oli, el agente tiene que decirlo.
+- **Un lugar por pedido.** Una pestaña, después una acción. Los pedidos chicos se validan mejor.
+- **Nombra las cosas como las ve tu equipo.** «La etapa del negocio», no el nombre interno de la propiedad. El agente busca el nombre interno.
+- **Pide que valide.** Un cambio no está terminado hasta que la validación pasa sin problemas.
+- **Mira la app en Olibia.** Con `npm run dev` y el modo desarrollador, ves cada cambio con tus datos y tus permisos.
+
+Para corregir algo, describe lo que ves:
+
+```text
+En la pestaña Cobranza, la tabla muestra el nombre interno de la etapa en
+lugar del nombre de la etapa. Corrígelo y valida.
+```
+
+## Lo que el agente nunca hace solo [#limites]
+
+Estas reglas están en `AGENTS.md`. Vale la pena conocerlas, porque son las que protegen a tu espacio.
+
+Sin que tú lo pidas, el agente no:
+
+- **Sube ni publica una versión.** Ni con `olibia version create` ni de ninguna otra forma.
+- **Agrega alcances, hosts permitidos ni conexiones.** Cambian lo que la app le pide a quien la instala. Si hacen falta, te lo dice y la decisión es tuya.
+- **Cambia el nombre corto de la app ni el `id` de una extensión que ya existe.** Para Olibia, sería otra app u otro lugar.
+
+Y en ningún caso:
+
+- **Escribe HTML, CSS, colores o tamaños.** La interfaz se describe con los componentes del SDK.
+- **Pone un secreto en el código de la interfaz.** Las credenciales van en una conexión o en una función de servidor.
+- **Muestra un nombre interno a la persona.** Ni el de una propiedad, ni el de un objeto, ni un identificador.
+- **Inventa un componente o una propiedad.** Lo que no está en el catálogo no existe.
+
+Tampoco le pegues un token ni una contraseña en la conversación. Los secretos de desarrollo van en `.env.local`, que no va al repositorio.
+
+## Antes de subir
+
+El agente te entrega un paquete. Antes de subirlo, mira tres cosas:
+
+- **Qué pide.** `olibia.config.ts` tiene los alcances, los hosts y las conexiones. Es lo mismo que Olibia muestra en la revisión.
+- **Cómo se ve.** Abre cada lugar en el modo desarrollador.
+- **Qué dice.** Lee los textos como los va a leer tu equipo.
+
+Lee más en [Subir una app](/sdk/publish/uploading).
+
+## Sin el MCP Olibia: Creador de Apps [#sin-el-apps-mcp]
+
+Si el editor no habla MCP, el agente tiene lo mismo en el proyecto:
+
+- La referencia del SDK y el catálogo de componentes vienen dentro del paquete `olibia` instalado.
+- `npx olibia validate --json` devuelve los mismos problemas que la herramienta de validación.
+- `npx olibia add` crea los mismos archivos.
+
+## Esta documentación, para un agente
+
+Cada página de este sitio se puede leer como Markdown, sin el diseño:
+
+- Agrega `.md` al final de la dirección de cualquier página.
+- `/llms.txt` es el índice de todas las páginas, con una línea por página.
+- `/llms-full.txt` es toda la documentación en un solo archivo.
+- El botón **Copiar página** copia la página como Markdown.
+
+Lee más en [MCP Olibia: Creador de Apps](/ai/apps-mcp) y en [CLI](/sdk/cli).

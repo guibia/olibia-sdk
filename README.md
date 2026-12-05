@@ -1,0 +1,39 @@
+# Olibia SDK
+
+Construye apps para Olibia con React y TypeScript. Una app aparece donde tu
+equipo trabaja: en el menú Apps, en la ficha de un registro, en sus acciones
+y en el buscador.
+
+> En construcción. Todavía no hay una versión publicada.
+
+## Empezar
+
+```bash
+npm create olibia@latest mi-app
+cd mi-app
+npm install
+npm run dev
+```
+
+## Qué hay en este repo
+
+| Carpeta | Qué es |
+| --- | --- |
+| `packages/sdk` | El paquete `olibia`: componentes, hooks y el comando `olibia` |
+| `packages/cli` | Crear, probar, validar y empaquetar una app |
+| `packages/apps-mcp` | El MCP que le enseña el SDK a Claude Code o Cursor |
+| `packages/runtime` | Lo que corre la app dentro de Olibia |
+| `packages/protocol` | El contrato entre la app y Olibia |
+| `templates/default` | La app con la que empiezas |
+| `examples/cobranza` | Un ejemplo que usa todos los lugares |
+| `apps/docs` | El sitio de documentación |
+
+## Desarrollo
+
+Requiere Node 20.19 o superior y pnpm 10.
+
+```bash
+pnpm install
+pnpm build
+pnpm check
+```

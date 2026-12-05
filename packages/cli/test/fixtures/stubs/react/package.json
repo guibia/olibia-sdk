@@ -1,0 +1,9 @@
+{
+  "name": "react",
+  "version": "19.0.0-stub",
+  "exports": {
+    ".": { "types": "./index.d.ts" },
+    "./jsx-runtime": { "types": "./jsx-runtime.d.ts" },
+    "./*": "./*"
+  }
+}

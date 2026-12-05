@@ -1,0 +1,47 @@
+---
+title: De una frase a una pantalla
+summary: Cómo Oli arma una app con los componentes de Olibia a partir de lo que le describes.
+category: launch
+author: Equipo de producto
+date: '2026-12-01'
+art: prompt
+docs:
+  label: Apps con Oli
+  href: /no-code/apps-with-oli
+---
+
+La mayoría de las apps internas nunca se construyen. No porque sean difíciles, sino porque pedirlas cuesta más que vivir sin ellas: hay que explicar la idea, esperar un turno y revisar algo que no era exactamente lo que se quería.
+
+Con Oli, pedirla y tenerla son casi el mismo momento.
+
+## Pruébalo
+
+Elige una frase y mira cómo se arma la pantalla. Es una demostración con datos de ejemplo, pero el orden es el real: primero las cifras, después la tabla y al final el lugar donde va a vivir.
+
+<PromptDemo />
+
+## Por qué no se ve como un borrador
+
+Un modelo que escribe una pantalla desde cero puede producir cualquier cosa. A veces sale bien. A veces sale una tabla con cinco tipos de letra.
+
+Oli trabaja distinto: no escribe la interfaz, la **elige**. Tiene un catálogo con los mismos componentes que usa Olibia (cifras, tablas, gráficas, formularios) y arma la pantalla combinándolos. El resultado no puede romper el diseño porque no existe una pieza para romperlo.
+
+<Aside>
+  Ese catálogo es el mismo que usa el SDK. Lo que Oli escribe como una descripción, quien programa lo escribe como componentes.
+</Aside>
+
+<PullQuote>
+  Oli no dibuja pantallas. Elige piezas que ya sabemos que funcionan.
+</PullQuote>
+
+## Los datos son los tuyos
+
+Cada bloque sabe de dónde lee. Cuando pides «las facturas vencidas de la empresa», Oli busca el objeto y las propiedades de tu espacio que responden a eso y conecta la tabla con ellos. Si algo no existe, lo dice en lugar de inventarlo.
+
+Y como en todo Olibia, la pantalla respeta los permisos de quien la mira. Dos personas pueden abrir la misma app y ver filas distintas.
+
+## Después, un clic
+
+Lo que Oli arma es un punto de partida. Un clic sobre cualquier bloque abre sus ajustes: el título, las columnas, el filtro. Y si prefieres pedirlo, también puedes: «quita la tercera cifra» funciona.
+
+Cuando la pantalla queda como la quieres, eliges quién la ve y la publicas.

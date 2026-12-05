@@ -1,0 +1,7 @@
+{
+  "file": "native-app-manifest.json",
+  "source": "docs/app-studio/native-app-manifest.json",
+  "schemaVersion": 1,
+  "components": 22,
+  "sha256": "00674e668eb6c067014d10696f7b4aca43b135e27caf922db8e777883b5543ce"
+}

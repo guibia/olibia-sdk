@@ -1,0 +1,53 @@
+---
+title: Servidor
+description: "El código de servidor es lo que una app hace fuera del navegador, como llamar a otro sistema con una credencial, y tiene dos formas: llamadas firmadas y funciones."
+short: Lo que una app hace fuera del navegador, en dos etapas
+---
+
+<PreviewNote>
+En una app publicada, las llamadas firmadas y las funciones de servidor todavía no están abiertas. En el modo desarrollador ya funcionan, desde tu máquina.
+
+- `fetch` de `olibia/client` falla con el error `unavailable`.
+- Una función de un archivo `*.server.ts` falla con el error `server_functions_unavailable`.
+
+El código se escribe igual hoy que cuando estén abiertas. Atrapa esos dos errores y muestra que esa parte no está disponible, para que el resto de la app siga funcionando.
+</PreviewNote>
+
+## Resumen
+
+El código de una app corre en el navegador de cada persona, aislado: no tiene red y no puede guardar un secreto. Pero una app casi siempre necesita hablar con algo de afuera: el ERP para traer un saldo, el sistema de facturación para emitir una factura.
+
+Eso se hace en el servidor, y hay dos formas. Se pueden usar las dos en la misma app.
+
+| | Llamadas firmadas | Funciones |
+| --- | --- | --- |
+| Qué es | La app llama a tu propio backend. Olibia hace la llamada, la firma y le agrega la credencial | Escribes la función dentro de la app y Olibia la ejecuta |
+| Dónde corre tu lógica | En tu backend | En Olibia |
+| Qué mantienes | Un servidor que verifica la firma | Nada más que el código de la app |
+| Cómo se escribe | `fetch` de `olibia/client` | Un archivo `*.server.ts` |
+| Conviene cuando | Ya tienes un backend, o la lógica es de varios productos | No quieres mantener un servidor |
+
+Las dos son etapas del mismo camino. Una app que empieza llamando a su backend puede mover esa lógica a una función más adelante, sin cambiar sus pantallas.
+
+## Reglas que valen para las dos
+
+- **Salida cerrada.** La app solo llama a los hosts que declaró en `permittedHosts.fetch` y que quien administra aceptó. Ni una redirección la saca de ahí.
+- **Como quien mira.** El código de servidor actúa con los permisos de la persona que lo disparó. Lo que escribe queda a su nombre.
+- **Los secretos no vuelven.** Una credencial se guarda cifrada y no se puede leer después: se rota. Nunca llega al código que corre en el navegador.
+- **Solo cruza JSON.** Lo que va y lo que vuelve entre la app y el servidor es JSON.
+
+## En desarrollo
+
+Con `olibia dev`, las dos corren en tu máquina. Las llamadas firmadas salen desde ahí, solo a los hosts declarados, y las funciones corren en Node.
+
+Los secretos de desarrollo van en `.env.local`, en la raíz del proyecto. Ese archivo no va al repositorio.
+
+| Variable | Para qué |
+| --- | --- |
+| `OLIBIA_CONNECTION_<KEY>` | La credencial de la conexión con esa clave, en mayúsculas |
+| `OLIBIA_SIGNING_SECRET` | El secreto con que se firman las llamadas salientes |
+| `OLIBIA_DEV_USER_TOKEN` | Un token para `getUserToken()` dentro de una función |
+
+El entorno de desarrollo no reproduce el aislamiento ni la salida cerrada del servidor de Olibia. Que algo funcione en tu máquina no garantiza que un host no declarado vaya a funcionar publicado.
+
+Lee más en [Llamadas firmadas](/sdk/server/signed-requests), [Funciones](/sdk/server/functions) y [Conexiones](/sdk/connections).

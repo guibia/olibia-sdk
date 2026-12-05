@@ -1,0 +1,90 @@
+{
+  "name": "olibia",
+  "version": "0.1.0",
+  "description": "SDK para construir apps en Olibia con React y TypeScript",
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": false,
+  "bin": {
+    "olibia": "./bin/olibia.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    },
+    "./globals": {
+      "types": "./globals.d.ts"
+    },
+    "./components.json": "./components.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "globals.d.ts",
+    "components.json",
+    "API.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "generate": "node scripts/generate-components.mjs",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "tsc --noEmit",
+    "clean": "rm -rf dist .types"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.0",
+    "fflate": "^0.8.3",
+    "react-reconciler": "0.34.0",
+    "scheduler": "0.28.0"
+  },
+  "peerDependencies": {
+    "@types/react": "^19.2.0",
+    "react": "^19.3.0",
+    "typescript": ">=5.4.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
+    "typescript": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@olibia-internal/apps-mcp": "workspace:*",
+    "@olibia-internal/cli": "workspace:*",
+    "@olibia-internal/protocol": "workspace:*",
+    "@olibia-internal/runtime": "workspace:*",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.2.0",
+    "react": "19.3.1",
+    "rollup": "^4.60.0",
+    "rollup-plugin-dts": "^6.5.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

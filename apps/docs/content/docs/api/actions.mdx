@@ -1,0 +1,173 @@
+---
+title: Acciones
+description: Una acción es un verbo de negocio de Olibia, como mover de etapa, con un esquema de entrada, un riesgo y un permiso.
+short: El catálogo de verbos de negocio y cómo ejecutarlos
+---
+
+<PreviewNote />
+
+## Resumen
+
+Los recursos de la API crean, leen y cambian cosas. Las acciones son un nivel más arriba: dicen qué se quiere hacer, como mover un negocio de etapa con su motivo.
+
+Cada acción se implementa una sola vez. Oli, el MCP, los workflows, las apps y tu integración leen el mismo catálogo y ejecutan la misma acción, con las mismas reglas.
+
+## De qué está hecha una acción
+
+| Campo | Qué es |
+| --- | --- |
+| `key` | La clave, que no cambia aunque cambie el título. Tiene la forma `dominio.recurso.verbo`, como `crm.record.move_stage` |
+| `title` y `description` | Cómo se llama y qué hace, en palabras |
+| `risk` | El riesgo: `read`, `write`, `destructive` o `admin` |
+| `requires_confirmation` | Si pide confirmación aunque su riesgo no la exija, como al enviar un correo |
+| `scopes` | Los alcances que necesita el token |
+| `surfaces` | Dónde se ofrece: `api`, `app`, `oli`, `workflow` y `mcp` |
+| `source` | De dónde sale: `platform`, si es de Olibia; `custom`, si es una acción personalizada del espacio; o `app`, si la aporta una app del SDK |
+| `input_schema` | El esquema de la entrada. Olibia valida con él antes de ejecutar |
+| `output_schema` | El esquema de la salida |
+
+## Leer el catálogo
+
+`GET /v1/actions` lista las acciones que tu token puede ejecutar. Una llave sin el alcance para crear workflows no ve la acción que los crea. Se puede acotar con `risk`, `surface` y `q`.
+
+`GET /v1/actions/{key}` trae una acción con sus esquemas:
+
+```json title="GET /v1/actions/crm.record.move_stage"
+{
+  "data": {
+    "key": "crm.record.move_stage",
+    "title": "Mover de etapa",
+    "description": "Pasa un registro a otra etapa de su pipeline, con el motivo si se gana o se pierde.",
+    "risk": "write",
+    "requires_confirmation": false,
+    "scopes": ["records:write"],
+    "surfaces": ["api", "app", "oli", "workflow", "mcp"],
+    "source": "platform",
+    "input_schema": {
+      "type": "object",
+      "required": ["object", "record_id", "stage_id"],
+      "properties": {
+        "object": { "type": "string" },
+        "record_id": { "type": "string" },
+        "stage_id": { "type": "string" },
+        "lost_reason_id": { "type": "string" }
+      }
+    },
+    "output_schema": { "type": "object" }
+  }
+}
+```
+
+## Ejecutar una acción
+
+`POST /v1/actions/{key}/runs` ejecuta una acción con su entrada.
+
+```bash title="curl"
+curl -X POST 'https://api.olibia.example/v1/actions/crm.record.move_stage/runs' \
+  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \
+  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "input": {
+    "object": "deal",
+    "record_id": "7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10",
+    "stage_id": "f4b8d2e6-1c37-4a95-8d0e-9a2c5b7e3f16"
+  }
+}'
+```
+
+Olibia valida la entrada con el esquema de la acción y revisa los permisos de quien llama, igual que en cualquier otro pedido. Una acción lenta responde `202` con un `run_id` y, al terminar, emite el evento `action.run.completed`.
+
+### Ensayar antes de ejecutar
+
+Con `dry_run: true`, la acción valida todo, incluidos los permisos y las reglas de la etapa, y dice qué cambiaría sin escribir:
+
+```json title="200"
+{
+  "data": {
+    "status": "would_run",
+    "changes": [
+      {
+        "object": "deal",
+        "record_id": "7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10",
+        "attribute": "stage",
+        "before": "e1a7c3d9-5b24-4860-b3f7-6c9d2e0a1f84",
+        "after": "f4b8d2e6-1c37-4a95-8d0e-9a2c5b7e3f16"
+      }
+    ]
+  }
+}
+```
+
+Es lo mismo que usan la aprobación de Oli y la vista previa del constructor de apps.
+
+## El riesgo
+
+El riesgo de una acción decide quién confirma y qué alcance exige.
+
+| Riesgo | Qué hace | Quién confirma | Alcance mínimo |
+| --- | --- | --- | --- |
+| `read` | Solo lee | Nadie | El de lectura de su dominio |
+| `write` | Crea o cambia algo que se puede deshacer | Depende de dónde se ejecute | El de escritura de su dominio |
+| `destructive` | Archiva, combina o borra algo que no vuelve | Siempre | `records:delete` o `records:purge` |
+| `admin` | Cambia la configuración del espacio | Siempre, y exige el permiso de configuración del rol | `schema:write`, `pipelines:write` o `workflows:write` |
+
+Cada lugar confirma a su manera:
+
+| Dónde se ejecuta | Una acción `write` | Una acción `destructive` o `admin` |
+| --- | --- | --- |
+| La API, con una llave | No hay confirmación: basta el alcance | Exige su alcance específico, como `records:delete` |
+| Una app | Solo si la acción o el botón la piden | La app muestra la confirmación antes de llamar |
+| Oli | Una tarjeta de cambios, que la persona aprueba entera o por partes | La misma tarjeta |
+| El MCP | El asistente pregunta antes de cada cambio, y el espacio tiene que permitir escribir | El espacio tiene que permitir borrar. Las `admin` no se ofrecen |
+| Un workflow | Sin confirmación: lo aprobó quien encendió el workflow | Las `admin` no se ofrecen. Las `destructive`, solo con el permiso de quien lo enciende |
+
+Enviar un correo o una plantilla de WhatsApp es de riesgo `write` y pide confirmación siempre: sale de Olibia hacia un cliente y no se puede deshacer.
+
+## Qué hay en el catálogo
+
+Estas son algunas de las acciones de Olibia:
+
+| Clave | Qué hace | Riesgo |
+| --- | --- | --- |
+| `crm.record.create` | Crea un registro de cualquier objeto | `write` |
+| `crm.record.update` | Actualiza valores de un registro | `write` |
+| `crm.record.move_stage` | Mueve de etapa, con el motivo si se gana o se pierde | `write` |
+| `crm.record.assign` | Cambia el responsable | `write` |
+| `crm.record.link` y `crm.record.unlink` | Vincula o desvincula registros por una relación | `write` |
+| `crm.record.archive` | Archiva un registro | `destructive` |
+| `crm.deal.create` | Crea un lead o un negocio en una etapa, con su valor | `write` |
+| `crm.note.create` | Deja una nota en un registro | `write` |
+| `crm.task.create` y `crm.task.complete` | Crea o completa una tarea | `write` |
+| `crm.email.send` | Envía un correo desde el buzón de quien actúa | `write`, con confirmación |
+| `crm.whatsapp.send_template` | Envía una plantilla de WhatsApp | `write`, con confirmación |
+| `webhook.send` | Llama a un endpoint con una conexión | `write` |
+| `workflow.run` | Ejecuta un workflow sobre un registro | `write` |
+| `workflow.create` y `workflow.activate` | Crea o enciende un workflow | `admin` |
+| `pipeline.create` y `pipeline.update` | Crea o cambia un pipeline y sus etapas | `admin` |
+| `object.attribute.create` | Crea una propiedad | `admin` |
+
+Las lecturas también son acciones, de riesgo `read`: buscar registros, ver un registro, su actividad, las tareas o los informes del pipeline. Así Oli y el MCP las encuentran en el mismo catálogo.
+
+### Acciones de tu espacio
+
+El catálogo no trae solo las acciones de Olibia:
+
+- Una [acción personalizada](/no-code/custom-actions) entra con la clave `custom.{id}`. Queda disponible como paso de un workflow, como herramienta de Oli y del MCP, y como paso de una app.
+- Una acción que aporta una app del SDK entra con la clave `app.{slug}.{id}`. Si la app se desinstala, sus acciones salen del catálogo y los workflows que las usaban quedan pausados.
+
+## Las ejecuciones
+
+Cada ejecución queda registrada con quién la hizo y por dónde entró: una persona, una llave o una app, por `api`, `app`, `oli`, `workflow` o `mcp`. Oli y un workflow actúan en nombre de una persona. Una app, en nombre de quien la mira.
+
+Hay tres formas de consultarlas:
+
+- `GET /v1/actions/{key}/runs` lista las ejecuciones de una acción.
+- `GET /v1/objects/{object}/records/{id}/action-runs` lista las de cualquier acción sobre un registro.
+- `GET /v1/action-runs/{run_id}` trae una sola.
+
+## Alcances
+
+Leer el catálogo y las ejecuciones exige `actions:read`. Ejecutar exige `actions:run` y, además, los alcances que declara la acción en `scopes`.
+
+Lee más en la referencia de [Acciones](/api/reference/actions) y en [Permisos y acceso](/admin/permissions-and-access).

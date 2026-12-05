@@ -1,0 +1,63 @@
+---
+title: Conexiones
+description: Una conexión es la credencial con la que Olibia llama a un sistema tuyo, y la usan los workflows, las acciones personalizadas y las apps.
+short: Las credenciales con las que Olibia llama a tus sistemas
+---
+
+<PreviewNote>
+La API pública todavía no está abierta. Lo que esta página dice de manejar conexiones por la API describe cómo va a funcionar.
+</PreviewNote>
+
+## Resumen
+
+Cuando un workflow, una acción personalizada o una app llama a un endpoint de tu empresa, necesita una credencial. Esa credencial se guarda una vez, como una conexión, y se elige cada vez que hace falta.
+
+Así el secreto no se copia en cada workflow: vive en un solo lugar, se puede rotar y nunca vuelve a mostrarse completo.
+
+Las conexiones se administran en **Configuración > Developers**, en la pestaña **API**, bajo **Conexiones salientes**.
+
+## Clases de conexión
+
+Una conexión guarda una de estas credenciales:
+
+- Un secreto que viaja en un encabezado.
+- Unas credenciales de cliente de OAuth.
+- Un secreto con el que se firma cada pedido, con HMAC.
+
+Cada conexión lleva además su lista de hosts permitidos. Olibia solo la usa para llamar a esos hosts.
+
+Una conexión puede ser del espacio o de una persona. Crear, rotar y borrar las del espacio es de quien las administra.
+
+## Usar una conexión
+
+Una conexión se elige en el lugar donde se arma la llamada:
+
+- En un workflow, al configurar el paso que llama a un endpoint.
+- En una [acción personalizada](/no-code/custom-actions), en **Llamar a un endpoint**.
+- En una app, que la declara y la usa desde su código.
+
+Quien arma la llamada elige la conexión, pero nunca ve su secreto.
+
+## Cuidar el secreto
+
+- El secreto se escribe al crear la conexión y no vuelve a mostrarse completo. Después solo se ve una pista para reconocerlo.
+- Se puede rotar. La versión anterior sigue valiendo unos minutos, para lo que ya estaba en curso.
+- Los hosts permitidos se pueden cambiar sin tocar el secreto.
+
+## Probar una conexión
+
+La prueba arma el pedido y muestra cómo saldría, con las cabeceras enmascaradas. No envía nada.
+
+Sirve para revisar el método, la URL y el cuerpo antes de usar la conexión en un workflow o en una acción.
+
+## Borrar una conexión
+
+Antes de borrar una conexión, mira quién la usa: workflows, acciones y apps.
+
+Si está en uso, Olibia no la borra y dice quién la usa. Se puede forzar el borrado. En ese caso, lo que la usaba queda marcado para que lo corrijas.
+
+## Por la API
+
+Las conexiones también se manejan con la API. Leerlas exige el alcance `connections:read`; crearlas y cambiarlas, `connections:write`; y probarlas, `connections:use`.
+
+Lee más en la referencia de [Conexiones](/api/reference/connections) y en [Acciones personalizadas](/no-code/custom-actions).

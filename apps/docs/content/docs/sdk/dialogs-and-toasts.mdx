@@ -1,0 +1,135 @@
+---
+title: Diálogos y avisos
+description: Un diálogo abre contenido de la app sobre la pantalla, y un aviso, una alerta o una confirmación le dicen algo a la persona o le piden una respuesta.
+short: Abre un diálogo, confirma un paso y avisa qué pasó
+---
+
+## Resumen
+
+Dentro de Olibia no existen el `alert`, el `confirm` ni el `prompt` del navegador. El SDK trae los suyos, que Olibia pinta con su design system. Son cuatro funciones de `olibia/client`, y las cuatro devuelven una promesa:
+
+| Función | Qué hace | La promesa se cumple |
+| --- | --- | --- |
+| `showDialog` | Abre un diálogo con un componente de la app | Cuando el diálogo se cierra |
+| `confirm` | Pide confirmación | Con `true` si la persona aceptó y `false` si no |
+| `alert` | Muestra un mensaje que la persona tiene que cerrar | Cuando lo cierra |
+| `showToast` | Muestra un aviso breve que se va solo | Cuando el aviso sale |
+
+## Diálogos [#dialogos]
+
+`showDialog` recibe un título, un tamaño y un componente. El componente recibe `hideDialog`, la función que cierra el diálogo.
+
+```tsx title="dialogs.tsx"
+// El contenido de un diálogo es un componente. Recibe `hideDialog` para cerrarse.
+const SummaryDialog = ({ hideDialog }: DialogProps) => (
+  <Stack>
+    <Typography.Body>El acuerdo quedó registrado con 3 cuotas mensuales.</Typography.Body>
+    <Button emphasis="primary" onClick={hideDialog}>
+      Cerrar resumen
+    </Button>
+  </Stack>
+);
+
+/** Abre el diálogo. La promesa se cumple cuando se cierra. */
+export const openSummary = (): Promise<void> =>
+  showDialog({ title: 'Resumen del acuerdo', size: 'medium', Dialog: SummaryDialog });
+```
+
+| Opción | Qué es |
+| --- | --- |
+| `title` | El título del diálogo |
+| `Dialog` | El componente que se pinta adentro |
+| `size` | `small`, `medium` o `large`. Opcional |
+
+Cómo se comporta:
+
+- El diálogo queda atado al lugar o a la acción que lo abrió. Si ese lugar se cierra, Olibia cierra el diálogo.
+- Un diálogo puede abrir otro. Se apilan hasta cuatro.
+- En una acción, lo usual es esperar el diálogo con `await`: la acción termina cuando el diálogo se cierra.
+
+Así abre su diálogo la acción de la plantilla:
+
+```tsx title="src/app/extensions/corregir-nombre/extension.tsx"
+  onTrigger: async ({ recordId, object }) => {
+    // La promesa se cumple cuando el diálogo se cierra: ahí termina la acción.
+    await showDialog({
+      title: 'Corregir nombre',
+      size: 'small',
+      Dialog: ({ hideDialog }) => <RenameDialog object={object} recordId={recordId} hideDialog={hideDialog} />
+    });
+  }
+```
+
+## Confirmaciones [#confirmaciones]
+
+`confirm` pregunta antes de un paso que cambia datos. Devuelve si la persona aceptó.
+
+```tsx title="dialogs.tsx"
+/** Pide confirmación antes de un paso que no se deshace. */
+export const removeAgreement = async (): Promise<boolean> => {
+  const accepted = await confirm({
+    title: 'Quitar el acuerdo de pago',
+    text: 'El negocio vuelve a su monto original.',
+    confirmLabel: 'Quitar acuerdo',
+    cancelLabel: 'Conservar acuerdo',
+    confirmVariant: 'destructive'
+  });
+  if (!accepted) return false;
+  await showToast({ title: 'Acuerdo quitado', variant: 'success' });
+  return true;
+};
+```
+
+| Opción | Qué es |
+| --- | --- |
+| `title` | La pregunta, o el nombre del paso |
+| `text` | Qué va a pasar. Opcional |
+| `confirmLabel` | El texto del botón que acepta. Nombra el efecto. Opcional |
+| `cancelLabel` | El texto del botón que cancela. Opcional |
+| `confirmVariant` | `primary` o `destructive`, para un paso que borra o no se deshace. Opcional |
+
+Si el lugar que abrió la confirmación se cierra antes de que la persona responda, `confirm` devuelve `false`.
+
+## Alertas [#alertas]
+
+`alert` muestra un mensaje que no se va hasta que la persona lo cierra. Sirve para algo que frena lo que estaba haciendo.
+
+```tsx title="dialogs.tsx"
+/** Un mensaje que la persona tiene que cerrar. */
+export const warnMissingBalance = (): Promise<void> =>
+  alert({
+    title: 'Falta el saldo de la empresa',
+    text: 'Pide el saldo al ERP antes de registrar un acuerdo.',
+    okLabel: 'Entendido'
+  });
+```
+
+## Avisos [#avisos]
+
+`showToast` muestra un aviso breve que se va solo. Es la forma de decir que algo terminó.
+
+| Opción | Qué es |
+| --- | --- |
+| `title` | Qué pasó, en pocas palabras |
+| `text` | Un detalle. Opcional |
+| `variant` | `neutral`, `success`, `warning` o `error`. Opcional |
+
+La acción masiva de Cobranza avisa cuántos negocios movió, y cambia de tono si alguno falló:
+
+```tsx title="src/app/extensions/mover-de-etapa/extension.tsx"
+        await showToast({
+          title: summary.failed === 0 ? 'Negocios movidos' : 'Algunos negocios no se movieron',
+          text: `${summary.succeeded} de ${dealsOf(summary.total)}.`,
+          variant: summary.failed === 0 ? 'success' : 'warning'
+        });
+```
+
+## Cuál usar
+
+- Algo terminó bien: un aviso.
+- Un paso va a cambiar o borrar datos: una confirmación antes.
+- La persona tiene que enterarse de algo para poder seguir: una alerta.
+- Hace falta pedir datos o mostrar más que una frase: un diálogo.
+- Algo quedó mal dentro de un lugar que sigue a la vista: un `Banner` en ese lugar, que no se va.
+
+Lee más en [Formularios](/sdk/forms) y en [Acción de registro](/sdk/places/record-action).

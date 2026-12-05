@@ -1,0 +1,65 @@
+---
+title: Paginación
+description: La paginación de la API es por cursor, y cada respuesta de una lista dice si hay más y con qué cursor pedir la página siguiente.
+short: Cómo recorrer una lista con cursores
+---
+
+<PreviewNote />
+
+## Resumen
+
+Toda lista se recorre con un cursor opaco. No hay números de página ni tope de profundidad: ningún listado se corta en una cantidad fija de resultados.
+
+## Los parámetros
+
+| Parámetro | Qué hace |
+| --- | --- |
+| `limit` | El tamaño de la página, de 1 a 100. Por defecto, 50 |
+| `cursor` | La página a traer. Es el `next_cursor` de la respuesta anterior |
+| `include_total` | Con `true`, la respuesta trae el total en `pagination.total`. Sin él, el total no se calcula |
+
+En un `GET`, los tres van en la consulta. En la búsqueda de registros, que es un `POST`, `limit` y `cursor` van en el cuerpo.
+
+## La respuesta
+
+```json title="200"
+{
+  "data": [],
+  "pagination": { "next_cursor": "eyJhbW91bnQiOjEyNTAwMDAwMCwiaWQiOiI3YzFmIn0", "has_more": true }
+}
+```
+
+- `has_more` dice si queda otra página.
+- `next_cursor` es lo que mandas para pedirla. No lo armes ni lo leas: su forma puede cambiar.
+
+## Recorrer una lista
+
+<Steps>
+
+1. Pide la primera página sin `cursor`.
+2. Procesa `data`.
+3. Si `has_more` es `true`, pide de nuevo con `cursor` igual a `next_cursor`.
+4. Repite hasta que `has_more` sea `false`.
+
+</Steps>
+
+```bash title="curl"
+curl 'https://api.olibia.example/v1/members?limit=100&cursor=eyJpZCI6IjdjMWYifQ' \
+  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'
+```
+
+## El orden
+
+Una búsqueda admite varias claves de orden. Olibia siempre agrega el id al final, para que el cursor sea estable aunque dos registros empaten.
+
+La búsqueda es consistente: un registro recién creado aparece en la consulta siguiente.
+
+## Listas muy grandes
+
+Para sacar un volumen grande de registros, usa una exportación en vez de recorrer todas las páginas. Una exportación es un trabajo: responde `202` y, al terminar, entrega una URL de descarga.
+
+<Note>
+El diario de eventos guarda 7 días. Un cursor más viejo que esa ventana responde `410`, y `context.earliest_cursor` dice desde dónde se puede retomar.
+</Note>
+
+Lee más en [Convenciones](/api/conventions) y en [Filtros](/api/filters).

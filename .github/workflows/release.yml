@@ -1,0 +1,49 @@
+name: Release
+
+# Publica en npm cuando se fusiona el PR de versiones que abre changesets.
+# Necesita el secreto NPM_TOKEN del repo (un token de npm con permiso de
+# publicar). Sin ese secreto corre las comprobaciones y no publica nada. Los
+# paquetes salen con procedencia: npm muestra de qué commit y de qué flujo
+# vienen.
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      HAS_NPM_TOKEN: ${{ secrets.NPM_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: node scripts/smoke-install.mjs
+      - uses: changesets/action@v1
+        if: env.HAS_NPM_TOKEN == 'true'
+        with:
+          version: pnpm version-packages
+          publish: pnpm release
+          title: "chore: versiones"
+          commit: "chore: versiones"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: "true"

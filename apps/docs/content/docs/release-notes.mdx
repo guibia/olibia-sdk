@@ -1,0 +1,60 @@
+---
+title: Novedades
+description: Lo que cambia en Olibia para quienes construyen sobre la plataforma, de lo más nuevo a lo más viejo.
+short: Lo que cambia para quienes construyen sobre Olibia
+---
+
+## Diciembre de 2026
+
+La primera entrega de la plataforma para construir sobre Olibia: cinco formas de construir, un SDK, el contrato de la API y dos servidores MCP. Esta documentación nace con ella.
+
+<PreviewNote>
+La API pública y las apps con código todavía no están abiertas para todos los espacios. Sus páginas describen cómo van a funcionar. Las llamadas firmadas y las funciones de servidor corren por ahora solo en el modo desarrollador.
+</PreviewNote>
+
+### Cinco formas de construir
+
+Olibia se extiende de cinco maneras, de la más simple a la que más trabajo pide:
+
+- **Acciones personalizadas.** Un botón en la ficha que abre un formulario y, al confirmar, llama a un sistema tuyo.
+- **Tablas de relación.** Los registros relacionados con el que está abierto, como una tabla en la ficha.
+- **Webviews.** Una web de tu equipo dentro de Olibia, que sabe quién la está usando.
+- **Apps con Oli.** Una pantalla que le describes a Oli y que Olibia arma con sus componentes.
+- **Apps con código.** Una app en React y TypeScript, hecha con el SDK.
+
+Las cuatro primeras no llevan código. Lee más en [Formas de construir](/start-guide/ways-to-build).
+
+### El SDK
+
+El paquete `olibia` es la base de las apps con código.
+
+- Ocho lugares donde puede aparecer una app: página, pestaña de registro, widget, acción de registro, acción masiva, acción de objeto, comando y ajustes.
+- Un catálogo de componentes que Olibia pinta con su design system, sin HTML ni CSS.
+- Formularios con su esquema, diálogos, avisos y navegación.
+- Lectura y escritura de registros, siempre con los permisos de quien mira.
+- Llamadas firmadas a tu backend y funciones de servidor.
+- El comando `olibia`, para crear, probar, validar y empaquetar una app.
+- El modo desarrollador, para ver la app dentro de Olibia mientras la escribes.
+
+Lee más en [Tu primera app](/sdk/first-app).
+
+### Publicar una app
+
+Una app se sube como un archivo y pasa por una revisión automática antes de llegar al equipo. Quien administra el espacio decide si toda versión espera su aprobación, o solo las que piden algo nuevo. Una versión aprobada se puede probar con algunas personas antes de publicarla, y siempre se puede volver a una anterior.
+
+Lee más en [Chequeos y aprobación](/sdk/publish/checks-and-approval).
+
+### El contrato de la API
+
+La API de Olibia tiene su contrato publicado: todas las operaciones de la versión 1, en 30 grupos, con sus parámetros, sus respuestas, sus errores y los alcances que exige cada una. De ese contrato sale la referencia de este sitio.
+
+Descarga el [contrato OpenAPI en YAML](/openapi/olibia-v1.yaml) o [en JSON](/openapi/olibia-v1.json).
+
+Lee más en [Introducción](/api/introduction) y en la [Referencia](/api/reference).
+
+### Dos servidores MCP
+
+- El **MCP Olibia: Creador de Apps** le enseña el SDK a un agente de programación y le da herramientas para crear, validar y empaquetar una app. No toca tus datos.
+- El **MCP Olibia** conecta un asistente con tu CRM. Cada persona ve y cambia por él lo que su rol le permite.
+
+Lee más en [MCP Olibia: Creador de Apps](/ai/apps-mcp) y en [MCP Olibia](/ai/data-mcp).

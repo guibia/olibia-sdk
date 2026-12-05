@@ -1,0 +1,14 @@
+node_modules
+dist
+.turbo
+.next
+out
+coverage
+*.tsbuildinfo
+*.olibia
+.olibia/
+.env
+.env.local
+.DS_Store
+npm-debug.log*
+pnpm-debug.log*

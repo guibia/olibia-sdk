@@ -1,0 +1,2368 @@
+{
+ "slug": "forms",
+ "title": "Formularios",
+ "operations": [
+  {
+   "id": "listForms",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/forms",
+   "summary": "Lista los formularios",
+   "description": "Devuelve los formularios del espacio con su estado.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "forms:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/forms' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n      \"name\": \"string\",\n      \"status\": \"draft\",\n      \"draft\": {\n        \"revision\": 1,\n        \"definition\": {}\n      },\n      \"share\": {},\n      \"created_at\": \"2026-11-20T14:12:09Z\",\n      \"updated_at\": \"2026-11-20T14:12:09Z\"\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": \"string\",\n    \"has_more\": true,\n    \"total\": 1\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de Form",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del formulario.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado.",
+         "enum": [
+          "draft",
+          "published",
+          "closed",
+          "archived"
+         ],
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Revisión del borrador.",
+           "name": "revision",
+           "required": true
+          },
+          {
+           "type": "object",
+           "description": "La definición del formulario.",
+           "open": true,
+           "name": "definition"
+          }
+         ],
+         "open": true,
+         "name": "draft"
+        },
+        {
+         "type": "object",
+         "description": "Cómo se comparte: su slug público y su código para insertar.",
+         "open": true,
+         "name": "share"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "createForm",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/forms",
+   "summary": "Crea un formulario",
+   "description": "Crea un formulario en estado `draft`.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "forms:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/forms' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"name\": \"string\",\n  \"share\": {}\n}'",
+      "generated": true
+     }
+    ],
+    "response": [
+     {
+      "label": "201",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"name\": \"string\",\n    \"status\": \"draft\",\n    \"draft\": {\n      \"revision\": 1,\n      \"definition\": {}\n    },\n    \"share\": {},\n    \"created_at\": \"2026-11-20T14:12:09Z\",\n    \"updated_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "FormInput",
+     "description": "Datos para crear o renombrar un formulario.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Nombre.",
+       "name": "name"
+      },
+      {
+       "type": "object",
+       "description": "Cómo se comparte.",
+       "open": true,
+       "name": "share"
+      }
+     ],
+     "open": true
+    }
+   },
+   "response": {
+    "status": "201",
+    "description": "Creado.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Form",
+       "description": "Un formulario. El envío público sin sesión sigue en su ruta propia (`/public/forms/{slug}`), fuera de este contrato.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del formulario.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado.",
+         "enum": [
+          "draft",
+          "published",
+          "closed",
+          "archived"
+         ],
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Revisión del borrador.",
+           "name": "revision",
+           "required": true
+          },
+          {
+           "type": "object",
+           "description": "La definición del formulario.",
+           "open": true,
+           "name": "definition"
+          }
+         ],
+         "open": true,
+         "name": "draft"
+        },
+        {
+         "type": "object",
+         "description": "Cómo se comparte: su slug público y su código para insertar.",
+         "open": true,
+         "name": "share"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getForm",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/forms/{id}",
+   "summary": "Trae un formulario",
+   "description": "Devuelve un formulario con su borrador y con cómo se comparte.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "forms:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/forms/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"name\": \"string\",\n    \"status\": \"draft\",\n    \"draft\": {\n      \"revision\": 1,\n      \"definition\": {}\n    },\n    \"share\": {},\n    \"created_at\": \"2026-11-20T14:12:09Z\",\n    \"updated_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Form",
+       "description": "Un formulario. El envío público sin sesión sigue en su ruta propia (`/public/forms/{slug}`), fuera de este contrato.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del formulario.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado.",
+         "enum": [
+          "draft",
+          "published",
+          "closed",
+          "archived"
+         ],
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Revisión del borrador.",
+           "name": "revision",
+           "required": true
+          },
+          {
+           "type": "object",
+           "description": "La definición del formulario.",
+           "open": true,
+           "name": "definition"
+          }
+         ],
+         "open": true,
+         "name": "draft"
+        },
+        {
+         "type": "object",
+         "description": "Cómo se comparte: su slug público y su código para insertar.",
+         "open": true,
+         "name": "share"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "updateForm",
+   "kind": "operation",
+   "method": "PATCH",
+   "path": "/v1/forms/{id}",
+   "summary": "Renombra un formulario o cambia cómo se comparte",
+   "description": "Cambia el nombre de un formulario o cómo se comparte.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "forms:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "If-Match",
+      "type": "string",
+      "required": false,
+      "description": "El `ETag` de la versión que leíste. Si el recurso cambió, responde `412 precondition_failed`. Sin la cabecera, gana el último.",
+      "example": "\"7\""
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "412",
+     "code": "precondition_failed",
+     "description": "`If-Match` no coincide con la versión vigente."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X PATCH 'https://api.olibia.example/v1/forms/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"name\": \"string\",\n  \"share\": {}\n}'",
+      "generated": true
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"name\": \"string\",\n    \"status\": \"draft\",\n    \"draft\": {\n      \"revision\": 1,\n      \"definition\": {}\n    },\n    \"share\": {},\n    \"created_at\": \"2026-11-20T14:12:09Z\",\n    \"updated_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "FormInput",
+     "description": "Datos para crear o renombrar un formulario.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Nombre.",
+       "name": "name"
+      },
+      {
+       "type": "object",
+       "description": "Cómo se comparte.",
+       "open": true,
+       "name": "share"
+      }
+     ],
+     "open": true
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Form",
+       "description": "Un formulario. El envío público sin sesión sigue en su ruta propia (`/public/forms/{slug}`), fuera de este contrato.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del formulario.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado.",
+         "enum": [
+          "draft",
+          "published",
+          "closed",
+          "archived"
+         ],
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Revisión del borrador.",
+           "name": "revision",
+           "required": true
+          },
+          {
+           "type": "object",
+           "description": "La definición del formulario.",
+           "open": true,
+           "name": "definition"
+          }
+         ],
+         "open": true,
+         "name": "draft"
+        },
+        {
+         "type": "object",
+         "description": "Cómo se comparte: su slug público y su código para insertar.",
+         "open": true,
+         "name": "share"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "deleteForm",
+   "kind": "operation",
+   "method": "DELETE",
+   "path": "/v1/forms/{id}",
+   "summary": "Borra un formulario",
+   "description": "Borra un formulario. Sus envíos anteriores dejan de estar disponibles.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "forms:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "If-Match",
+      "type": "string",
+      "required": false,
+      "description": "El `ETag` de la versión que leíste. Si el recurso cambió, responde `412 precondition_failed`. Sin la cabecera, gana el último.",
+      "example": "\"7\""
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "412",
+     "code": "precondition_failed",
+     "description": "`If-Match` no coincide con la versión vigente."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X DELETE 'https://api.olibia.example/v1/forms/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": []
+   },
+   "response": {
+    "status": "204",
+    "description": "Correcto, sin contenido."
+   }
+  },
+  {
+   "id": "saveFormDraft",
+   "kind": "operation",
+   "method": "PUT",
+   "path": "/v1/forms/{id}/draft",
+   "summary": "Guarda el borrador de un formulario",
+   "description": "Guarda el borrador de un formulario. Manda la `revision` sobre la que trabajas: si ya no es la vigente responde `409` y no guarda.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "forms:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "If-Match",
+      "type": "string",
+      "required": false,
+      "description": "El `ETag` de la versión que leíste. Si el recurso cambió, responde `412 precondition_failed`. Sin la cabecera, gana el último.",
+      "example": "\"7\""
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "412",
+     "code": "precondition_failed",
+     "description": "`If-Match` no coincide con la versión vigente."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X PUT 'https://api.olibia.example/v1/forms/{id}/draft' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"revision\": 1,\n  \"definition\": {}\n}'",
+      "generated": true
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"name\": \"string\",\n    \"status\": \"draft\",\n    \"draft\": {\n      \"revision\": 1,\n      \"definition\": {}\n    },\n    \"share\": {},\n    \"created_at\": \"2026-11-20T14:12:09Z\",\n    \"updated_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "FormDraft",
+     "description": "El borrador de un formulario.",
+     "children": [
+      {
+       "type": "integer",
+       "description": "La revisión sobre la que guardas.",
+       "name": "revision",
+       "required": true
+      },
+      {
+       "type": "object",
+       "description": "La definición del formulario.",
+       "open": true,
+       "name": "definition",
+       "required": true
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Form",
+       "description": "Un formulario. El envío público sin sesión sigue en su ruta propia (`/public/forms/{slug}`), fuera de este contrato.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del formulario.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado.",
+         "enum": [
+          "draft",
+          "published",
+          "closed",
+          "archived"
+         ],
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Revisión del borrador.",
+           "name": "revision",
+           "required": true
+          },
+          {
+           "type": "object",
+           "description": "La definición del formulario.",
+           "open": true,
+           "name": "definition"
+          }
+         ],
+         "open": true,
+         "name": "draft"
+        },
+        {
+         "type": "object",
+         "description": "Cómo se comparte: su slug público y su código para insertar.",
+         "open": true,
+         "name": "share"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getFormMetrics",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/forms/{id}/metrics",
+   "summary": "Trae las vistas, los envíos y la conversión de un formulario",
+   "description": "Devuelve las vistas, los envíos y la conversión de un formulario en un rango de fechas.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "forms:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [
+     {
+      "name": "from",
+      "type": "string",
+      "required": false,
+      "description": "Inicio del rango.",
+      "format": "date"
+     },
+     {
+      "name": "to",
+      "type": "string",
+      "required": false,
+      "description": "Fin del rango.",
+      "format": "date"
+     },
+     {
+      "name": "grain",
+      "type": "string",
+      "required": false,
+      "description": "Grano de la serie.",
+      "enum": [
+       "day",
+       "week",
+       "month"
+      ]
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/forms/{id}/metrics' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"views\": 1,\n    \"submissions\": 1,\n    \"conversion\": 1,\n    \"series\": [\n      {}\n    ]\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "FormMetrics",
+       "description": "Vistas, envíos y conversión de un formulario en un rango.",
+       "children": [
+        {
+         "type": "integer",
+         "description": "Vistas.",
+         "name": "views"
+        },
+        {
+         "type": "integer",
+         "description": "Envíos.",
+         "name": "submissions"
+        },
+        {
+         "type": "number",
+         "description": "Envíos sobre vistas, de 0 a 1.",
+         "name": "conversion"
+        },
+        {
+         "type": "array de object",
+         "description": "El detalle por fecha.",
+         "open": true,
+         "name": "series"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "listFormSubmissions",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/forms/{id}/submissions",
+   "summary": "Lista los envíos de un formulario",
+   "description": "Devuelve los envíos de un formulario, del más reciente al más viejo.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "forms:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [
+     {
+      "name": "status",
+      "type": "string",
+      "required": false,
+      "description": "Solo los de un estado."
+     },
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/forms/{id}/submissions' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n      \"form_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n      \"status\": \"string\",\n      \"values\": {},\n      \"records\": [\n        {\n          \"object\": \"string\",\n          \"record_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\"\n        }\n      ],\n      \"actor\": {\n        \"kind\": \"person\",\n        \"id\": \"string\",\n        \"via\": \"api\",\n        \"app_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n        \"app_version\": 1\n      },\n      \"api_key_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n      \"error\": {},\n      \"created_at\": \"2026-11-20T14:12:09Z\"\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": \"string\",\n    \"has_more\": true,\n    \"total\": 1\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de FormSubmission",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del envío.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Formulario.",
+         "format": "uuid",
+         "name": "form_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado del envío, por ejemplo `processed` o `failed`.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "description": "Lo que se envió, por campo.",
+         "open": true,
+         "name": "values"
+        },
+        {
+         "type": "array de RecordRef",
+         "description": "Los registros que creó o actualizó.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Key del objeto.",
+           "name": "object",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Id del registro.",
+           "format": "uuid",
+           "name": "record_id",
+           "required": true
+          }
+         ],
+         "name": "records"
+        },
+        {
+         "type": "object",
+         "ref": "Actor",
+         "description": "Autor y origen de una escritura o de un evento.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Quién actuó. Oli y un workflow actúan en nombre de una persona; una app, en nombre de quien la mira.",
+           "enum": [
+            "person",
+            "api_key",
+            "app",
+            "oli",
+            "workflow"
+           ],
+           "name": "kind",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Id de la persona, de la llave o de la app.",
+           "name": "id",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Por dónde entró el pedido. `ui` es un pedido hecho desde las pantallas de Olibia, como ejecutar una acción desde la ficha.",
+           "enum": [
+            "api",
+            "app",
+            "oli",
+            "workflow",
+            "mcp",
+            "ui"
+           ],
+           "name": "via",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "La app, cuando `via` es `app`.",
+           "format": "uuid",
+           "name": "app_id"
+          },
+          {
+           "type": "uno de",
+           "description": "La versión de la app, cuando `via` es `app`: un entero en una app nativa y `{ major, minor }` en una del SDK.",
+           "variants": [
+            {
+             "label": "Opción 1",
+             "node": {
+              "type": "integer"
+             }
+            },
+            {
+             "label": "SdkVersionNumber",
+             "node": {
+              "type": "object",
+              "ref": "SdkVersionNumber",
+              "description": "El número de una versión de una app del SDK. Se muestra como `1.4`, y esa es la forma que va en la ruta.",
+              "children": [
+               {
+                "type": "integer",
+                "description": "Mayor.",
+                "name": "major",
+                "required": true
+               },
+               {
+                "type": "integer",
+                "description": "Menor.",
+                "name": "minor",
+                "required": true
+               }
+              ]
+             }
+            }
+           ],
+           "name": "app_version"
+          }
+         ],
+         "name": "actor"
+        },
+        {
+         "type": "string",
+         "description": "La llave que lo envió.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "api_key_id"
+        },
+        {
+         "type": "object",
+         "description": "Por qué falló.",
+         "nullable": true,
+         "name": "error"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo llegó.",
+         "format": "date-time",
+         "name": "created_at",
+         "required": true
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "createFormSubmission",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/forms/{id}/submissions",
+   "summary": "Envía a un formulario con una llave del espacio",
+   "description": "Envía respuestas a un formulario con una llave del espacio. Crea lo mismo que un envío hecho desde la página del formulario. Con `dry_run=true` valida sin enviar.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "forms:submit"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [
+     {
+      "name": "dry_run",
+      "type": "boolean",
+      "required": false,
+      "description": "Con `true`, valida todo y no escribe.",
+      "default": "false"
+     }
+    ],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/forms/{id}/submissions' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"values\": {}\n}'",
+      "generated": true
+     }
+    ],
+    "response": [
+     {
+      "label": "201",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"form_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"status\": \"string\",\n    \"values\": {},\n    \"records\": [\n      {\n        \"object\": \"string\",\n        \"record_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\"\n      }\n    ],\n    \"actor\": {\n      \"kind\": \"person\",\n      \"id\": \"string\",\n      \"via\": \"api\",\n      \"app_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n      \"app_version\": 1\n    },\n    \"api_key_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"error\": {},\n    \"created_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "FormSubmissionCreate",
+     "description": "Un envío a un formulario.",
+     "children": [
+      {
+       "type": "object",
+       "description": "Los valores, por campo del formulario.",
+       "open": true,
+       "name": "values",
+       "required": true
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "201",
+    "description": "Creado.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "FormSubmission",
+       "description": "Un envío de un formulario.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del envío.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Formulario.",
+         "format": "uuid",
+         "name": "form_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado del envío, por ejemplo `processed` o `failed`.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "description": "Lo que se envió, por campo.",
+         "open": true,
+         "name": "values"
+        },
+        {
+         "type": "array de RecordRef",
+         "description": "Los registros que creó o actualizó.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Key del objeto.",
+           "name": "object",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Id del registro.",
+           "format": "uuid",
+           "name": "record_id",
+           "required": true
+          }
+         ],
+         "name": "records"
+        },
+        {
+         "type": "object",
+         "ref": "Actor",
+         "description": "Autor y origen de una escritura o de un evento.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Quién actuó. Oli y un workflow actúan en nombre de una persona; una app, en nombre de quien la mira.",
+           "enum": [
+            "person",
+            "api_key",
+            "app",
+            "oli",
+            "workflow"
+           ],
+           "name": "kind",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Id de la persona, de la llave o de la app.",
+           "name": "id",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Por dónde entró el pedido. `ui` es un pedido hecho desde las pantallas de Olibia, como ejecutar una acción desde la ficha.",
+           "enum": [
+            "api",
+            "app",
+            "oli",
+            "workflow",
+            "mcp",
+            "ui"
+           ],
+           "name": "via",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "La app, cuando `via` es `app`.",
+           "format": "uuid",
+           "name": "app_id"
+          },
+          {
+           "type": "uno de",
+           "description": "La versión de la app, cuando `via` es `app`: un entero en una app nativa y `{ major, minor }` en una del SDK.",
+           "variants": [
+            {
+             "label": "Opción 1",
+             "node": {
+              "type": "integer"
+             }
+            },
+            {
+             "label": "SdkVersionNumber",
+             "node": {
+              "type": "object",
+              "ref": "SdkVersionNumber",
+              "description": "El número de una versión de una app del SDK. Se muestra como `1.4`, y esa es la forma que va en la ruta.",
+              "children": [
+               {
+                "type": "integer",
+                "description": "Mayor.",
+                "name": "major",
+                "required": true
+               },
+               {
+                "type": "integer",
+                "description": "Menor.",
+                "name": "minor",
+                "required": true
+               }
+              ]
+             }
+            }
+           ],
+           "name": "app_version"
+          }
+         ],
+         "name": "actor"
+        },
+        {
+         "type": "string",
+         "description": "La llave que lo envió.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "api_key_id"
+        },
+        {
+         "type": "object",
+         "description": "Por qué falló.",
+         "nullable": true,
+         "name": "error"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo llegó.",
+         "format": "date-time",
+         "name": "created_at",
+         "required": true
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getFormSubmission",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/forms/{id}/submissions/{submission_id}",
+   "summary": "Trae un envío",
+   "description": "Devuelve un envío con los registros que creó o actualizó.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "forms:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     },
+     {
+      "name": "submission_id",
+      "type": "string",
+      "required": true,
+      "description": "Id del envío."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/forms/{id}/submissions/{submission_id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"form_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"status\": \"string\",\n    \"values\": {},\n    \"records\": [\n      {\n        \"object\": \"string\",\n        \"record_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\"\n      }\n    ],\n    \"actor\": {\n      \"kind\": \"person\",\n      \"id\": \"string\",\n      \"via\": \"api\",\n      \"app_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n      \"app_version\": 1\n    },\n    \"api_key_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"error\": {},\n    \"created_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "FormSubmission",
+       "description": "Un envío de un formulario.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del envío.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Formulario.",
+         "format": "uuid",
+         "name": "form_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado del envío, por ejemplo `processed` o `failed`.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "description": "Lo que se envió, por campo.",
+         "open": true,
+         "name": "values"
+        },
+        {
+         "type": "array de RecordRef",
+         "description": "Los registros que creó o actualizó.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Key del objeto.",
+           "name": "object",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Id del registro.",
+           "format": "uuid",
+           "name": "record_id",
+           "required": true
+          }
+         ],
+         "name": "records"
+        },
+        {
+         "type": "object",
+         "ref": "Actor",
+         "description": "Autor y origen de una escritura o de un evento.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Quién actuó. Oli y un workflow actúan en nombre de una persona; una app, en nombre de quien la mira.",
+           "enum": [
+            "person",
+            "api_key",
+            "app",
+            "oli",
+            "workflow"
+           ],
+           "name": "kind",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Id de la persona, de la llave o de la app.",
+           "name": "id",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Por dónde entró el pedido. `ui` es un pedido hecho desde las pantallas de Olibia, como ejecutar una acción desde la ficha.",
+           "enum": [
+            "api",
+            "app",
+            "oli",
+            "workflow",
+            "mcp",
+            "ui"
+           ],
+           "name": "via",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "La app, cuando `via` es `app`.",
+           "format": "uuid",
+           "name": "app_id"
+          },
+          {
+           "type": "uno de",
+           "description": "La versión de la app, cuando `via` es `app`: un entero en una app nativa y `{ major, minor }` en una del SDK.",
+           "variants": [
+            {
+             "label": "Opción 1",
+             "node": {
+              "type": "integer"
+             }
+            },
+            {
+             "label": "SdkVersionNumber",
+             "node": {
+              "type": "object",
+              "ref": "SdkVersionNumber",
+              "description": "El número de una versión de una app del SDK. Se muestra como `1.4`, y esa es la forma que va en la ruta.",
+              "children": [
+               {
+                "type": "integer",
+                "description": "Mayor.",
+                "name": "major",
+                "required": true
+               },
+               {
+                "type": "integer",
+                "description": "Menor.",
+                "name": "minor",
+                "required": true
+               }
+              ]
+             }
+            }
+           ],
+           "name": "app_version"
+          }
+         ],
+         "name": "actor"
+        },
+        {
+         "type": "string",
+         "description": "La llave que lo envió.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "api_key_id"
+        },
+        {
+         "type": "object",
+         "description": "Por qué falló.",
+         "nullable": true,
+         "name": "error"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo llegó.",
+         "format": "date-time",
+         "name": "created_at",
+         "required": true
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "retryFormSubmission",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/forms/{id}/submissions/{submission_id}/retry",
+   "summary": "Reintenta un envío fallido",
+   "description": "Vuelve a procesar un envío que falló.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "forms:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     },
+     {
+      "name": "submission_id",
+      "type": "string",
+      "required": true,
+      "description": "Id del envío."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/forms/{id}/submissions/{submission_id}/retry' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"form_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"status\": \"string\",\n    \"values\": {},\n    \"records\": [\n      {\n        \"object\": \"string\",\n        \"record_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\"\n      }\n    ],\n    \"actor\": {\n      \"kind\": \"person\",\n      \"id\": \"string\",\n      \"via\": \"api\",\n      \"app_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n      \"app_version\": 1\n    },\n    \"api_key_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"error\": {},\n    \"created_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "FormSubmission",
+       "description": "Un envío de un formulario.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del envío.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Formulario.",
+         "format": "uuid",
+         "name": "form_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado del envío, por ejemplo `processed` o `failed`.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "description": "Lo que se envió, por campo.",
+         "open": true,
+         "name": "values"
+        },
+        {
+         "type": "array de RecordRef",
+         "description": "Los registros que creó o actualizó.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Key del objeto.",
+           "name": "object",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Id del registro.",
+           "format": "uuid",
+           "name": "record_id",
+           "required": true
+          }
+         ],
+         "name": "records"
+        },
+        {
+         "type": "object",
+         "ref": "Actor",
+         "description": "Autor y origen de una escritura o de un evento.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Quién actuó. Oli y un workflow actúan en nombre de una persona; una app, en nombre de quien la mira.",
+           "enum": [
+            "person",
+            "api_key",
+            "app",
+            "oli",
+            "workflow"
+           ],
+           "name": "kind",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Id de la persona, de la llave o de la app.",
+           "name": "id",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Por dónde entró el pedido. `ui` es un pedido hecho desde las pantallas de Olibia, como ejecutar una acción desde la ficha.",
+           "enum": [
+            "api",
+            "app",
+            "oli",
+            "workflow",
+            "mcp",
+            "ui"
+           ],
+           "name": "via",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "La app, cuando `via` es `app`.",
+           "format": "uuid",
+           "name": "app_id"
+          },
+          {
+           "type": "uno de",
+           "description": "La versión de la app, cuando `via` es `app`: un entero en una app nativa y `{ major, minor }` en una del SDK.",
+           "variants": [
+            {
+             "label": "Opción 1",
+             "node": {
+              "type": "integer"
+             }
+            },
+            {
+             "label": "SdkVersionNumber",
+             "node": {
+              "type": "object",
+              "ref": "SdkVersionNumber",
+              "description": "El número de una versión de una app del SDK. Se muestra como `1.4`, y esa es la forma que va en la ruta.",
+              "children": [
+               {
+                "type": "integer",
+                "description": "Mayor.",
+                "name": "major",
+                "required": true
+               },
+               {
+                "type": "integer",
+                "description": "Menor.",
+                "name": "minor",
+                "required": true
+               }
+              ]
+             }
+            }
+           ],
+           "name": "app_version"
+          }
+         ],
+         "name": "actor"
+        },
+        {
+         "type": "string",
+         "description": "La llave que lo envió.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "api_key_id"
+        },
+        {
+         "type": "object",
+         "description": "Por qué falló.",
+         "nullable": true,
+         "name": "error"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo llegó.",
+         "format": "date-time",
+         "name": "created_at",
+         "required": true
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "runFormAction",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/forms/{id}/{action}",
+   "summary": "Publica, cierra, reabre, archiva o clona un formulario",
+   "description": "Publica, cierra, reabre, archiva o clona un formulario. `clone` responde el formulario nuevo; las demás, el mismo con su estado nuevo.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "forms:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     },
+     {
+      "name": "action",
+      "type": "string",
+      "required": true,
+      "description": "Qué se hace con el formulario.",
+      "enum": [
+       "publish",
+       "close",
+       "reopen",
+       "archive",
+       "clone"
+      ]
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/forms/{id}/{action}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"name\": \"string\",\n    \"status\": \"draft\",\n    \"draft\": {\n      \"revision\": 1,\n      \"definition\": {}\n    },\n    \"share\": {},\n    \"created_at\": \"2026-11-20T14:12:09Z\",\n    \"updated_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Form",
+       "description": "Un formulario. El envío público sin sesión sigue en su ruta propia (`/public/forms/{slug}`), fuera de este contrato.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del formulario.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado.",
+         "enum": [
+          "draft",
+          "published",
+          "closed",
+          "archived"
+         ],
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Revisión del borrador.",
+           "name": "revision",
+           "required": true
+          },
+          {
+           "type": "object",
+           "description": "La definición del formulario.",
+           "open": true,
+           "name": "definition"
+          }
+         ],
+         "open": true,
+         "name": "draft"
+        },
+        {
+         "type": "object",
+         "description": "Cómo se comparte: su slug público y su código para insertar.",
+         "open": true,
+         "name": "share"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

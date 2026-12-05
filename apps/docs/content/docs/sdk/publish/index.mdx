@@ -1,0 +1,49 @@
+---
+title: Publicar
+description: Publicar una app es llevar una versión de tu máquina al equipo. Se empaqueta, se sube, se revisa, se aprueba y se publica.
+short: El camino de una versión, de tu máquina al equipo
+---
+
+<PreviewNote>
+Las apps con código todavía no están abiertas para todos los espacios. Esta sección describe cómo va a funcionar. Validar y empaquetar ya funciona, también en integración continua.
+</PreviewNote>
+
+## Resumen
+
+Lo que pruebas con `olibia dev` solo lo ves tú, en el modo desarrollador. Para que el equipo use la app, cada versión hace este camino:
+
+| Paso | Qué pasa | Quién lo hace |
+| --- | --- | --- |
+| [Empaquetar](/sdk/publish/packaging) | `olibia build` valida la app y genera el archivo `.olibia` | Quien programa |
+| [Subir](/sdk/publish/uploading) | El archivo llega al espacio, a mano o con `olibia version create` | Quien programa, o la integración continua |
+| [Revisar](/sdk/publish/checks-and-approval#chequeos) | Olibia comprueba que el paquete esté completo, que la app inicie y que use solo lo que declara | Olibia |
+| [Aprobar](/sdk/publish/checks-and-approval#aprobacion) | Se acepta lo que pide la versión. Una corrección que no pide nada nuevo puede aprobarse sola | Quien administra el espacio |
+| [Publicar](/sdk/publish/versions#publicar) | La versión pasa a ser la que usa todo el espacio | Quien administra el espacio |
+
+Subir no es publicar: entre los dos pasos, la versión se revisa y alguien decide. Antes de publicarla, una versión aprobada se puede [probar](/sdk/publish/checks-and-approval#probar) con unas pocas personas. Y si algo sale mal, se [vuelve a una versión anterior](/sdk/publish/versions#volver) al instante.
+
+## Lo que necesitas
+
+- Una app que pase `olibia validate`. Lee más en [CLI](/sdk/cli).
+- Para subir, un rol que pueda desarrollar apps. Para aprobar y publicar, el de quien administra el espacio. Lee más en [Permisos y acceso](/admin/permissions-and-access).
+- Para subir desde integración continua, un token de despliegue de la app.
+
+## Sigue con
+
+<Cards columns={2}>
+  <Card title="Empaquetar" href="/sdk/publish/packaging" icon="box">
+    Genera el archivo .olibia de una app
+  </Card>
+  <Card title="Subir una app" href="/sdk/publish/uploading" icon="upload">
+    Entrégale el archivo de una versión a tu espacio
+  </Card>
+  <Card title="Chequeos y aprobación" href="/sdk/publish/checks-and-approval" icon="shield">
+    La revisión de cada versión y quién la aprueba
+  </Card>
+  <Card title="Versiones" href="/sdk/publish/versions" icon="tag">
+    Cómo se numeran, se publican y se revierten
+  </Card>
+  <Card title="Publicar desde CI" href="/sdk/publish/ci" icon="loop">
+    Valida en cada cambio y sube una versión al fusionar
+  </Card>
+</Cards>

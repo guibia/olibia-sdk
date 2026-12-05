@@ -1,0 +1,796 @@
+{
+ "slug": "app-server-code",
+ "title": "Código de servidor de una app",
+ "operations": [
+  {
+   "id": "callAppOutbound",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/apps/{id}/outbound",
+   "summary": "Hace una llamada firmada al servidor de quien programó la app",
+   "description": "Hace una llamada firmada desde una app al servidor de quien la programó. Solo llama a los destinos aceptados al instalar la app, agrega la credencial de la conexión indicada y firma el pedido. Responde `200` siempre que el destino haya respondido, con el estado que dio.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "413",
+     "code": "payload_too_large",
+     "description": "El cuerpo, el archivo o el lote pasa el tope."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    },
+    {
+     "status": "502",
+     "description": "El destino o la función falló de una forma que Olibia no puede devolver: `response_too_large` o `function_crashed`."
+    },
+    {
+     "status": "504",
+     "description": "El destino o la función no respondió a tiempo: `upstream_timeout` o `function_timeout`."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/apps/{id}/outbound' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"url\": \"https://erp.empresa.com/api/saldos/900123456\",\n  \"method\": \"GET\",\n  \"headers\": {\n    \"Accept\": \"application/json\"\n  },\n  \"body\": null,\n  \"connection\": \"erp\",\n  \"timeout_ms\": 15000\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"status\": 200,\n    \"headers\": {\n      \"content-type\": \"application/json\"\n    },\n    \"body\": \"{\\\"saldo\\\":1250000}\",\n    \"duration_ms\": 312\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "OutboundRequest",
+     "description": "Una llamada firmada desde una app al servidor de quien la programó (`fetch` de `olibia/client`).",
+     "children": [
+      {
+       "type": "string",
+       "description": "Destino. Tiene que empezar por uno de los destinos de llamadas aceptados al instalar la app.",
+       "format": "uri",
+       "name": "url",
+       "required": true
+      },
+      {
+       "type": "string",
+       "description": "Método.",
+       "enum": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+       ],
+       "name": "method",
+       "required": true
+      },
+      {
+       "type": "object",
+       "description": "Pasan `Accept`, `Content-Type`, `Accept-Language`, `Idempotency-Key` y las `X-App-`. La app no puede poner `Authorization` ni ninguna `X-Olibia-`.",
+       "children": [
+        {
+         "type": "string",
+         "name": "{clave}",
+         "mapKey": true
+        }
+       ],
+       "name": "headers"
+      },
+      {
+       "type": "string",
+       "description": "Cuerpo, como texto. Hasta 1 MB.",
+       "nullable": true,
+       "name": "body"
+      },
+      {
+       "type": "string",
+       "description": "Clave de una conexión declarada por la app.",
+       "name": "connection"
+      },
+      {
+       "type": "integer",
+       "description": "Tope de tiempo.",
+       "default": "15000",
+       "constraints": [
+        "máximo 30000"
+       ],
+       "name": "timeout_ms"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "OutboundResponse",
+       "description": "Lo que respondió el destino. Olibia responde `200` siempre que el destino haya respondido, con el estado que dio.",
+       "children": [
+        {
+         "type": "integer",
+         "description": "El estado que dio el destino.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "description": "Cabeceras de la respuesta.",
+         "children": [
+          {
+           "type": "string",
+           "name": "{clave}",
+           "mapKey": true
+          }
+         ],
+         "name": "headers"
+        },
+        {
+         "type": "string",
+         "description": "Cuerpo, como texto.",
+         "name": "body",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Duración.",
+         "name": "duration_ms",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "invokeAppFunction",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/apps/{id}/functions/{name}/invocations",
+   "summary": "Invoca una función hospedada de una app",
+   "description": "Ejecuta una función de servidor de una app como la persona que la está usando. Si la función lanza un error, el error vuelve como dato en la respuesta, no como un error de la API.",
+   "beta": true,
+   "auth": {
+    "mode": "token",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     },
+     {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": "Nombre de la función, que es la ruta de su archivo desde `src/` sin la extensión `.server.ts`. Puede traer `/` (por ejemplo `lib/plan-de-pago`), y entonces va codificado en la URL."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    },
+    {
+     "status": "502",
+     "description": "El destino o la función falló de una forma que Olibia no puede devolver: `response_too_large` o `function_crashed`."
+    },
+    {
+     "status": "503",
+     "code": "unavailable",
+     "description": "El servicio no está disponible por un momento."
+    },
+    {
+     "status": "504",
+     "description": "El destino o la función no respondió a tiempo: `upstream_timeout` o `function_timeout`."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/apps/{id}/functions/{name}/invocations' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"args\": []\n}'",
+      "generated": true
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"error\": {\n      \"name\": \"string\",\n      \"message\": \"string\"\n    },\n    \"duration_ms\": 1\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "FunctionInvocation",
+     "description": "Invoca una función hospedada.",
+     "children": [
+      {
+       "type": "array de cualquiera",
+       "description": "Argumentos, en JSON. Hasta 1 MB.",
+       "name": "args",
+       "required": true
+      },
+      {
+       "type": "object",
+       "children": [
+        {
+         "type": "string",
+         "description": "Lugar que la llama.",
+         "name": "extension"
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto.",
+         "name": "object"
+        },
+        {
+         "type": "string",
+         "description": "Registro abierto.",
+         "format": "uuid",
+         "name": "record_id"
+        }
+       ],
+       "open": true,
+       "name": "context"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "FunctionResult",
+       "description": "Resultado de una función hospedada.",
+       "children": [
+        {
+         "type": "cualquiera",
+         "description": "Lo que devolvió la función.",
+         "name": "result"
+        },
+        {
+         "type": "object",
+         "description": "Cuando la función lanzó un error: vuelve como dato y el SDK lo vuelve a lanzar en la app.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Nombre del error.",
+           "name": "name"
+          },
+          {
+           "type": "string",
+           "description": "Mensaje.",
+           "name": "message",
+           "required": true
+          }
+         ],
+         "name": "error"
+        },
+        {
+         "type": "integer",
+         "description": "Duración.",
+         "name": "duration_ms",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "listAppSecrets",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/apps/{id}/secrets",
+   "summary": "Lista los secretos de una app",
+   "description": "Devuelve los nombres de los secretos de una app y cuándo cambiaron. El valor nunca vuelve.",
+   "beta": true,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "apps:develop"
+     ]
+    ],
+    "role": "El rol de quien llama tiene que poder desarrollar apps del SDK."
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/apps/{id}/secrets' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"name\": \"string\",\n      \"environment\": \"development\",\n      \"updated_at\": \"2026-11-20T14:12:09Z\"\n    }\n  ]\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de AppSecret",
+       "children": [
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "constraints": [
+          "patrón ^[A-Z][A-Z0-9_]*$"
+         ],
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Juego de valores.",
+         "enum": [
+          "development",
+          "production"
+         ],
+         "name": "environment",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "setAppSecret",
+   "kind": "operation",
+   "method": "PUT",
+   "path": "/v1/apps/{id}/secrets/{name}",
+   "summary": "Define o reemplaza un secreto de una app",
+   "description": "Define o reemplaza un secreto de una app. Vale desde la siguiente ejecución, sin publicar otra versión.",
+   "beta": true,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "apps:develop"
+     ]
+    ],
+    "role": "El rol de quien llama tiene que poder desarrollar apps del SDK."
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     },
+     {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": "Nombre declarado en el manifiesto o en la app."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X PUT 'https://api.olibia.example/v1/apps/{id}/secrets/{name}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"value\": \"string\"\n}'",
+      "generated": true
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"name\": \"string\",\n    \"environment\": \"development\",\n    \"updated_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "AppSecretSet",
+     "description": "Define o reemplaza un secreto.",
+     "children": [
+      {
+       "type": "string",
+       "description": "El valor. Hasta 64 KiB.",
+       "name": "value",
+       "required": true
+      },
+      {
+       "type": "string",
+       "description": "Juego de valores.",
+       "enum": [
+        "development",
+        "production"
+       ],
+       "default": "production",
+       "name": "environment"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "AppSecret",
+       "description": "Un secreto de una app. El valor nunca se devuelve.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "constraints": [
+          "patrón ^[A-Z][A-Z0-9_]*$"
+         ],
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Juego de valores.",
+         "enum": [
+          "development",
+          "production"
+         ],
+         "name": "environment",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "deleteAppSecret",
+   "kind": "operation",
+   "method": "DELETE",
+   "path": "/v1/apps/{id}/secrets/{name}",
+   "summary": "Borra un secreto de una app",
+   "description": "Borra un secreto de una app. Las funciones dejan de recibirlo desde la siguiente ejecución.",
+   "beta": true,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "apps:develop"
+     ]
+    ],
+    "role": "El rol de quien llama tiene que poder desarrollar apps del SDK."
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     },
+     {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": "Nombre declarado en el manifiesto o en la app."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X DELETE 'https://api.olibia.example/v1/apps/{id}/secrets/{name}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": []
+   },
+   "response": {
+    "status": "204",
+    "description": "Correcto, sin contenido."
+   }
+  },
+  {
+   "id": "receiveAppWebhook",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/app-hooks/{token}",
+   "summary": "Recibe un webhook entrante para una app",
+   "description": "Recibe un aviso de otro sistema para una app instalada. La URL es propia de cada instalación y el cuerpo llega a la app sin tocar. Olibia no autentica a quien llama: lo hace la app, verificando la firma del otro sistema.",
+   "beta": true,
+   "auth": {
+    "mode": "public",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "token",
+      "type": "string",
+      "required": true,
+      "description": "Token opaco de la URL."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "500",
+     "description": "El manejador no devolvió una respuesta."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://hooks.olibia.example/v1/app-hooks/{token}' \\\n  --data-binary '@cuerpo'"
+     }
+    ],
+    "response": []
+   },
+   "requestBody": {
+    "required": false,
+    "contentType": "*/*",
+    "schema": {
+     "type": "cualquiera",
+     "description": "El cuerpo que manda el sistema de afuera, byte por byte. Hasta 1 MB."
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Lo que responda el manejador de la app: su estado y su cuerpo."
+   }
+  }
+ ]
+}

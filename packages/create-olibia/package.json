@@ -1,0 +1,29 @@
+{
+  "name": "create-olibia",
+  "version": "0.1.0",
+  "description": "Crea una app de Olibia: `npm create olibia@latest <slug>`",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bin": {
+    "create-olibia": "./bin/create-olibia.js"
+  },
+  "files": ["bin"],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "typecheck": "node --check bin/create-olibia.js",
+    "lint": "node --check bin/create-olibia.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "olibia": "workspace:^"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.0"
+  }
+}

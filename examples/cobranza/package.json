@@ -1,0 +1,23 @@
+{
+  "name": "cobranza",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App de ejemplo del SDK de Olibia: usa todos los lugares donde puede aparecer una app",
+  "type": "module",
+  "scripts": {
+    "dev": "olibia dev",
+    "build": "olibia build",
+    "validate": "olibia validate",
+    "typecheck": "tsc --noEmit",
+    "lint": "olibia validate",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "fflate": "^0.8.3",
+    "olibia": "workspace:*",
+    "react": "19.3.1",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

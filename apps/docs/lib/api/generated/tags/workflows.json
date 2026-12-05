@@ -1,0 +1,2439 @@
+{
+ "slug": "workflows",
+ "title": "Workflows",
+ "operations": [
+  {
+   "id": "listWorkflows",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/workflows",
+   "summary": "Lista los workflows",
+   "description": "Devuelve los workflows del espacio.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "workflows:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [
+     {
+      "name": "form_id",
+      "type": "string",
+      "required": false,
+      "description": "Solo los que dispara un formulario.",
+      "format": "uuid"
+     },
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/workflows' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n      \"name\": \"string\",\n      \"description\": \"string\",\n      \"object\": \"string\",\n      \"is_active\": true,\n      \"definition\": {},\n      \"created_by\": \"string\",\n      \"created_at\": \"2026-11-20T14:12:09Z\",\n      \"updated_at\": \"2026-11-20T14:12:09Z\"\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": \"string\",\n    \"has_more\": true,\n    \"total\": 1\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de Workflow",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del workflow.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Para qué sirve.",
+         "nullable": true,
+         "name": "description"
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto sobre el que corre.",
+         "name": "object"
+        },
+        {
+         "type": "boolean",
+         "description": "Si está encendido.",
+         "name": "is_active",
+         "required": true
+        },
+        {
+         "type": "object",
+         "description": "La misma JSON del constructor de workflows. Cada nodo de acción nombra una acción del catálogo por su clave, con un `input` que valida contra su esquema.",
+         "open": true,
+         "name": "definition",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Quién lo creó.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "createWorkflow",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/workflows",
+   "summary": "Crea un workflow",
+   "description": "Crea un workflow apagado. Cada paso de acción nombra una acción del catálogo por su clave, con una entrada que se valida contra el esquema de esa acción.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "workflows:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/workflows' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"name\": \"string\",\n  \"description\": \"string\",\n  \"definition\": {}\n}'",
+      "generated": true
+     }
+    ],
+    "response": [
+     {
+      "label": "201",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"object\": \"string\",\n    \"is_active\": true,\n    \"definition\": {},\n    \"created_by\": \"string\",\n    \"created_at\": \"2026-11-20T14:12:09Z\",\n    \"updated_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "WorkflowInput",
+     "description": "Datos para crear o cambiar un workflow. Al crear, `name` y `definition` son obligatorios.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Nombre.",
+       "name": "name"
+      },
+      {
+       "type": "string",
+       "description": "Para qué sirve.",
+       "name": "description"
+      },
+      {
+       "type": "object",
+       "description": "La definición del constructor.",
+       "open": true,
+       "name": "definition"
+      }
+     ],
+     "open": true
+    }
+   },
+   "response": {
+    "status": "201",
+    "description": "Creado.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Workflow",
+       "description": "Un workflow.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del workflow.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Para qué sirve.",
+         "nullable": true,
+         "name": "description"
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto sobre el que corre.",
+         "name": "object"
+        },
+        {
+         "type": "boolean",
+         "description": "Si está encendido.",
+         "name": "is_active",
+         "required": true
+        },
+        {
+         "type": "object",
+         "description": "La misma JSON del constructor de workflows. Cada nodo de acción nombra una acción del catálogo por su clave, con un `input` que valida contra su esquema.",
+         "open": true,
+         "name": "definition",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Quién lo creó.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "validateWorkflow",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/workflows/validate",
+   "summary": "Valida una definición de workflow sin guardarla",
+   "description": "Valida una definición de workflow sin guardarla y devuelve sus problemas.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "workflows:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/workflows/validate' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"name\": \"string\",\n  \"description\": \"string\",\n  \"definition\": {}\n}'",
+      "generated": true
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"valid\": true,\n    \"issues\": [\n      {\n        \"path\": \"string\",\n        \"code\": \"string\",\n        \"message\": \"string\",\n        \"hint\": \"string\"\n      }\n    ]\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "WorkflowInput",
+     "description": "Datos para crear o cambiar un workflow. Al crear, `name` y `definition` son obligatorios.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Nombre.",
+       "name": "name"
+      },
+      {
+       "type": "string",
+       "description": "Para qué sirve.",
+       "name": "description"
+      },
+      {
+       "type": "object",
+       "description": "La definición del constructor.",
+       "open": true,
+       "name": "definition"
+      }
+     ],
+     "open": true
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "WorkflowValidation",
+       "description": "Resultado de validar una definición sin guardarla.",
+       "children": [
+        {
+         "type": "boolean",
+         "description": "Si la definición se puede guardar.",
+         "name": "valid",
+         "required": true
+        },
+        {
+         "type": "array de ErrorDetail",
+         "description": "Los problemas encontrados.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Ruta del campo con el problema, como `values.nit`.",
+           "name": "path",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Código del problema, como `required` o `unknown_field`.",
+           "name": "code",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Explicación en el idioma de `Accept-Language`.",
+           "name": "message",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Pista para corregirlo, si la hay.",
+           "name": "hint"
+          }
+         ],
+         "open": true,
+         "name": "issues",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getWorkflow",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/workflows/{id}",
+   "summary": "Trae un workflow",
+   "description": "Devuelve un workflow con su definición.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "workflows:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/workflows/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"object\": \"string\",\n    \"is_active\": true,\n    \"definition\": {},\n    \"created_by\": \"string\",\n    \"created_at\": \"2026-11-20T14:12:09Z\",\n    \"updated_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Workflow",
+       "description": "Un workflow.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del workflow.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Para qué sirve.",
+         "nullable": true,
+         "name": "description"
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto sobre el que corre.",
+         "name": "object"
+        },
+        {
+         "type": "boolean",
+         "description": "Si está encendido.",
+         "name": "is_active",
+         "required": true
+        },
+        {
+         "type": "object",
+         "description": "La misma JSON del constructor de workflows. Cada nodo de acción nombra una acción del catálogo por su clave, con un `input` que valida contra su esquema.",
+         "open": true,
+         "name": "definition",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Quién lo creó.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "updateWorkflow",
+   "kind": "operation",
+   "method": "PATCH",
+   "path": "/v1/workflows/{id}",
+   "summary": "Cambia un workflow",
+   "description": "Cambia el nombre o la definición de un workflow.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "workflows:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "If-Match",
+      "type": "string",
+      "required": false,
+      "description": "El `ETag` de la versión que leíste. Si el recurso cambió, responde `412 precondition_failed`. Sin la cabecera, gana el último.",
+      "example": "\"7\""
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "412",
+     "code": "precondition_failed",
+     "description": "`If-Match` no coincide con la versión vigente."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X PATCH 'https://api.olibia.example/v1/workflows/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"name\": \"string\",\n  \"description\": \"string\",\n  \"definition\": {}\n}'",
+      "generated": true
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"object\": \"string\",\n    \"is_active\": true,\n    \"definition\": {},\n    \"created_by\": \"string\",\n    \"created_at\": \"2026-11-20T14:12:09Z\",\n    \"updated_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "WorkflowInput",
+     "description": "Datos para crear o cambiar un workflow. Al crear, `name` y `definition` son obligatorios.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Nombre.",
+       "name": "name"
+      },
+      {
+       "type": "string",
+       "description": "Para qué sirve.",
+       "name": "description"
+      },
+      {
+       "type": "object",
+       "description": "La definición del constructor.",
+       "open": true,
+       "name": "definition"
+      }
+     ],
+     "open": true
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Workflow",
+       "description": "Un workflow.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del workflow.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Para qué sirve.",
+         "nullable": true,
+         "name": "description"
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto sobre el que corre.",
+         "name": "object"
+        },
+        {
+         "type": "boolean",
+         "description": "Si está encendido.",
+         "name": "is_active",
+         "required": true
+        },
+        {
+         "type": "object",
+         "description": "La misma JSON del constructor de workflows. Cada nodo de acción nombra una acción del catálogo por su clave, con un `input` que valida contra su esquema.",
+         "open": true,
+         "name": "definition",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Quién lo creó.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "deleteWorkflow",
+   "kind": "operation",
+   "method": "DELETE",
+   "path": "/v1/workflows/{id}",
+   "summary": "Borra un workflow",
+   "description": "Borra un workflow. Sus corridas anteriores se conservan.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "workflows:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "If-Match",
+      "type": "string",
+      "required": false,
+      "description": "El `ETag` de la versión que leíste. Si el recurso cambió, responde `412 precondition_failed`. Sin la cabecera, gana el último.",
+      "example": "\"7\""
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "412",
+     "code": "precondition_failed",
+     "description": "`If-Match` no coincide con la versión vigente."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X DELETE 'https://api.olibia.example/v1/workflows/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": []
+   },
+   "response": {
+    "status": "204",
+    "description": "Correcto, sin contenido."
+   }
+  },
+  {
+   "id": "activateWorkflow",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/workflows/{id}/activate",
+   "summary": "Enciende un workflow",
+   "description": "Enciende un workflow: empieza a correr cuando se cumple su disparador.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "workflows:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/workflows/{id}/activate' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"object\": \"string\",\n    \"is_active\": true,\n    \"definition\": {},\n    \"created_by\": \"string\",\n    \"created_at\": \"2026-11-20T14:12:09Z\",\n    \"updated_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Workflow",
+       "description": "Un workflow.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del workflow.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Para qué sirve.",
+         "nullable": true,
+         "name": "description"
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto sobre el que corre.",
+         "name": "object"
+        },
+        {
+         "type": "boolean",
+         "description": "Si está encendido.",
+         "name": "is_active",
+         "required": true
+        },
+        {
+         "type": "object",
+         "description": "La misma JSON del constructor de workflows. Cada nodo de acción nombra una acción del catálogo por su clave, con un `input` que valida contra su esquema.",
+         "open": true,
+         "name": "definition",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Quién lo creó.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "deactivateWorkflow",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/workflows/{id}/deactivate",
+   "summary": "Apaga un workflow",
+   "description": "Apaga un workflow. Las corridas que ya empezaron terminan.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "workflows:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/workflows/{id}/deactivate' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"object\": \"string\",\n    \"is_active\": true,\n    \"definition\": {},\n    \"created_by\": \"string\",\n    \"created_at\": \"2026-11-20T14:12:09Z\",\n    \"updated_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Workflow",
+       "description": "Un workflow.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del workflow.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Para qué sirve.",
+         "nullable": true,
+         "name": "description"
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto sobre el que corre.",
+         "name": "object"
+        },
+        {
+         "type": "boolean",
+         "description": "Si está encendido.",
+         "name": "is_active",
+         "required": true
+        },
+        {
+         "type": "object",
+         "description": "La misma JSON del constructor de workflows. Cada nodo de acción nombra una acción del catálogo por su clave, con un `input` que valida contra su esquema.",
+         "open": true,
+         "name": "definition",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Quién lo creó.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "listWorkflowRuns",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/workflows/{id}/runs",
+   "summary": "Lista las corridas de un workflow",
+   "description": "Devuelve las corridas de un workflow. Filtra por estado, por ejemplo `failed` o `waiting`, o por disparador.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "workflows:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [
+     {
+      "name": "status",
+      "type": "string",
+      "required": false,
+      "description": "Solo las de un estado, por ejemplo `failed` o `waiting`."
+     },
+     {
+      "name": "trigger",
+      "type": "string",
+      "required": false,
+      "description": "Solo las de un disparador, por ejemplo `schedule`."
+     },
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/workflows/{id}/runs' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n      \"workflow_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n      \"status\": \"string\",\n      \"trigger\": \"string\",\n      \"record\": {\n        \"object\": \"string\",\n        \"record_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\"\n      },\n      \"steps\": [\n        {\n          \"node_id\": \"string\",\n          \"action\": \"string\",\n          \"status\": \"string\",\n          \"error\": {}\n        }\n      ],\n      \"started_at\": \"2026-11-20T14:12:09Z\",\n      \"finished_at\": \"2026-11-20T14:12:09Z\"\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": \"string\",\n    \"has_more\": true,\n    \"total\": 1\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de WorkflowRun",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la corrida.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Workflow.",
+         "format": "uuid",
+         "name": "workflow_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado: en espera, corriendo, terminada, fallida o cancelada.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Qué la disparó: a mano, un evento o un horario.",
+         "name": "trigger"
+        },
+        {
+         "type": "object",
+         "ref": "RecordRef",
+         "description": "Un registro, nombrado por su objeto y su id.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Key del objeto.",
+           "name": "object",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Id del registro.",
+           "format": "uuid",
+           "name": "record_id",
+           "required": true
+          }
+         ],
+         "name": "record"
+        },
+        {
+         "type": "array de WorkflowRunStep",
+         "description": "El resultado por paso.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Nodo del workflow.",
+           "name": "node_id",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Clave de la acción del catálogo.",
+           "name": "action"
+          },
+          {
+           "type": "string",
+           "description": "Resultado del paso.",
+           "name": "status",
+           "required": true
+          },
+          {
+           "type": "cualquiera",
+           "description": "Lo que devolvió.",
+           "name": "output"
+          },
+          {
+           "type": "object",
+           "description": "Por qué falló.",
+           "nullable": true,
+           "name": "error"
+          }
+         ],
+         "open": true,
+         "name": "steps"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo empezó.",
+         "format": "date-time",
+         "name": "started_at"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo terminó.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "finished_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "runWorkflow",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/workflows/{id}/runs",
+   "summary": "Ejecuta un workflow a mano sobre un registro",
+   "description": "Ejecuta un workflow a mano sobre un registro y devuelve la corrida. Responde `202`: consulta su avance con `getWorkflowRun`.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "workflows:run"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/workflows/{id}/runs' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"record_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\"\n}'",
+      "generated": true
+     }
+    ],
+    "response": [
+     {
+      "label": "202",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"workflow_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"status\": \"string\",\n    \"trigger\": \"string\",\n    \"record\": {\n      \"object\": \"string\",\n      \"record_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\"\n    },\n    \"steps\": [\n      {\n        \"node_id\": \"string\",\n        \"action\": \"string\",\n        \"status\": \"string\",\n        \"error\": {}\n      }\n    ],\n    \"started_at\": \"2026-11-20T14:12:09Z\",\n    \"finished_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "WorkflowRunCreate",
+     "description": "Ejecuta un workflow a mano sobre un registro.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Registro sobre el que corre.",
+       "format": "uuid",
+       "name": "record_id",
+       "required": true
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "202",
+    "description": "Aceptado: la corrida empezó.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "WorkflowRun",
+       "description": "Una corrida de un workflow.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la corrida.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Workflow.",
+         "format": "uuid",
+         "name": "workflow_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado: en espera, corriendo, terminada, fallida o cancelada.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Qué la disparó: a mano, un evento o un horario.",
+         "name": "trigger"
+        },
+        {
+         "type": "object",
+         "ref": "RecordRef",
+         "description": "Un registro, nombrado por su objeto y su id.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Key del objeto.",
+           "name": "object",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Id del registro.",
+           "format": "uuid",
+           "name": "record_id",
+           "required": true
+          }
+         ],
+         "name": "record"
+        },
+        {
+         "type": "array de WorkflowRunStep",
+         "description": "El resultado por paso.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Nodo del workflow.",
+           "name": "node_id",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Clave de la acción del catálogo.",
+           "name": "action"
+          },
+          {
+           "type": "string",
+           "description": "Resultado del paso.",
+           "name": "status",
+           "required": true
+          },
+          {
+           "type": "cualquiera",
+           "description": "Lo que devolvió.",
+           "name": "output"
+          },
+          {
+           "type": "object",
+           "description": "Por qué falló.",
+           "nullable": true,
+           "name": "error"
+          }
+         ],
+         "open": true,
+         "name": "steps"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo empezó.",
+         "format": "date-time",
+         "name": "started_at"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo terminó.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "finished_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getWorkflowRun",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/workflows/{id}/runs/{run_id}",
+   "summary": "Trae una corrida con su resultado por paso",
+   "description": "Devuelve una corrida con el resultado de cada paso.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "workflows:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     },
+     {
+      "name": "run_id",
+      "type": "string",
+      "required": true,
+      "description": "Id de la corrida o de la ejecución."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/workflows/{id}/runs/{run_id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"workflow_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"status\": \"string\",\n    \"trigger\": \"string\",\n    \"record\": {\n      \"object\": \"string\",\n      \"record_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\"\n    },\n    \"steps\": [\n      {\n        \"node_id\": \"string\",\n        \"action\": \"string\",\n        \"status\": \"string\",\n        \"error\": {}\n      }\n    ],\n    \"started_at\": \"2026-11-20T14:12:09Z\",\n    \"finished_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "WorkflowRun",
+       "description": "Una corrida de un workflow.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la corrida.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Workflow.",
+         "format": "uuid",
+         "name": "workflow_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado: en espera, corriendo, terminada, fallida o cancelada.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Qué la disparó: a mano, un evento o un horario.",
+         "name": "trigger"
+        },
+        {
+         "type": "object",
+         "ref": "RecordRef",
+         "description": "Un registro, nombrado por su objeto y su id.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Key del objeto.",
+           "name": "object",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Id del registro.",
+           "format": "uuid",
+           "name": "record_id",
+           "required": true
+          }
+         ],
+         "name": "record"
+        },
+        {
+         "type": "array de WorkflowRunStep",
+         "description": "El resultado por paso.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Nodo del workflow.",
+           "name": "node_id",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Clave de la acción del catálogo.",
+           "name": "action"
+          },
+          {
+           "type": "string",
+           "description": "Resultado del paso.",
+           "name": "status",
+           "required": true
+          },
+          {
+           "type": "cualquiera",
+           "description": "Lo que devolvió.",
+           "name": "output"
+          },
+          {
+           "type": "object",
+           "description": "Por qué falló.",
+           "nullable": true,
+           "name": "error"
+          }
+         ],
+         "open": true,
+         "name": "steps"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo empezó.",
+         "format": "date-time",
+         "name": "started_at"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo terminó.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "finished_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "cancelWorkflowRun",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/workflows/{id}/runs/{run_id}/cancel",
+   "summary": "Cancela una corrida en espera",
+   "description": "Cancela una corrida que está en espera. Los pasos ya ejecutados no se deshacen.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "workflows:run"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     },
+     {
+      "name": "run_id",
+      "type": "string",
+      "required": true,
+      "description": "Id de la corrida o de la ejecución."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/workflows/{id}/runs/{run_id}/cancel' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"workflow_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"status\": \"string\",\n    \"trigger\": \"string\",\n    \"record\": {\n      \"object\": \"string\",\n      \"record_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\"\n    },\n    \"steps\": [\n      {\n        \"node_id\": \"string\",\n        \"action\": \"string\",\n        \"status\": \"string\",\n        \"error\": {}\n      }\n    ],\n    \"started_at\": \"2026-11-20T14:12:09Z\",\n    \"finished_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "WorkflowRun",
+       "description": "Una corrida de un workflow.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la corrida.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Workflow.",
+         "format": "uuid",
+         "name": "workflow_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado: en espera, corriendo, terminada, fallida o cancelada.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Qué la disparó: a mano, un evento o un horario.",
+         "name": "trigger"
+        },
+        {
+         "type": "object",
+         "ref": "RecordRef",
+         "description": "Un registro, nombrado por su objeto y su id.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Key del objeto.",
+           "name": "object",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Id del registro.",
+           "format": "uuid",
+           "name": "record_id",
+           "required": true
+          }
+         ],
+         "name": "record"
+        },
+        {
+         "type": "array de WorkflowRunStep",
+         "description": "El resultado por paso.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Nodo del workflow.",
+           "name": "node_id",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Clave de la acción del catálogo.",
+           "name": "action"
+          },
+          {
+           "type": "string",
+           "description": "Resultado del paso.",
+           "name": "status",
+           "required": true
+          },
+          {
+           "type": "cualquiera",
+           "description": "Lo que devolvió.",
+           "name": "output"
+          },
+          {
+           "type": "object",
+           "description": "Por qué falló.",
+           "nullable": true,
+           "name": "error"
+          }
+         ],
+         "open": true,
+         "name": "steps"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo empezó.",
+         "format": "date-time",
+         "name": "started_at"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo terminó.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "finished_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getWorkflowStats",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/workflows/{id}/stats",
+   "summary": "Trae las corridas y las fallas por día de un workflow",
+   "description": "Devuelve las corridas y las fallas de un workflow por día.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "workflows:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/workflows/{id}/stats' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"days\": [\n      {\n        \"date\": \"2026-11-20\",\n        \"runs\": 1,\n        \"failures\": 1\n      }\n    ]\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "WorkflowStats",
+       "description": "Corridas y fallas por día.",
+       "children": [
+        {
+         "type": "array de object",
+         "description": "Un punto por día.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Día.",
+           "format": "date",
+           "name": "date",
+           "required": true
+          },
+          {
+           "type": "integer",
+           "description": "Corridas.",
+           "name": "runs",
+           "required": true
+          },
+          {
+           "type": "integer",
+           "description": "Fallas.",
+           "name": "failures",
+           "required": true
+          }
+         ],
+         "open": true,
+         "name": "days",
+         "required": true
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "listRecordWorkflowRuns",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/objects/{object}/records/{id}/workflow-runs",
+   "summary": "Lista las corridas que tocaron un registro",
+   "description": "Devuelve las corridas de cualquier workflow que tocaron un registro.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "workflows:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "object",
+      "type": "string",
+      "required": true,
+      "description": "Key del objeto: `company`, `contact`, `lead`, `deal`, `energy_site`, `energy_community`, `project` o la de un objeto creado.",
+      "example": "deal"
+     },
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del registro.",
+      "format": "uuid",
+      "example": "7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10"
+     }
+    ],
+    "query": [
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/objects/deal/records/7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10/workflow-runs' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n      \"workflow_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n      \"status\": \"string\",\n      \"trigger\": \"string\",\n      \"record\": {\n        \"object\": \"string\",\n        \"record_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\"\n      },\n      \"steps\": [\n        {\n          \"node_id\": \"string\",\n          \"action\": \"string\",\n          \"status\": \"string\",\n          \"error\": {}\n        }\n      ],\n      \"started_at\": \"2026-11-20T14:12:09Z\",\n      \"finished_at\": \"2026-11-20T14:12:09Z\"\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": \"string\",\n    \"has_more\": true,\n    \"total\": 1\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de WorkflowRun",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la corrida.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Workflow.",
+         "format": "uuid",
+         "name": "workflow_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado: en espera, corriendo, terminada, fallida o cancelada.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Qué la disparó: a mano, un evento o un horario.",
+         "name": "trigger"
+        },
+        {
+         "type": "object",
+         "ref": "RecordRef",
+         "description": "Un registro, nombrado por su objeto y su id.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Key del objeto.",
+           "name": "object",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Id del registro.",
+           "format": "uuid",
+           "name": "record_id",
+           "required": true
+          }
+         ],
+         "name": "record"
+        },
+        {
+         "type": "array de WorkflowRunStep",
+         "description": "El resultado por paso.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Nodo del workflow.",
+           "name": "node_id",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Clave de la acción del catálogo.",
+           "name": "action"
+          },
+          {
+           "type": "string",
+           "description": "Resultado del paso.",
+           "name": "status",
+           "required": true
+          },
+          {
+           "type": "cualquiera",
+           "description": "Lo que devolvió.",
+           "name": "output"
+          },
+          {
+           "type": "object",
+           "description": "Por qué falló.",
+           "nullable": true,
+           "name": "error"
+          }
+         ],
+         "open": true,
+         "name": "steps"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo empezó.",
+         "format": "date-time",
+         "name": "started_at"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo terminó.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "finished_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

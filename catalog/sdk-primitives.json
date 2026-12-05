@@ -1,0 +1,680 @@
+{
+  "schemaVersion": 1,
+  "about": "Lo que el SDK agrega al catálogo de las apps nativas (native-app-manifest.json): las primitivas de diseño que le faltan y las pocas diferencias de las propiedades tal como viajan en el árbol. Este archivo se escribe a mano en este repo; el otro se sincroniza desde olibia-web.",
+  "names": {
+    "section": "Section",
+    "columns": "Columns",
+    "column": "Column",
+    "tabs": "Tabs",
+    "tab": "Tab",
+    "text": "TextBlock",
+    "stats": "Stats",
+    "badge": "Badge",
+    "progress": "Progress",
+    "alert": "Banner",
+    "list": "List",
+    "table": "Table",
+    "chart": "Chart",
+    "emptyState": "EmptyState",
+    "recordFields": "RecordFields",
+    "relatedRecords": "RelatedRecords",
+    "activityFeed": "ActivityFeed",
+    "stageTracker": "StageTracker",
+    "oliBrief": "OliBrief",
+    "form": "Form",
+    "field": "Field",
+    "button": "Button",
+    "stack": "Stack",
+    "grid": "Grid",
+    "divider": "Divider",
+    "avatar": "Avatar",
+    "image": "Image",
+    "link": "Link",
+    "descriptionList": "DescriptionList",
+    "descriptionItem": "DescriptionList.Item",
+    "loading": "LoadingState"
+  },
+  "exports": {
+    "Typography.Title": {
+      "type": "text",
+      "fixed": {
+        "variant": "title"
+      }
+    },
+    "Typography.Subtitle": {
+      "type": "text",
+      "fixed": {
+        "variant": "subtitle"
+      }
+    },
+    "Typography.Body": {
+      "type": "text",
+      "fixed": {
+        "variant": "body"
+      }
+    },
+    "Typography.Caption": {
+      "type": "text",
+      "fixed": {
+        "variant": "note"
+      }
+    },
+    "StatusBadge": {
+      "type": "badge"
+    },
+    "OlibiaLink": {
+      "type": "link"
+    },
+    "SubmitButton": {
+      "type": "form",
+      "from": "useForm",
+      "about": "Pone `submitLabel` en el formulario: no crea un nodo."
+    },
+    "TextInput": {
+      "type": "field",
+      "from": "useForm",
+      "fixed": {
+        "input": "text"
+      }
+    },
+    "TextArea": {
+      "type": "field",
+      "from": "useForm",
+      "fixed": {
+        "input": "long_text"
+      }
+    },
+    "NumberInput": {
+      "type": "field",
+      "from": "useForm",
+      "fixed": {
+        "input": "number"
+      }
+    },
+    "CurrencyInput": {
+      "type": "field",
+      "from": "useForm",
+      "fixed": {
+        "input": "currency"
+      }
+    },
+    "PlainDateInput": {
+      "type": "field",
+      "from": "useForm",
+      "fixed": {
+        "input": "date"
+      }
+    },
+    "DateTimeInput": {
+      "type": "field",
+      "from": "useForm",
+      "fixed": {
+        "input": "datetime"
+      }
+    },
+    "Combobox": {
+      "type": "field",
+      "from": "useForm",
+      "fixed": {
+        "input": "select"
+      }
+    },
+    "RadioGroup": {
+      "type": "field",
+      "from": "useForm",
+      "fixed": {
+        "input": "radio"
+      }
+    },
+    "Checkbox": {
+      "type": "field",
+      "from": "useForm",
+      "fixed": {
+        "input": "checkbox"
+      }
+    },
+    "Toggle": {
+      "type": "field",
+      "from": "useForm",
+      "fixed": {
+        "input": "switch"
+      }
+    },
+    "UserCombobox": {
+      "type": "field",
+      "from": "useForm",
+      "fixed": {
+        "input": "user"
+      }
+    },
+    "RecordCombobox": {
+      "type": "field",
+      "from": "useForm",
+      "fixed": {
+        "input": "record"
+      }
+    },
+    "PropertyInput": {
+      "type": "field",
+      "from": "useForm",
+      "about": "Atado a una propiedad del CRM (`property`)."
+    }
+  },
+  "textProps": {
+    "text": "content",
+    "badge": "label",
+    "button": "label",
+    "alert": "message",
+    "link": "label",
+    "descriptionItem": "value"
+  },
+  "renames": {
+    "field": {
+      "name": "key"
+    }
+  },
+  "extends": {
+    "field": {
+      "about": "Los controles que el SDK agrega al campo de un formulario y lo que necesita `useForm`.",
+      "properties": {
+        "input": {
+          "type": "string",
+          "enum": [
+            "text",
+            "long_text",
+            "number",
+            "currency",
+            "date",
+            "datetime",
+            "select",
+            "radio",
+            "checkbox",
+            "switch",
+            "user",
+            "record"
+          ]
+        },
+        "options": {
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "value",
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "format": {
+          "description": "Solo con `input: \"text\"`: el teclado y la validación del control.",
+          "type": "string",
+          "enum": [
+            "email",
+            "tel",
+            "url"
+          ]
+        },
+        "min": {
+          "description": "Mínimo de un número, o de una fecha en ISO 8601.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "max": {
+          "description": "Máximo de un número, o de una fecha en ISO 8601.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "object": {
+          "description": "Solo con `input: \"record\"`: el objeto cuyos registros se eligen.",
+          "type": "string",
+          "minLength": 1
+        },
+        "error": {
+          "description": "El mensaje de validación que se pinta debajo del campo.",
+          "type": "string"
+        },
+        "assign": {
+          "description": "Un valor que la app pone desde el código. Cuando `rev` cambia, Olibia reemplaza el valor del campo por `value`.",
+          "type": "object",
+          "properties": {
+            "rev": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "value": {}
+          },
+          "required": [
+            "rev",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "form": {
+      "about": "Un formulario de ajustes guarda solo, sin botón.",
+      "properties": {
+        "autosave": {
+          "description": "Sin botón de envío: cada campo avisa con `onChange` y la app guarda.",
+          "type": "boolean"
+        }
+      },
+      "optional": [
+        "submitLabel"
+      ]
+    },
+    "button": {
+      "about": "El ícono de un botón es uno de los del design system.",
+      "properties": {
+        "icon": {
+          "description": "Un ícono del design system, por su nombre.",
+          "type": "string",
+          "x-ts": "IconName"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "type": "stack",
+      "category": "layout",
+      "summary": "Stacks its children in a column or a row, with a gap from the spacing scale.",
+      "useWhen": "Arranging a few blocks that a section or columns do not cover.",
+      "avoid": "Rebuilding a page layout that `Section`, `Columns` or `Tabs` already give.",
+      "placements": [
+        "page",
+        "record_tab",
+        "record_widget"
+      ],
+      "events": [],
+      "slots": {
+        "children": {
+          "accepts": "*"
+        }
+      },
+      "defaults": {
+        "direction": "column",
+        "gap": "medium"
+      },
+      "props": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "column",
+              "row"
+            ]
+          },
+          "gap": {
+            "type": "string",
+            "enum": [
+              "none",
+              "xsmall",
+              "small",
+              "medium",
+              "large",
+              "xlarge"
+            ]
+          },
+          "align": {
+            "type": "string",
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "stretch",
+              "baseline"
+            ]
+          },
+          "justify": {
+            "type": "string",
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "between"
+            ]
+          },
+          "wrap": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "grid",
+      "category": "layout",
+      "summary": "A grid of equal columns.",
+      "useWhen": "Several blocks of the same kind side by side.",
+      "avoid": "More than 6 columns; cells that span several columns.",
+      "placements": [
+        "page",
+        "record_tab",
+        "record_widget"
+      ],
+      "events": [],
+      "slots": {
+        "children": {
+          "accepts": "*"
+        }
+      },
+      "defaults": {
+        "columns": "auto",
+        "gap": "medium"
+      },
+      "props": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6
+              },
+              {
+                "type": "string",
+                "const": "auto"
+              }
+            ]
+          },
+          "gap": {
+            "type": "string",
+            "enum": [
+              "none",
+              "xsmall",
+              "small",
+              "medium",
+              "large",
+              "xlarge"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "divider",
+      "category": "layout",
+      "summary": "A thin line between two blocks.",
+      "useWhen": "Separating two groups inside the same section.",
+      "placements": [
+        "page",
+        "record_tab",
+        "record_widget"
+      ],
+      "events": [],
+      "slots": {},
+      "defaults": {},
+      "props": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "avatar",
+      "category": "display",
+      "summary": "The picture or the initials of a person or a record.",
+      "useWhen": "Next to a name.",
+      "placements": [
+        "page",
+        "record_tab",
+        "record_widget"
+      ],
+      "events": [],
+      "slots": {},
+      "defaults": {
+        "size": "medium"
+      },
+      "props": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "De acá salen las iniciales.",
+            "type": "string",
+            "minLength": 1
+          },
+          "src": {
+            "description": "Una imagen https de un host declarado en `permittedHosts.images`.",
+            "type": "string"
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "image",
+      "category": "display",
+      "summary": "An image from a permitted host.",
+      "useWhen": "A picture that is content, not decoration.",
+      "avoid": "Images as icons; hosts that are not declared in `olibia.config.ts`.",
+      "placements": [
+        "page",
+        "record_tab",
+        "record_widget"
+      ],
+      "events": [],
+      "slots": {},
+      "defaults": {
+        "size": "medium"
+      },
+      "props": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "src": {
+            "description": "Una imagen https de un host declarado en `permittedHosts.images`.",
+            "type": "string",
+            "minLength": 1
+          },
+          "alt": {
+            "description": "Lo que la imagen muestra, para quien no la ve.",
+            "type": "string"
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large",
+              "full"
+            ]
+          }
+        },
+        "required": [
+          "src",
+          "alt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "link",
+      "category": "action",
+      "summary": "A link: to a permitted host (`href`) or to a place inside Olibia (`to`).",
+      "useWhen": "Taking the person somewhere else.",
+      "avoid": "A link that runs an action: that is a `Button`.",
+      "placements": [
+        "page",
+        "record_tab",
+        "record_widget"
+      ],
+      "events": [],
+      "slots": {},
+      "defaults": {},
+      "props": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "href": {
+            "description": "Una URL https de un host declarado en `permittedHosts.links`.",
+            "type": "string"
+          },
+          "to": {
+            "description": "Un destino dentro de Olibia, armado con `Destinations`.",
+            "type": "object",
+            "x-ts": "Destination"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "descriptionList",
+      "category": "display",
+      "summary": "A list of label and value pairs.",
+      "useWhen": "A handful of facts about one thing.",
+      "avoid": "Record properties: `RecordFields` already paints them, editable.",
+      "placements": [
+        "page",
+        "record_tab",
+        "record_widget"
+      ],
+      "events": [],
+      "slots": {
+        "children": {
+          "accepts": [
+            "descriptionItem"
+          ]
+        }
+      },
+      "defaults": {},
+      "props": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "descriptionItem",
+      "category": "display",
+      "summary": "One pair of a description list: a label and its value.",
+      "useWhen": "Inside `DescriptionList`.",
+      "placements": [
+        "page",
+        "record_tab",
+        "record_widget"
+      ],
+      "events": [],
+      "slots": {
+        "children": {
+          "accepts": [
+            "text",
+            "badge",
+            "link",
+            "avatar"
+          ]
+        }
+      },
+      "defaults": {},
+      "props": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "description": "El valor como texto. Para otra cosa, usa los hijos.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "loading",
+      "category": "feedback",
+      "summary": "A loading state: a spinner or a skeleton.",
+      "useWhen": "While the app waits for its own data. Blocks with a query already paint theirs.",
+      "placements": [
+        "page",
+        "record_tab",
+        "record_widget"
+      ],
+      "events": [],
+      "slots": {},
+      "defaults": {
+        "variant": "spinner"
+      },
+      "props": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "spinner",
+              "skeleton"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,3219 @@
+{
+ "slug": "views",
+ "title": "Vistas y favoritos",
+ "operations": [
+  {
+   "id": "listViews",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/views",
+   "summary": "Lista las vistas guardadas de un objeto",
+   "description": "Devuelve las vistas guardadas de un objeto: las del espacio y las personales de quien llama. Las vistas personales de otra persona no se listan.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "views:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [
+     {
+      "name": "object",
+      "type": "string",
+      "required": true,
+      "description": "Key del objeto."
+     },
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/views?object=string' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"13e7a9c5-6b48-4d02-b1f3-9d5a7c2e4b86\",\n      \"object\": \"deal\",\n      \"name\": \"Negocios grandes del mes\",\n      \"type\": \"table\",\n      \"ownership\": \"personal\",\n      \"owner_id\": \"u_8f2k1\",\n      \"filter\": {\n        \"all\": [\n          {\n            \"attribute\": \"amount\",\n            \"operator\": \"greater_than\",\n            \"value\": 50000000\n          }\n        ]\n      },\n      \"sorts\": [\n        {\n          \"attribute\": \"amount\",\n          \"direction\": \"desc\"\n        }\n      ],\n      \"columns\": [\n        \"name\",\n        \"amount\",\n        \"stage\",\n        \"owner\"\n      ],\n      \"group_by\": null,\n      \"pipeline_id\": null,\n      \"is_default\": false,\n      \"created_at\": \"2026-12-03T15:04:05Z\",\n      \"updated_at\": \"2026-12-03T15:04:05Z\"\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": null,\n    \"has_more\": false\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de View",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la vista.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto.",
+         "name": "object",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Tabla o tablero.",
+         "enum": [
+          "table",
+          "board"
+         ],
+         "name": "type",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "De una persona o del espacio. Una vista personal de otra persona no se lista.",
+         "enum": [
+          "personal",
+          "workspace"
+         ],
+         "name": "ownership"
+        },
+        {
+         "type": "string",
+         "description": "De quién es, si es personal.",
+         "nullable": true,
+         "name": "owner_id"
+        },
+        {
+         "type": "object",
+         "ref": "FilterGroup",
+         "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+         "constraints": [
+          "al menos 1 claves",
+          "hasta 1 claves"
+         ],
+         "children": [
+          {
+           "type": "array de FilterNode",
+           "description": "Se cumplen todas.",
+           "variants": [
+            {
+             "label": "FilterCondition",
+             "node": {
+              "type": "object",
+              "ref": "FilterCondition",
+              "description": "Una condición sobre una propiedad.",
+              "children": [
+               {
+                "type": "string",
+                "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+                "name": "attribute",
+                "required": true
+               },
+               {
+                "type": "string",
+                "ref": "FilterOperator",
+                "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+                "enum": [
+                 "contains",
+                 "does_not_contain",
+                 "starts_with",
+                 "ends_with",
+                 "is",
+                 "is_not",
+                 "in",
+                 "not_in",
+                 "includes",
+                 "includes_none",
+                 "greater_than",
+                 "less_than",
+                 "between",
+                 "before",
+                 "after",
+                 "within_last_days",
+                 "older_than_days",
+                 "empty",
+                 "not_empty",
+                 "has_connection",
+                 "has_no_connection"
+                ],
+                "name": "operator",
+                "required": true
+               },
+               {
+                "type": "cualquiera",
+                "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+                "name": "value"
+               }
+              ]
+             }
+            },
+            {
+             "label": "FilterGroup",
+             "node": {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "recursive": true
+             }
+            }
+           ],
+           "name": "all"
+          },
+          {
+           "type": "array de FilterNode",
+           "description": "Se cumple alguna.",
+           "variants": [
+            {
+             "label": "FilterCondition",
+             "node": {
+              "type": "object",
+              "ref": "FilterCondition",
+              "description": "Una condición sobre una propiedad.",
+              "children": [
+               {
+                "type": "string",
+                "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+                "name": "attribute",
+                "required": true
+               },
+               {
+                "type": "string",
+                "ref": "FilterOperator",
+                "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+                "enum": [
+                 "contains",
+                 "does_not_contain",
+                 "starts_with",
+                 "ends_with",
+                 "is",
+                 "is_not",
+                 "in",
+                 "not_in",
+                 "includes",
+                 "includes_none",
+                 "greater_than",
+                 "less_than",
+                 "between",
+                 "before",
+                 "after",
+                 "within_last_days",
+                 "older_than_days",
+                 "empty",
+                 "not_empty",
+                 "has_connection",
+                 "has_no_connection"
+                ],
+                "name": "operator",
+                "required": true
+               },
+               {
+                "type": "cualquiera",
+                "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+                "name": "value"
+               }
+              ]
+             }
+            },
+            {
+             "label": "FilterGroup",
+             "node": {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "recursive": true
+             }
+            }
+           ],
+           "name": "any"
+          }
+         ],
+         "name": "filter"
+        },
+        {
+         "type": "array de Sort",
+         "description": "Orden.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Slug de la propiedad. Puede cruzar una relación.",
+           "name": "attribute",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Dirección.",
+           "enum": [
+            "asc",
+            "desc"
+           ],
+           "name": "direction",
+           "required": true
+          }
+         ],
+         "name": "sorts"
+        },
+        {
+         "type": "array de string",
+         "description": "Slugs de las propiedades que muestra, en orden.",
+         "name": "columns"
+        },
+        {
+         "type": "string",
+         "description": "Slug de la propiedad por la que agrupa.",
+         "nullable": true,
+         "name": "group_by"
+        },
+        {
+         "type": "string",
+         "description": "Pipeline, en un tablero.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "pipeline_id"
+        },
+        {
+         "type": "boolean",
+         "description": "Si es la vista por defecto del objeto.",
+         "name": "is_default"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "createView",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/views",
+   "summary": "Crea una vista guardada",
+   "description": "Crea una vista guardada con sus filtros, su orden y sus columnas. Aparece de inmediato en el menú de vistas del listado.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "views:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/views' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"object\": \"deal\",\n  \"name\": \"Negocios grandes del mes\",\n  \"type\": \"table\",\n  \"ownership\": \"personal\",\n  \"filter\": {\n    \"all\": [\n      {\n        \"attribute\": \"amount\",\n        \"operator\": \"greater_than\",\n        \"value\": 50000000\n      }\n    ]\n  },\n  \"sorts\": [\n    {\n      \"attribute\": \"amount\",\n      \"direction\": \"desc\"\n    }\n  ],\n  \"columns\": [\n    \"name\",\n    \"amount\",\n    \"stage\",\n    \"owner\"\n  ]\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "201",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"13e7a9c5-6b48-4d02-b1f3-9d5a7c2e4b86\",\n    \"object\": \"deal\",\n    \"name\": \"Negocios grandes del mes\",\n    \"type\": \"table\",\n    \"ownership\": \"personal\",\n    \"owner_id\": \"u_8f2k1\",\n    \"filter\": {\n      \"all\": [\n        {\n          \"attribute\": \"amount\",\n          \"operator\": \"greater_than\",\n          \"value\": 50000000\n        }\n      ]\n    },\n    \"sorts\": [\n      {\n        \"attribute\": \"amount\",\n        \"direction\": \"desc\"\n      }\n    ],\n    \"columns\": [\n      \"name\",\n      \"amount\",\n      \"stage\",\n      \"owner\"\n    ],\n    \"group_by\": null,\n    \"pipeline_id\": null,\n    \"is_default\": false,\n    \"created_at\": \"2026-12-03T15:04:05Z\",\n    \"updated_at\": \"2026-12-03T15:04:05Z\"\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "ViewInput",
+     "description": "Datos para crear o cambiar una vista. Al crear, `object` y `name` son obligatorios.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Key del objeto.",
+       "name": "object"
+      },
+      {
+       "type": "string",
+       "description": "Nombre.",
+       "name": "name"
+      },
+      {
+       "type": "string",
+       "description": "Tabla o tablero.",
+       "enum": [
+        "table",
+        "board"
+       ],
+       "name": "type"
+      },
+      {
+       "type": "string",
+       "description": "De una persona o del espacio.",
+       "enum": [
+        "personal",
+        "workspace"
+       ],
+       "name": "ownership"
+      },
+      {
+       "type": "object",
+       "ref": "FilterGroup",
+       "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+       "constraints": [
+        "al menos 1 claves",
+        "hasta 1 claves"
+       ],
+       "children": [
+        {
+         "type": "array de FilterNode",
+         "description": "Se cumplen todas.",
+         "variants": [
+          {
+           "label": "FilterCondition",
+           "node": {
+            "type": "object",
+            "ref": "FilterCondition",
+            "description": "Una condición sobre una propiedad.",
+            "children": [
+             {
+              "type": "string",
+              "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+              "name": "attribute",
+              "required": true
+             },
+             {
+              "type": "string",
+              "ref": "FilterOperator",
+              "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+              "enum": [
+               "contains",
+               "does_not_contain",
+               "starts_with",
+               "ends_with",
+               "is",
+               "is_not",
+               "in",
+               "not_in",
+               "includes",
+               "includes_none",
+               "greater_than",
+               "less_than",
+               "between",
+               "before",
+               "after",
+               "within_last_days",
+               "older_than_days",
+               "empty",
+               "not_empty",
+               "has_connection",
+               "has_no_connection"
+              ],
+              "name": "operator",
+              "required": true
+             },
+             {
+              "type": "cualquiera",
+              "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+              "name": "value"
+             }
+            ]
+           }
+          },
+          {
+           "label": "FilterGroup",
+           "node": {
+            "type": "object",
+            "ref": "FilterGroup",
+            "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+            "constraints": [
+             "al menos 1 claves",
+             "hasta 1 claves"
+            ],
+            "recursive": true
+           }
+          }
+         ],
+         "name": "all"
+        },
+        {
+         "type": "array de FilterNode",
+         "description": "Se cumple alguna.",
+         "variants": [
+          {
+           "label": "FilterCondition",
+           "node": {
+            "type": "object",
+            "ref": "FilterCondition",
+            "description": "Una condición sobre una propiedad.",
+            "children": [
+             {
+              "type": "string",
+              "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+              "name": "attribute",
+              "required": true
+             },
+             {
+              "type": "string",
+              "ref": "FilterOperator",
+              "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+              "enum": [
+               "contains",
+               "does_not_contain",
+               "starts_with",
+               "ends_with",
+               "is",
+               "is_not",
+               "in",
+               "not_in",
+               "includes",
+               "includes_none",
+               "greater_than",
+               "less_than",
+               "between",
+               "before",
+               "after",
+               "within_last_days",
+               "older_than_days",
+               "empty",
+               "not_empty",
+               "has_connection",
+               "has_no_connection"
+              ],
+              "name": "operator",
+              "required": true
+             },
+             {
+              "type": "cualquiera",
+              "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+              "name": "value"
+             }
+            ]
+           }
+          },
+          {
+           "label": "FilterGroup",
+           "node": {
+            "type": "object",
+            "ref": "FilterGroup",
+            "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+            "constraints": [
+             "al menos 1 claves",
+             "hasta 1 claves"
+            ],
+            "recursive": true
+           }
+          }
+         ],
+         "name": "any"
+        }
+       ],
+       "name": "filter"
+      },
+      {
+       "type": "array de Sort",
+       "description": "Orden.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Slug de la propiedad. Puede cruzar una relación.",
+         "name": "attribute",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Dirección.",
+         "enum": [
+          "asc",
+          "desc"
+         ],
+         "name": "direction",
+         "required": true
+        }
+       ],
+       "name": "sorts"
+      },
+      {
+       "type": "array de string",
+       "description": "Slugs de las propiedades que muestra.",
+       "name": "columns"
+      },
+      {
+       "type": "string",
+       "description": "Slug de la propiedad por la que agrupa.",
+       "nullable": true,
+       "name": "group_by"
+      },
+      {
+       "type": "string",
+       "description": "Pipeline, en un tablero.",
+       "format": "uuid",
+       "nullable": true,
+       "name": "pipeline_id"
+      }
+     ],
+     "open": true
+    }
+   },
+   "response": {
+    "status": "201",
+    "description": "Creado.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "View",
+       "description": "Una vista guardada: filtros, orden, columnas, agrupación y tipo. Cumple el papel de las listas de otros CRM.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la vista.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto.",
+         "name": "object",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Tabla o tablero.",
+         "enum": [
+          "table",
+          "board"
+         ],
+         "name": "type",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "De una persona o del espacio. Una vista personal de otra persona no se lista.",
+         "enum": [
+          "personal",
+          "workspace"
+         ],
+         "name": "ownership"
+        },
+        {
+         "type": "string",
+         "description": "De quién es, si es personal.",
+         "nullable": true,
+         "name": "owner_id"
+        },
+        {
+         "type": "object",
+         "ref": "FilterGroup",
+         "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+         "constraints": [
+          "al menos 1 claves",
+          "hasta 1 claves"
+         ],
+         "children": [
+          {
+           "type": "array de FilterNode",
+           "description": "Se cumplen todas.",
+           "variants": [
+            {
+             "label": "FilterCondition",
+             "node": {
+              "type": "object",
+              "ref": "FilterCondition",
+              "description": "Una condición sobre una propiedad.",
+              "children": [
+               {
+                "type": "string",
+                "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+                "name": "attribute",
+                "required": true
+               },
+               {
+                "type": "string",
+                "ref": "FilterOperator",
+                "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+                "enum": [
+                 "contains",
+                 "does_not_contain",
+                 "starts_with",
+                 "ends_with",
+                 "is",
+                 "is_not",
+                 "in",
+                 "not_in",
+                 "includes",
+                 "includes_none",
+                 "greater_than",
+                 "less_than",
+                 "between",
+                 "before",
+                 "after",
+                 "within_last_days",
+                 "older_than_days",
+                 "empty",
+                 "not_empty",
+                 "has_connection",
+                 "has_no_connection"
+                ],
+                "name": "operator",
+                "required": true
+               },
+               {
+                "type": "cualquiera",
+                "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+                "name": "value"
+               }
+              ]
+             }
+            },
+            {
+             "label": "FilterGroup",
+             "node": {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "recursive": true
+             }
+            }
+           ],
+           "name": "all"
+          },
+          {
+           "type": "array de FilterNode",
+           "description": "Se cumple alguna.",
+           "variants": [
+            {
+             "label": "FilterCondition",
+             "node": {
+              "type": "object",
+              "ref": "FilterCondition",
+              "description": "Una condición sobre una propiedad.",
+              "children": [
+               {
+                "type": "string",
+                "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+                "name": "attribute",
+                "required": true
+               },
+               {
+                "type": "string",
+                "ref": "FilterOperator",
+                "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+                "enum": [
+                 "contains",
+                 "does_not_contain",
+                 "starts_with",
+                 "ends_with",
+                 "is",
+                 "is_not",
+                 "in",
+                 "not_in",
+                 "includes",
+                 "includes_none",
+                 "greater_than",
+                 "less_than",
+                 "between",
+                 "before",
+                 "after",
+                 "within_last_days",
+                 "older_than_days",
+                 "empty",
+                 "not_empty",
+                 "has_connection",
+                 "has_no_connection"
+                ],
+                "name": "operator",
+                "required": true
+               },
+               {
+                "type": "cualquiera",
+                "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+                "name": "value"
+               }
+              ]
+             }
+            },
+            {
+             "label": "FilterGroup",
+             "node": {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "recursive": true
+             }
+            }
+           ],
+           "name": "any"
+          }
+         ],
+         "name": "filter"
+        },
+        {
+         "type": "array de Sort",
+         "description": "Orden.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Slug de la propiedad. Puede cruzar una relación.",
+           "name": "attribute",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Dirección.",
+           "enum": [
+            "asc",
+            "desc"
+           ],
+           "name": "direction",
+           "required": true
+          }
+         ],
+         "name": "sorts"
+        },
+        {
+         "type": "array de string",
+         "description": "Slugs de las propiedades que muestra, en orden.",
+         "name": "columns"
+        },
+        {
+         "type": "string",
+         "description": "Slug de la propiedad por la que agrupa.",
+         "nullable": true,
+         "name": "group_by"
+        },
+        {
+         "type": "string",
+         "description": "Pipeline, en un tablero.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "pipeline_id"
+        },
+        {
+         "type": "boolean",
+         "description": "Si es la vista por defecto del objeto.",
+         "name": "is_default"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getViewDefaults",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/views/defaults",
+   "summary": "Trae la vista por defecto de cada objeto",
+   "description": "Devuelve la vista por defecto de cada objeto.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "views:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [
+     {
+      "name": "object",
+      "type": "string",
+      "required": false,
+      "description": "Solo la de un objeto."
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/views/defaults' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"defaults\": [\n      {\n        \"object\": \"deal\",\n        \"view_id\": \"13e7a9c5-6b48-4d02-b1f3-9d5a7c2e4b86\"\n      },\n      {\n        \"object\": \"company\",\n        \"view_id\": null\n      }\n    ]\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "ViewDefaults",
+       "description": "La vista por defecto de cada objeto.",
+       "children": [
+        {
+         "type": "array de ViewDefault",
+         "description": "Una por objeto.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Key del objeto.",
+           "name": "object",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Su vista por defecto.",
+           "format": "uuid",
+           "nullable": true,
+           "name": "view_id",
+           "required": true
+          }
+         ],
+         "name": "defaults",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "updateViewDefaults",
+   "kind": "operation",
+   "method": "PUT",
+   "path": "/v1/views/defaults",
+   "summary": "Cambia la vista por defecto de un objeto",
+   "description": "Cambia la vista con la que abre el listado de un objeto.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "views:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X PUT 'https://api.olibia.example/v1/views/defaults' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"defaults\": [\n    {\n      \"object\": \"deal\",\n      \"view_id\": \"13e7a9c5-6b48-4d02-b1f3-9d5a7c2e4b86\"\n    }\n  ]\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"defaults\": [\n      {\n        \"object\": \"deal\",\n        \"view_id\": \"13e7a9c5-6b48-4d02-b1f3-9d5a7c2e4b86\"\n      }\n    ]\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "ViewDefaults",
+     "description": "La vista por defecto de cada objeto.",
+     "children": [
+      {
+       "type": "array de ViewDefault",
+       "description": "Una por objeto.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Key del objeto.",
+         "name": "object",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Su vista por defecto.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "view_id",
+         "required": true
+        }
+       ],
+       "name": "defaults",
+       "required": true
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "ViewDefaults",
+       "description": "La vista por defecto de cada objeto.",
+       "children": [
+        {
+         "type": "array de ViewDefault",
+         "description": "Una por objeto.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Key del objeto.",
+           "name": "object",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Su vista por defecto.",
+           "format": "uuid",
+           "nullable": true,
+           "name": "view_id",
+           "required": true
+          }
+         ],
+         "name": "defaults",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getView",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/views/{id}",
+   "summary": "Trae una vista guardada",
+   "description": "Devuelve una vista guardada. Su `id` sirve como `view_id` en `queryRecords` y en una exportación.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "views:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/views/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"13e7a9c5-6b48-4d02-b1f3-9d5a7c2e4b86\",\n    \"object\": \"deal\",\n    \"name\": \"Negocios grandes del mes\",\n    \"type\": \"table\",\n    \"ownership\": \"personal\",\n    \"owner_id\": \"u_8f2k1\",\n    \"filter\": {\n      \"all\": [\n        {\n          \"attribute\": \"amount\",\n          \"operator\": \"greater_than\",\n          \"value\": 50000000\n        }\n      ]\n    },\n    \"sorts\": [\n      {\n        \"attribute\": \"amount\",\n        \"direction\": \"desc\"\n      }\n    ],\n    \"columns\": [\n      \"name\",\n      \"amount\",\n      \"stage\",\n      \"owner\"\n    ],\n    \"group_by\": null,\n    \"pipeline_id\": null,\n    \"is_default\": false,\n    \"created_at\": \"2026-12-03T15:04:05Z\",\n    \"updated_at\": \"2026-12-03T15:04:05Z\"\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "View",
+       "description": "Una vista guardada: filtros, orden, columnas, agrupación y tipo. Cumple el papel de las listas de otros CRM.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la vista.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto.",
+         "name": "object",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Tabla o tablero.",
+         "enum": [
+          "table",
+          "board"
+         ],
+         "name": "type",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "De una persona o del espacio. Una vista personal de otra persona no se lista.",
+         "enum": [
+          "personal",
+          "workspace"
+         ],
+         "name": "ownership"
+        },
+        {
+         "type": "string",
+         "description": "De quién es, si es personal.",
+         "nullable": true,
+         "name": "owner_id"
+        },
+        {
+         "type": "object",
+         "ref": "FilterGroup",
+         "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+         "constraints": [
+          "al menos 1 claves",
+          "hasta 1 claves"
+         ],
+         "children": [
+          {
+           "type": "array de FilterNode",
+           "description": "Se cumplen todas.",
+           "variants": [
+            {
+             "label": "FilterCondition",
+             "node": {
+              "type": "object",
+              "ref": "FilterCondition",
+              "description": "Una condición sobre una propiedad.",
+              "children": [
+               {
+                "type": "string",
+                "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+                "name": "attribute",
+                "required": true
+               },
+               {
+                "type": "string",
+                "ref": "FilterOperator",
+                "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+                "enum": [
+                 "contains",
+                 "does_not_contain",
+                 "starts_with",
+                 "ends_with",
+                 "is",
+                 "is_not",
+                 "in",
+                 "not_in",
+                 "includes",
+                 "includes_none",
+                 "greater_than",
+                 "less_than",
+                 "between",
+                 "before",
+                 "after",
+                 "within_last_days",
+                 "older_than_days",
+                 "empty",
+                 "not_empty",
+                 "has_connection",
+                 "has_no_connection"
+                ],
+                "name": "operator",
+                "required": true
+               },
+               {
+                "type": "cualquiera",
+                "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+                "name": "value"
+               }
+              ]
+             }
+            },
+            {
+             "label": "FilterGroup",
+             "node": {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "recursive": true
+             }
+            }
+           ],
+           "name": "all"
+          },
+          {
+           "type": "array de FilterNode",
+           "description": "Se cumple alguna.",
+           "variants": [
+            {
+             "label": "FilterCondition",
+             "node": {
+              "type": "object",
+              "ref": "FilterCondition",
+              "description": "Una condición sobre una propiedad.",
+              "children": [
+               {
+                "type": "string",
+                "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+                "name": "attribute",
+                "required": true
+               },
+               {
+                "type": "string",
+                "ref": "FilterOperator",
+                "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+                "enum": [
+                 "contains",
+                 "does_not_contain",
+                 "starts_with",
+                 "ends_with",
+                 "is",
+                 "is_not",
+                 "in",
+                 "not_in",
+                 "includes",
+                 "includes_none",
+                 "greater_than",
+                 "less_than",
+                 "between",
+                 "before",
+                 "after",
+                 "within_last_days",
+                 "older_than_days",
+                 "empty",
+                 "not_empty",
+                 "has_connection",
+                 "has_no_connection"
+                ],
+                "name": "operator",
+                "required": true
+               },
+               {
+                "type": "cualquiera",
+                "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+                "name": "value"
+               }
+              ]
+             }
+            },
+            {
+             "label": "FilterGroup",
+             "node": {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "recursive": true
+             }
+            }
+           ],
+           "name": "any"
+          }
+         ],
+         "name": "filter"
+        },
+        {
+         "type": "array de Sort",
+         "description": "Orden.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Slug de la propiedad. Puede cruzar una relación.",
+           "name": "attribute",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Dirección.",
+           "enum": [
+            "asc",
+            "desc"
+           ],
+           "name": "direction",
+           "required": true
+          }
+         ],
+         "name": "sorts"
+        },
+        {
+         "type": "array de string",
+         "description": "Slugs de las propiedades que muestra, en orden.",
+         "name": "columns"
+        },
+        {
+         "type": "string",
+         "description": "Slug de la propiedad por la que agrupa.",
+         "nullable": true,
+         "name": "group_by"
+        },
+        {
+         "type": "string",
+         "description": "Pipeline, en un tablero.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "pipeline_id"
+        },
+        {
+         "type": "boolean",
+         "description": "Si es la vista por defecto del objeto.",
+         "name": "is_default"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "updateView",
+   "kind": "operation",
+   "method": "PATCH",
+   "path": "/v1/views/{id}",
+   "summary": "Cambia una vista guardada",
+   "description": "Cambia una vista guardada. Una vista personal solo la cambia su dueño.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "views:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "If-Match",
+      "type": "string",
+      "required": false,
+      "description": "El `ETag` de la versión que leíste. Si el recurso cambió, responde `412 precondition_failed`. Sin la cabecera, gana el último.",
+      "example": "\"7\""
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "412",
+     "code": "precondition_failed",
+     "description": "`If-Match` no coincide con la versión vigente."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X PATCH 'https://api.olibia.example/v1/views/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"name\": \"Negocios grandes\"\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"13e7a9c5-6b48-4d02-b1f3-9d5a7c2e4b86\",\n    \"object\": \"deal\",\n    \"name\": \"Negocios grandes\",\n    \"type\": \"table\",\n    \"ownership\": \"personal\",\n    \"owner_id\": \"u_8f2k1\",\n    \"filter\": {\n      \"all\": [\n        {\n          \"attribute\": \"amount\",\n          \"operator\": \"greater_than\",\n          \"value\": 50000000\n        }\n      ]\n    },\n    \"sorts\": [\n      {\n        \"attribute\": \"amount\",\n        \"direction\": \"desc\"\n      }\n    ],\n    \"columns\": [\n      \"name\",\n      \"amount\",\n      \"stage\",\n      \"owner\"\n    ],\n    \"group_by\": null,\n    \"pipeline_id\": null,\n    \"is_default\": false,\n    \"created_at\": \"2026-12-03T15:04:05Z\",\n    \"updated_at\": \"2026-12-03T15:04:05Z\"\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "ViewInput",
+     "description": "Datos para crear o cambiar una vista. Al crear, `object` y `name` son obligatorios.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Key del objeto.",
+       "name": "object"
+      },
+      {
+       "type": "string",
+       "description": "Nombre.",
+       "name": "name"
+      },
+      {
+       "type": "string",
+       "description": "Tabla o tablero.",
+       "enum": [
+        "table",
+        "board"
+       ],
+       "name": "type"
+      },
+      {
+       "type": "string",
+       "description": "De una persona o del espacio.",
+       "enum": [
+        "personal",
+        "workspace"
+       ],
+       "name": "ownership"
+      },
+      {
+       "type": "object",
+       "ref": "FilterGroup",
+       "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+       "constraints": [
+        "al menos 1 claves",
+        "hasta 1 claves"
+       ],
+       "children": [
+        {
+         "type": "array de FilterNode",
+         "description": "Se cumplen todas.",
+         "variants": [
+          {
+           "label": "FilterCondition",
+           "node": {
+            "type": "object",
+            "ref": "FilterCondition",
+            "description": "Una condición sobre una propiedad.",
+            "children": [
+             {
+              "type": "string",
+              "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+              "name": "attribute",
+              "required": true
+             },
+             {
+              "type": "string",
+              "ref": "FilterOperator",
+              "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+              "enum": [
+               "contains",
+               "does_not_contain",
+               "starts_with",
+               "ends_with",
+               "is",
+               "is_not",
+               "in",
+               "not_in",
+               "includes",
+               "includes_none",
+               "greater_than",
+               "less_than",
+               "between",
+               "before",
+               "after",
+               "within_last_days",
+               "older_than_days",
+               "empty",
+               "not_empty",
+               "has_connection",
+               "has_no_connection"
+              ],
+              "name": "operator",
+              "required": true
+             },
+             {
+              "type": "cualquiera",
+              "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+              "name": "value"
+             }
+            ]
+           }
+          },
+          {
+           "label": "FilterGroup",
+           "node": {
+            "type": "object",
+            "ref": "FilterGroup",
+            "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+            "constraints": [
+             "al menos 1 claves",
+             "hasta 1 claves"
+            ],
+            "recursive": true
+           }
+          }
+         ],
+         "name": "all"
+        },
+        {
+         "type": "array de FilterNode",
+         "description": "Se cumple alguna.",
+         "variants": [
+          {
+           "label": "FilterCondition",
+           "node": {
+            "type": "object",
+            "ref": "FilterCondition",
+            "description": "Una condición sobre una propiedad.",
+            "children": [
+             {
+              "type": "string",
+              "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+              "name": "attribute",
+              "required": true
+             },
+             {
+              "type": "string",
+              "ref": "FilterOperator",
+              "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+              "enum": [
+               "contains",
+               "does_not_contain",
+               "starts_with",
+               "ends_with",
+               "is",
+               "is_not",
+               "in",
+               "not_in",
+               "includes",
+               "includes_none",
+               "greater_than",
+               "less_than",
+               "between",
+               "before",
+               "after",
+               "within_last_days",
+               "older_than_days",
+               "empty",
+               "not_empty",
+               "has_connection",
+               "has_no_connection"
+              ],
+              "name": "operator",
+              "required": true
+             },
+             {
+              "type": "cualquiera",
+              "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+              "name": "value"
+             }
+            ]
+           }
+          },
+          {
+           "label": "FilterGroup",
+           "node": {
+            "type": "object",
+            "ref": "FilterGroup",
+            "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+            "constraints": [
+             "al menos 1 claves",
+             "hasta 1 claves"
+            ],
+            "recursive": true
+           }
+          }
+         ],
+         "name": "any"
+        }
+       ],
+       "name": "filter"
+      },
+      {
+       "type": "array de Sort",
+       "description": "Orden.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Slug de la propiedad. Puede cruzar una relación.",
+         "name": "attribute",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Dirección.",
+         "enum": [
+          "asc",
+          "desc"
+         ],
+         "name": "direction",
+         "required": true
+        }
+       ],
+       "name": "sorts"
+      },
+      {
+       "type": "array de string",
+       "description": "Slugs de las propiedades que muestra.",
+       "name": "columns"
+      },
+      {
+       "type": "string",
+       "description": "Slug de la propiedad por la que agrupa.",
+       "nullable": true,
+       "name": "group_by"
+      },
+      {
+       "type": "string",
+       "description": "Pipeline, en un tablero.",
+       "format": "uuid",
+       "nullable": true,
+       "name": "pipeline_id"
+      }
+     ],
+     "open": true
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "View",
+       "description": "Una vista guardada: filtros, orden, columnas, agrupación y tipo. Cumple el papel de las listas de otros CRM.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la vista.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto.",
+         "name": "object",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Tabla o tablero.",
+         "enum": [
+          "table",
+          "board"
+         ],
+         "name": "type",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "De una persona o del espacio. Una vista personal de otra persona no se lista.",
+         "enum": [
+          "personal",
+          "workspace"
+         ],
+         "name": "ownership"
+        },
+        {
+         "type": "string",
+         "description": "De quién es, si es personal.",
+         "nullable": true,
+         "name": "owner_id"
+        },
+        {
+         "type": "object",
+         "ref": "FilterGroup",
+         "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+         "constraints": [
+          "al menos 1 claves",
+          "hasta 1 claves"
+         ],
+         "children": [
+          {
+           "type": "array de FilterNode",
+           "description": "Se cumplen todas.",
+           "variants": [
+            {
+             "label": "FilterCondition",
+             "node": {
+              "type": "object",
+              "ref": "FilterCondition",
+              "description": "Una condición sobre una propiedad.",
+              "children": [
+               {
+                "type": "string",
+                "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+                "name": "attribute",
+                "required": true
+               },
+               {
+                "type": "string",
+                "ref": "FilterOperator",
+                "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+                "enum": [
+                 "contains",
+                 "does_not_contain",
+                 "starts_with",
+                 "ends_with",
+                 "is",
+                 "is_not",
+                 "in",
+                 "not_in",
+                 "includes",
+                 "includes_none",
+                 "greater_than",
+                 "less_than",
+                 "between",
+                 "before",
+                 "after",
+                 "within_last_days",
+                 "older_than_days",
+                 "empty",
+                 "not_empty",
+                 "has_connection",
+                 "has_no_connection"
+                ],
+                "name": "operator",
+                "required": true
+               },
+               {
+                "type": "cualquiera",
+                "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+                "name": "value"
+               }
+              ]
+             }
+            },
+            {
+             "label": "FilterGroup",
+             "node": {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "recursive": true
+             }
+            }
+           ],
+           "name": "all"
+          },
+          {
+           "type": "array de FilterNode",
+           "description": "Se cumple alguna.",
+           "variants": [
+            {
+             "label": "FilterCondition",
+             "node": {
+              "type": "object",
+              "ref": "FilterCondition",
+              "description": "Una condición sobre una propiedad.",
+              "children": [
+               {
+                "type": "string",
+                "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+                "name": "attribute",
+                "required": true
+               },
+               {
+                "type": "string",
+                "ref": "FilterOperator",
+                "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+                "enum": [
+                 "contains",
+                 "does_not_contain",
+                 "starts_with",
+                 "ends_with",
+                 "is",
+                 "is_not",
+                 "in",
+                 "not_in",
+                 "includes",
+                 "includes_none",
+                 "greater_than",
+                 "less_than",
+                 "between",
+                 "before",
+                 "after",
+                 "within_last_days",
+                 "older_than_days",
+                 "empty",
+                 "not_empty",
+                 "has_connection",
+                 "has_no_connection"
+                ],
+                "name": "operator",
+                "required": true
+               },
+               {
+                "type": "cualquiera",
+                "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+                "name": "value"
+               }
+              ]
+             }
+            },
+            {
+             "label": "FilterGroup",
+             "node": {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "recursive": true
+             }
+            }
+           ],
+           "name": "any"
+          }
+         ],
+         "name": "filter"
+        },
+        {
+         "type": "array de Sort",
+         "description": "Orden.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Slug de la propiedad. Puede cruzar una relación.",
+           "name": "attribute",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Dirección.",
+           "enum": [
+            "asc",
+            "desc"
+           ],
+           "name": "direction",
+           "required": true
+          }
+         ],
+         "name": "sorts"
+        },
+        {
+         "type": "array de string",
+         "description": "Slugs de las propiedades que muestra, en orden.",
+         "name": "columns"
+        },
+        {
+         "type": "string",
+         "description": "Slug de la propiedad por la que agrupa.",
+         "nullable": true,
+         "name": "group_by"
+        },
+        {
+         "type": "string",
+         "description": "Pipeline, en un tablero.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "pipeline_id"
+        },
+        {
+         "type": "boolean",
+         "description": "Si es la vista por defecto del objeto.",
+         "name": "is_default"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "deleteView",
+   "kind": "operation",
+   "method": "DELETE",
+   "path": "/v1/views/{id}",
+   "summary": "Borra una vista guardada",
+   "description": "Borra una vista guardada. Si es la vista por defecto de su objeto responde `409`.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "views:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "If-Match",
+      "type": "string",
+      "required": false,
+      "description": "El `ETag` de la versión que leíste. Si el recurso cambió, responde `412 precondition_failed`. Sin la cabecera, gana el último.",
+      "example": "\"7\""
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "412",
+     "code": "precondition_failed",
+     "description": "`If-Match` no coincide con la versión vigente."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X DELETE 'https://api.olibia.example/v1/views/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": []
+   },
+   "response": {
+    "status": "204",
+    "description": "Correcto, sin contenido."
+   }
+  },
+  {
+   "id": "duplicateView",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/views/{id}/duplicate",
+   "summary": "Duplica una vista guardada",
+   "description": "Duplica una vista guardada como una vista personal de quien llama.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "views:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/views/{id}/duplicate' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607'"
+     }
+    ],
+    "response": [
+     {
+      "label": "201",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"0b7d2a44-91c3-4e0f-8a6d-5e2c7f3b9a21\",\n    \"object\": \"deal\",\n    \"name\": \"Negocios grandes del mes (copia)\",\n    \"type\": \"table\",\n    \"ownership\": \"personal\",\n    \"owner_id\": \"u_8f2k1\",\n    \"filter\": {\n      \"all\": [\n        {\n          \"attribute\": \"amount\",\n          \"operator\": \"greater_than\",\n          \"value\": 50000000\n        }\n      ]\n    },\n    \"sorts\": [\n      {\n        \"attribute\": \"amount\",\n        \"direction\": \"desc\"\n      }\n    ],\n    \"columns\": [\n      \"name\",\n      \"amount\",\n      \"stage\",\n      \"owner\"\n    ],\n    \"group_by\": null,\n    \"pipeline_id\": null,\n    \"is_default\": false,\n    \"created_at\": \"2026-12-03T15:04:05Z\",\n    \"updated_at\": \"2026-12-03T15:04:05Z\"\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "201",
+    "description": "Creado.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "View",
+       "description": "Una vista guardada: filtros, orden, columnas, agrupación y tipo. Cumple el papel de las listas de otros CRM.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la vista.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto.",
+         "name": "object",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre.",
+         "name": "name",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Tabla o tablero.",
+         "enum": [
+          "table",
+          "board"
+         ],
+         "name": "type",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "De una persona o del espacio. Una vista personal de otra persona no se lista.",
+         "enum": [
+          "personal",
+          "workspace"
+         ],
+         "name": "ownership"
+        },
+        {
+         "type": "string",
+         "description": "De quién es, si es personal.",
+         "nullable": true,
+         "name": "owner_id"
+        },
+        {
+         "type": "object",
+         "ref": "FilterGroup",
+         "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+         "constraints": [
+          "al menos 1 claves",
+          "hasta 1 claves"
+         ],
+         "children": [
+          {
+           "type": "array de FilterNode",
+           "description": "Se cumplen todas.",
+           "variants": [
+            {
+             "label": "FilterCondition",
+             "node": {
+              "type": "object",
+              "ref": "FilterCondition",
+              "description": "Una condición sobre una propiedad.",
+              "children": [
+               {
+                "type": "string",
+                "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+                "name": "attribute",
+                "required": true
+               },
+               {
+                "type": "string",
+                "ref": "FilterOperator",
+                "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+                "enum": [
+                 "contains",
+                 "does_not_contain",
+                 "starts_with",
+                 "ends_with",
+                 "is",
+                 "is_not",
+                 "in",
+                 "not_in",
+                 "includes",
+                 "includes_none",
+                 "greater_than",
+                 "less_than",
+                 "between",
+                 "before",
+                 "after",
+                 "within_last_days",
+                 "older_than_days",
+                 "empty",
+                 "not_empty",
+                 "has_connection",
+                 "has_no_connection"
+                ],
+                "name": "operator",
+                "required": true
+               },
+               {
+                "type": "cualquiera",
+                "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+                "name": "value"
+               }
+              ]
+             }
+            },
+            {
+             "label": "FilterGroup",
+             "node": {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "recursive": true
+             }
+            }
+           ],
+           "name": "all"
+          },
+          {
+           "type": "array de FilterNode",
+           "description": "Se cumple alguna.",
+           "variants": [
+            {
+             "label": "FilterCondition",
+             "node": {
+              "type": "object",
+              "ref": "FilterCondition",
+              "description": "Una condición sobre una propiedad.",
+              "children": [
+               {
+                "type": "string",
+                "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+                "name": "attribute",
+                "required": true
+               },
+               {
+                "type": "string",
+                "ref": "FilterOperator",
+                "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+                "enum": [
+                 "contains",
+                 "does_not_contain",
+                 "starts_with",
+                 "ends_with",
+                 "is",
+                 "is_not",
+                 "in",
+                 "not_in",
+                 "includes",
+                 "includes_none",
+                 "greater_than",
+                 "less_than",
+                 "between",
+                 "before",
+                 "after",
+                 "within_last_days",
+                 "older_than_days",
+                 "empty",
+                 "not_empty",
+                 "has_connection",
+                 "has_no_connection"
+                ],
+                "name": "operator",
+                "required": true
+               },
+               {
+                "type": "cualquiera",
+                "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+                "name": "value"
+               }
+              ]
+             }
+            },
+            {
+             "label": "FilterGroup",
+             "node": {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "recursive": true
+             }
+            }
+           ],
+           "name": "any"
+          }
+         ],
+         "name": "filter"
+        },
+        {
+         "type": "array de Sort",
+         "description": "Orden.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Slug de la propiedad. Puede cruzar una relación.",
+           "name": "attribute",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Dirección.",
+           "enum": [
+            "asc",
+            "desc"
+           ],
+           "name": "direction",
+           "required": true
+          }
+         ],
+         "name": "sorts"
+        },
+        {
+         "type": "array de string",
+         "description": "Slugs de las propiedades que muestra, en orden.",
+         "name": "columns"
+        },
+        {
+         "type": "string",
+         "description": "Slug de la propiedad por la que agrupa.",
+         "nullable": true,
+         "name": "group_by"
+        },
+        {
+         "type": "string",
+         "description": "Pipeline, en un tablero.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "pipeline_id"
+        },
+        {
+         "type": "boolean",
+         "description": "Si es la vista por defecto del objeto.",
+         "name": "is_default"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "listFavorites",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/favorites",
+   "summary": "Lista los favoritos de quien llama",
+   "description": "Devuelve los favoritos de quien llama, en su orden.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "views:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/favorites' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"0b7d2a44-91c3-4e0f-8a6d-5e2c7f3b9a21\",\n      \"kind\": \"record\",\n      \"target_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n      \"object\": \"deal\",\n      \"label\": \"Venta ACME\",\n      \"position\": 0\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": null,\n    \"has_more\": false\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de Favorite",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del favorito.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Qué es: un registro, una vista, un reporte o una app.",
+         "name": "kind",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Id de lo que se marcó.",
+         "name": "target_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto, cuando aplica.",
+         "nullable": true,
+         "name": "object"
+        },
+        {
+         "type": "string",
+         "description": "Nombre con el que se ve.",
+         "name": "label"
+        },
+        {
+         "type": "integer",
+         "description": "Posición en la lista.",
+         "name": "position"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "createFavorite",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/favorites",
+   "summary": "Marca un favorito",
+   "description": "Marca como favorito un registro, una vista o una app.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "views:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/favorites' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"kind\": \"record\",\n  \"target_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n  \"object\": \"deal\",\n  \"label\": \"Venta ACME\"\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "201",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"0b7d2a44-91c3-4e0f-8a6d-5e2c7f3b9a21\",\n    \"kind\": \"record\",\n    \"target_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"object\": \"deal\",\n    \"label\": \"Venta ACME\",\n    \"position\": 0\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "FavoriteInput",
+     "description": "Datos para crear o cambiar un favorito. Al crear, `kind` y `target_id` son obligatorios.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Qué es.",
+       "name": "kind"
+      },
+      {
+       "type": "string",
+       "description": "Id de lo que se marca.",
+       "name": "target_id"
+      },
+      {
+       "type": "string",
+       "description": "Key del objeto.",
+       "name": "object"
+      },
+      {
+       "type": "string",
+       "description": "Nombre con el que se ve.",
+       "name": "label"
+      }
+     ],
+     "open": true
+    }
+   },
+   "response": {
+    "status": "201",
+    "description": "Creado.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Favorite",
+       "description": "Un favorito de quien llama.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del favorito.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Qué es: un registro, una vista, un reporte o una app.",
+         "name": "kind",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Id de lo que se marcó.",
+         "name": "target_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto, cuando aplica.",
+         "nullable": true,
+         "name": "object"
+        },
+        {
+         "type": "string",
+         "description": "Nombre con el que se ve.",
+         "name": "label"
+        },
+        {
+         "type": "integer",
+         "description": "Posición en la lista.",
+         "name": "position"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "reorderFavorites",
+   "kind": "operation",
+   "method": "PUT",
+   "path": "/v1/favorites/order",
+   "summary": "Reordena los favoritos",
+   "description": "Cambia el orden de los favoritos de quien llama.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "views:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X PUT 'https://api.olibia.example/v1/favorites/order' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"ids\": [\n    \"0b7d2a44-91c3-4e0f-8a6d-5e2c7f3b9a21\"\n  ]\n}'"
+     }
+    ],
+    "response": []
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "OrderRequest",
+     "description": "Orden nuevo de una lista: todos los ids, en el orden en que quedan.",
+     "children": [
+      {
+       "type": "array de string",
+       "description": "Los ids en el orden nuevo.",
+       "name": "ids",
+       "required": true
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "204",
+    "description": "Correcto, sin contenido."
+   }
+  },
+  {
+   "id": "updateFavorite",
+   "kind": "operation",
+   "method": "PATCH",
+   "path": "/v1/favorites/{id}",
+   "summary": "Cambia un favorito",
+   "description": "Cambia el nombre con el que se ve un favorito.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "views:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "If-Match",
+      "type": "string",
+      "required": false,
+      "description": "El `ETag` de la versión que leíste. Si el recurso cambió, responde `412 precondition_failed`. Sin la cabecera, gana el último.",
+      "example": "\"7\""
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "412",
+     "code": "precondition_failed",
+     "description": "`If-Match` no coincide con la versión vigente."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X PATCH 'https://api.olibia.example/v1/favorites/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"label\": \"ACME, la venta grande\"\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"0b7d2a44-91c3-4e0f-8a6d-5e2c7f3b9a21\",\n    \"kind\": \"record\",\n    \"target_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"object\": \"deal\",\n    \"label\": \"ACME, la venta grande\",\n    \"position\": 0\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "FavoriteInput",
+     "description": "Datos para crear o cambiar un favorito. Al crear, `kind` y `target_id` son obligatorios.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Qué es.",
+       "name": "kind"
+      },
+      {
+       "type": "string",
+       "description": "Id de lo que se marca.",
+       "name": "target_id"
+      },
+      {
+       "type": "string",
+       "description": "Key del objeto.",
+       "name": "object"
+      },
+      {
+       "type": "string",
+       "description": "Nombre con el que se ve.",
+       "name": "label"
+      }
+     ],
+     "open": true
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Favorite",
+       "description": "Un favorito de quien llama.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del favorito.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Qué es: un registro, una vista, un reporte o una app.",
+         "name": "kind",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Id de lo que se marcó.",
+         "name": "target_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto, cuando aplica.",
+         "nullable": true,
+         "name": "object"
+        },
+        {
+         "type": "string",
+         "description": "Nombre con el que se ve.",
+         "name": "label"
+        },
+        {
+         "type": "integer",
+         "description": "Posición en la lista.",
+         "name": "position"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "deleteFavorite",
+   "kind": "operation",
+   "method": "DELETE",
+   "path": "/v1/favorites/{id}",
+   "summary": "Quita un favorito",
+   "description": "Quita un favorito. Lo que estaba marcado no cambia.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "views:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X DELETE 'https://api.olibia.example/v1/favorites/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": []
+   },
+   "response": {
+    "status": "204",
+    "description": "Correcto, sin contenido."
+   }
+  }
+ ]
+}

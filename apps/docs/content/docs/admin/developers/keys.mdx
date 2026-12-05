@@ -1,0 +1,83 @@
+---
+title: Llaves
+description: Una llave de API conecta un sistema tuyo con Olibia, y actúa con un rol del espacio y con los permisos que le des.
+short: Crea, rota y revoca llaves de API
+---
+
+<PreviewNote />
+
+## Resumen
+
+Las llaves se administran en **Configuración > Developers**, en la pestaña **API**. Una llave ve y cambia lo mismo que el rol que le elijas, nunca más, y sus permisos recortan todavía más lo que puede hacer.
+
+Solo quien administra el espacio crea, rota y revoca llaves.
+
+## Crear una llave
+
+<Steps>
+
+1. Elige **Nueva llave**.
+2. Escribe un **Nombre** que diga para qué es, como «sincronización con el ERP».
+3. Elige el **Rol del espacio**. La llave ve y cambia lo mismo que ese rol.
+4. Si el rol solo ve lo propio o lo de su equipo, elige una persona en **En nombre de**. Los registros de esa persona son los que la llave ve.
+5. Marca los **Permisos**. Da solo los que la integración necesita.
+6. Elige cuándo **Vence**: en 30 días, en 90 días, en un año o nunca.
+7. Elige **Crear la llave** y cópiala.
+
+</Steps>
+
+<Note>
+La llave se muestra una sola vez. Guárdala en un lugar seguro. Si la pierdes, rótala.
+</Note>
+
+## La lista de llaves
+
+Cada llave muestra su nombre, su rol, sus permisos, cuándo se creó, su último uso y cuándo vence. Su estado es uno de estos:
+
+- **Activa**: funciona.
+- **Por vencer**: funciona, pero se acerca su fecha.
+- **Vencida**: pasó su fecha y ya no funciona.
+- **Revocada**: alguien la apagó.
+
+## Rotar una llave
+
+**Rotar** le da a la llave un secreto nuevo. El anterior sigue valiendo 24 horas, para que alcances a cambiarlo en tu sistema.
+
+Rota una llave cuando creas que su secreto se expuso, o como rutina.
+
+## Revocar una llave
+
+**Revocar** apaga la llave de inmediato. Lo que la use empieza a fallar desde el siguiente pedido, con un `401`.
+
+## Reglas
+
+- Nadie crea una llave con un rol o con un permiso que no tiene.
+- Una llave no puede crear, rotar ni revocar otras llaves. Eso se hace siempre con la sesión de una persona.
+- Si el rol necesita una persona y no la eliges, la llave no se crea.
+- Si la persona en cuyo nombre actúa una llave sale del espacio, la llave deja de funcionar y Olibia le avisa a quien administra.
+
+## Preguntas frecuentes
+
+<Faq>
+
+<Question title="¿Puedo volver a ver una llave?">
+
+No. Olibia guarda solo su huella. Si la perdiste, rótala y usa el secreto nuevo.
+
+</Question>
+
+<Question title="¿Cómo reconozco una llave?">
+
+Por su prefijo: `olb_live_` para tu espacio y `olb_test_` para un espacio de pruebas. La lista muestra el comienzo de cada llave.
+
+</Question>
+
+<Question title="¿Qué pasa si le doy a la llave un permiso que su rol no cubre?">
+
+No amplía nada. Un permiso solo recorta lo que el rol ya permite.
+
+</Question>
+
+</Faq>
+
+Lee más en [Autenticación](/api/authentication) y en [Permisos y acceso](/admin/permissions-and-access).

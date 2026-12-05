@@ -1,0 +1,81 @@
+---
+title: Versiones
+description: "Una versión es una subida de la app que ya no cambia: se publica para que la use el espacio, y se puede volver a una anterior."
+short: Cómo se numeran, se publican y se revierten
+---
+
+<PreviewNote>
+Las apps con código todavía no están abiertas para todos los espacios. Esta página describe cómo va a funcionar.
+</PreviewNote>
+
+## Resumen
+
+Cada vez que subes una app, Olibia guarda una versión. Una versión no se edita ni se pisa: lo que se subió es lo que corre. De todas las versiones de una app, una sola es la publicada, que es la que usa el espacio.
+
+Publicar cambia cuál es. Volver atrás también.
+
+## Dos números
+
+Una app tiene dos números de versión, y no son el mismo:
+
+| Número | De dónde sale | Para qué sirve |
+| --- | --- | --- |
+| La versión del proyecto | De `version`, en `package.json`. La cambias tú | Va en el nombre del archivo `.olibia` y se muestra junto a cada versión, como referencia |
+| La versión en Olibia | La asigna Olibia al subir: 1.0, 1.1, 1.2 | Identifica la versión en el espacio. Es la que se publica y a la que se vuelve |
+
+Al subir, Olibia toma el número siguiente. Por defecto sube el segundo: de la 1.4 a la 1.5. Para subir el primero, de la 1.4 a la 2.0, usa `--bump major`:
+
+```bash
+npx olibia version create --bump major
+```
+
+## Ver las versiones
+
+En el detalle de la app, la pestaña **Versiones** las lista de la más nueva a la más vieja. De cada una dice su estado, quién la subió y cuándo, quién la aprobó o la rechazó, y si es la que usa el espacio.
+
+Desde la terminal:
+
+```bash
+npx olibia version list
+```
+
+Los estados están en [Chequeos y aprobación](/sdk/publish/checks-and-approval#estados).
+
+## Publicar [#publicar]
+
+**Publicar** convierte una versión **Aprobada** en la que usa todo el espacio. La que estaba publicada pasa a **Anterior** y queda guardada.
+
+- Publica quien administra el espacio.
+- Si es la primera versión que se publica, la app aparece en sus lugares para quienes tienen acceso.
+- Si la versión pide permisos que nadie aceptó todavía, publicarla es aceptarlos. Olibia lo dice antes de confirmar.
+
+## Volver atrás [#volver]
+
+**Volver a esta versión**, sobre una versión **Anterior**, hace que el espacio la use de nuevo. La que estaba publicada queda guardada.
+
+- No crea una versión nueva: activa la que ya existía.
+- Solo se puede si lo que esa versión pide ya está aceptado en el espacio.
+
+Publicar y volver atrás quedan en el registro de auditoría, con quién lo hizo y desde dónde.
+
+## Qué pasa con los lugares
+
+Al cambiar la versión publicada, Olibia compara los lugares de la que sale con los de la que entra, por su `id`:
+
+| El lugar | Qué pasa |
+| --- | --- |
+| Sigue existiendo | Conserva la posición que tiene en la **Apariencia** de la ficha |
+| Ya no viene | Se quita, y pierde su posición |
+| Es nuevo | Se agrega |
+
+Por eso el `id` de una extensión no se cambia. Para Olibia, un `id` distinto es otro lugar: el anterior se quita y el nuevo entra sin posición.
+
+## Compatibilidad
+
+Una versión se compila con una versión del SDK. Si el espacio ya no puede correr una versión tan vieja, o todavía no puede correr una tan nueva, esa versión no se puede publicar. La revisión lo dice al subirla.
+
+## Desinstalar
+
+**Desinstalar** quita la app del espacio. Desaparece del menú, de las fichas, de los listados y del buscador para todas las personas, y sus versiones se borran.
+
+Lee más en [Subir una app](/sdk/publish/uploading) y en [Publicar desde CI](/sdk/publish/ci).

@@ -1,0 +1,212 @@
+---
+title: Formularios
+description: Un formulario se declara con un esquema de campos, y useForm devuelve el formulario y sus controles ya atados a ese esquema.
+short: Un esquema de campos, sus controles y sus valores validados
+---
+
+## Resumen
+
+Un formulario del SDK tiene dos partes: un esquema, que dice qué campos hay y de qué tipo son, y los controles que la persona ve. `useForm` recibe el esquema y devuelve el formulario y sus controles. Como salen del esquema, un control con un nombre que no existe, o del tipo equivocado, es un error al compilar.
+
+Los valores viven en Olibia mientras la persona escribe. La app los recibe al enviar, ya validados y con su tipo.
+
+## Un formulario completo
+
+Este formulario usa un campo de cada tipo:
+
+```tsx title="forms-fields.tsx"
+import { Forms, showToast, useForm } from 'olibia/client';
+
+// Un campo por cada tipo. Lo que no lleva `.optional()` es obligatorio.
+const schema = {
+  title: Forms.string(),
+  notes: Forms.string().multiline().optional(),
+  contact_email: Forms.string().email().optional(),
+  amount: Forms.currency().min(1),
+  installments: Forms.number().min(1).max(24).default(3),
+  first_due_date: Forms.plainDate(),
+  remind_at: Forms.dateTime().optional(),
+  frequency: Forms.string().default('monthly'),
+  channel: Forms.string().default('email'),
+  notify_owner: Forms.boolean().default(true),
+  owner: Forms.user().optional(),
+  company: Forms.record().object('company'),
+  stage: Forms.property('stage_id')
+};
+
+export const AgreementForm = () => {
+  const {
+    Form,
+    TextInput,
+    TextArea,
+    CurrencyInput,
+    NumberInput,
+    PlainDateInput,
+    DateTimeInput,
+    Combobox,
+    RadioGroup,
+    Toggle,
+    UserCombobox,
+    RecordCombobox,
+    PropertyInput,
+    SubmitButton
+  } = useForm(schema);
+
+  return (
+    <Form
+      title="Acuerdo de pago"
+      onSubmit={async values => {
+        // `values` llega validado y con el tipo de cada campo.
+        await showToast({ title: `Acuerdo de ${values.installments} cuotas registrado`, variant: 'success' });
+      }}
+    >
+      <TextInput name="title" label="Nombre del acuerdo" />
+      <TextArea name="notes" label="Notas" />
+      <TextInput name="contact_email" label="Correo de contacto" type="email" />
+      <CurrencyInput name="amount" label="Monto acordado" />
+      <NumberInput name="installments" label="Número de cuotas" />
+      <PlainDateInput name="first_due_date" label="Fecha de la primera cuota" />
+      <DateTimeInput name="remind_at" label="Recordatorio" />
+      <Combobox
+        name="frequency"
+        label="Frecuencia de pago"
+        options={[
+          { value: 'monthly', label: 'Mensual' },
+          { value: 'biweekly', label: 'Quincenal' }
+        ]}
+      />
+      <RadioGroup
+        name="channel"
+        label="Canal del recordatorio"
+        options={[
+          { value: 'email', label: 'Correo' },
+          { value: 'whatsapp', label: 'WhatsApp' }
+        ]}
+      />
+      <Toggle name="notify_owner" label="Avisar al responsable" />
+      <UserCombobox name="owner" label="Responsable del seguimiento" />
+      <RecordCombobox name="company" label="Empresa" />
+      <PropertyInput name="stage" label="Etapa" />
+      <SubmitButton label="Registrar acuerdo" />
+    </Form>
+  );
+};
+```
+
+## El esquema [#esquema]
+
+El esquema es un objeto con un campo por nombre. Cada campo se arma con `Forms`:
+
+| Campo | Valor | Se puede ajustar con |
+| --- | --- | --- |
+| `Forms.string()` | Un texto | `.optional()`, `.default(v)`, `.multiline()`, `.url()`, `.email()`, `.tel()` |
+| `Forms.number()` | Un número | `.optional()`, `.default(v)`, `.min(n)`, `.max(n)` |
+| `Forms.currency()` | Un monto | `.optional()`, `.default(v)`, `.min(n)`, `.max(n)` |
+| `Forms.boolean()` | Sí o no | `.default(v)` |
+| `Forms.dateTime()` | Un día con su hora, en ISO 8601 | `.optional()`, `.default(v)`, `.min(v)`, `.max(v)` |
+| `Forms.plainDate()` | Un día sin hora, como `2027-01-15` | `.optional()`, `.default(v)`, `.min(v)`, `.max(v)` |
+| `Forms.record()` | El `id` de un registro | `.optional()`, `.object(nombre)` |
+| `Forms.user()` | El `id` de una persona del espacio | `.optional()` |
+| `Forms.property(nombre)` | El valor de una propiedad del CRM | `.optional()` |
+
+Un campo es obligatorio salvo que lleve `.optional()`. Un campo opcional que queda vacío no aparece en los valores.
+
+`Forms.property` ata el campo a una propiedad del espacio, por su nombre interno. Olibia pinta el control que le corresponde, con sus opciones: para una etapa, la lista de etapas. Así la app no copia opciones que quien administra puede cambiar.
+
+## Los controles [#controles]
+
+`useForm(schema, initialValues, validate)` devuelve:
+
+| Miembro | Qué es |
+| --- | --- |
+| `Form` | El formulario. Lleva `onSubmit` y, si quieres, `title`. Exactamente uno |
+| `SubmitButton` | El botón de envío, con `label` o texto hijo. Uno, hijo directo de `Form` |
+| `TextInput` | Texto. Con `type` puede ser `text`, `email`, `tel` o `url` |
+| `TextArea` | Texto largo |
+| `NumberInput` | Número |
+| `CurrencyInput` | Monto |
+| `Checkbox` y `Toggle` | Sí o no |
+| `DateTimeInput` y `PlainDateInput` | Un día con hora, y un día sin hora |
+| `Combobox` y `RadioGroup` | Una opción entre varias. `options` lleva textos, o pares de `value` y `label` |
+| `UserCombobox` | Una persona del espacio |
+| `RecordCombobox` | Un registro. Lleva `object` si el campo no lo declara |
+| `PropertyInput` | El control de una propiedad del CRM, para un campo `Forms.property` |
+| `submit()` | Envía el formulario desde el código |
+| `change(name, value)` | Pone el valor de un campo desde el código |
+
+Todos los controles llevan `name` y `label`, y pueden llevar `onChange`. Dentro de `Form` van los controles, un texto o un `Banner`; el resto de la interfaz va afuera.
+
+## Valores iniciales y validación
+
+El segundo argumento de `useForm` son los valores con los que abre el formulario. El tercero es una validación propia: corre después de la del esquema y devuelve los errores por campo.
+
+El diálogo de Cobranza abre con el monto y la etapa del negocio, y no deja acordar más de lo que el negocio vale:
+
+```tsx title="src/app/extensions/registrar-acuerdo/agreement-dialog.tsx"
+  const { Form, CurrencyInput, PropertyInput, SubmitButton } = useForm(
+    schema,
+    {
+      ...(currentAmount === undefined ? {} : { amount: currentAmount }),
+      ...(record?.values.stage_id === undefined ? {} : { stage: record.values.stage_id })
+    },
+    // Una validación propia, después de la del esquema.
+    values =>
+      currentAmount !== undefined && values.amount > currentAmount
+        ? { amount: 'El acuerdo no puede superar el monto actual del negocio.' }
+        : undefined
+  );
+```
+
+Cómo se comporta:
+
+- Si la validación del esquema falla, el error se pinta debajo del campo y `onSubmit` no corre.
+- Los mensajes del esquema salen en el idioma de quien mira. Los de tu validación los escribes tú.
+- Si `onSubmit` devuelve una promesa, el botón muestra la carga hasta que termina.
+
+## Desde el código
+
+`change` pone un valor y `submit` envía, sin que la persona toque el control:
+
+```tsx title="forms-code.tsx"
+import { Button, Forms, Stack, showToast, useForm } from 'olibia/client';
+
+const schema = {
+  amount: Forms.currency().min(1),
+  installments: Forms.number().min(1).max(24)
+};
+
+export const PlanForm = () => {
+  const { Form, CurrencyInput, NumberInput, SubmitButton, change, submit } = useForm(schema, { installments: 3 });
+
+  return (
+    <Stack>
+      <Form
+        onSubmit={async ({ amount, installments }) => {
+          await showToast({ title: `Plan de ${installments} cuotas por ${amount}` });
+        }}
+      >
+        <CurrencyInput name="amount" label="Saldo a repartir" />
+        <NumberInput name="installments" label="Número de cuotas" />
+        <SubmitButton label="Calcular plan" />
+      </Form>
+      {/* `change` pone un valor desde el código y `submit` envía el formulario. */}
+      <Button
+        onClick={() => {
+          change('installments', 12);
+          submit();
+        }}
+      >
+        Calcular a 12 cuotas
+      </Button>
+    </Stack>
+  );
+};
+```
+
+## Dónde va un formulario
+
+Un formulario puede ir en una página, en una pestaña o en un widget. En una acción va dentro de un diálogo: la acción lo abre con `showDialog` y el formulario lo cierra al terminar.
+
+La página de [Ajustes](/sdk/places/settings) usa otro formulario, `Settings.useForm`, que guarda cada cambio solo y no lleva botón.
+
+Lee más en [Diálogos y avisos](/sdk/dialogs-and-toasts) y en [Componentes](/sdk/components#formularios).

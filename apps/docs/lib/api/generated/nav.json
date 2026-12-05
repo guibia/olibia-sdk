@@ -1,0 +1,126 @@
+[
+ {
+  "title": "Objetos y propiedades",
+  "slug": "api/reference/objects"
+ },
+ {
+  "title": "Registros",
+  "slug": "api/reference/records"
+ },
+ {
+  "title": "Búsqueda",
+  "slug": "api/reference/search"
+ },
+ {
+  "title": "Relaciones",
+  "slug": "api/reference/relations"
+ },
+ {
+  "title": "Pipelines y etapas",
+  "slug": "api/reference/pipelines"
+ },
+ {
+  "title": "Informes, metas y pronóstico",
+  "slug": "api/reference/reports"
+ },
+ {
+  "title": "Asignación, puntajes y riesgos",
+  "slug": "api/reference/assignment-and-scoring"
+ },
+ {
+  "title": "Actividad: notas, tareas y comentarios",
+  "slug": "api/reference/activity"
+ },
+ {
+  "title": "Comunicaciones",
+  "slug": "api/reference/communications"
+ },
+ {
+  "title": "Archivos",
+  "slug": "api/reference/files"
+ },
+ {
+  "title": "Vistas y favoritos",
+  "slug": "api/reference/views"
+ },
+ {
+  "title": "Formularios",
+  "slug": "api/reference/forms"
+ },
+ {
+  "title": "Workflows",
+  "slug": "api/reference/workflows"
+ },
+ {
+  "title": "Personas, espacio y acceso",
+  "slug": "api/reference/members-and-access"
+ },
+ {
+  "title": "Apps",
+  "slug": "api/reference/apps"
+ },
+ {
+  "title": "Apps del SDK",
+  "slug": "api/reference/sdk-apps"
+ },
+ {
+  "title": "Conexiones",
+  "slug": "api/reference/connections"
+ },
+ {
+  "title": "Código de servidor de una app",
+  "slug": "api/reference/app-server-code"
+ },
+ {
+  "title": "Webhooks",
+  "slug": "api/reference/webhooks"
+ },
+ {
+  "title": "Diario de eventos",
+  "slug": "api/reference/events"
+ },
+ {
+  "title": "Importar, exportar y trabajos",
+  "slug": "api/reference/jobs"
+ },
+ {
+  "title": "Límites y uso",
+  "slug": "api/reference/limits"
+ },
+ {
+  "title": "Espacio de pruebas",
+  "slug": "api/reference/test-workspaces"
+ },
+ {
+  "title": "Auditoría",
+  "slug": "api/reference/audit"
+ },
+ {
+  "title": "Acciones",
+  "slug": "api/reference/actions"
+ },
+ {
+  "title": "Llaves de API",
+  "slug": "api/reference/api-keys"
+ },
+ {
+  "title": "OAuth 2",
+  "slug": "api/reference/oauth"
+ },
+ {
+  "title": "Alcances",
+  "slug": "api/reference/scopes"
+ },
+ {
+  "title": "MCP Olibia",
+  "slug": "api/reference/mcp"
+ },
+ {
+  "title": "SCIM",
+  "slug": "api/reference/scim"
+ },
+ {
+  "title": "Tipos de evento",
+  "slug": "api/reference/event-types"
+ }
+]

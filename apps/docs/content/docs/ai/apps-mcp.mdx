@@ -1,0 +1,166 @@
+---
+title: "MCP Olibia: Creador de Apps"
+description: "El MCP Olibia: Creador de Apps es un servidor que le enseña el SDK de Olibia a un agente de programación y le da herramientas para crear, validar y empaquetar una app."
+short: Le enseña el SDK a tu agente de programación
+---
+
+## Resumen
+
+Un agente de programación como Claude Code o Cursor no conoce el SDK de Olibia, y sus reglas no son las de una app web común: no hay HTML, ni CSS, ni red. Si responde de memoria, inventa componentes y propiedades.
+
+El MCP Olibia: Creador de Apps resuelve eso de tres formas:
+
+- **Enseña antes de escribir.** Le pide al agente que primero lea cómo se arma una app, y que no responda de memoria.
+- **Responde con los datos del SDK.** Los componentes y sus propiedades, los lugares, esta documentación y la API salen de los mismos archivos con que se compila el SDK.
+- **Valida con el comando de verdad.** Corre los chequeos de `olibia validate` y devuelve cada problema con su archivo, su línea y un arreglo sugerido.
+
+No se conecta a tu espacio. No lee ni cambia tus datos, y no pide iniciar sesión.
+
+## Conectarlo [#conectar]
+
+Hay dos servidores, con las mismas herramientas de consulta:
+
+| | En tu máquina | En este sitio |
+| --- | --- | --- |
+| Cómo se conecta | El editor corre `npx olibia mcp` | Por la dirección de este sitio, con `/mcp` al final |
+| Qué herramientas trae | Las 15 | Las 10 de aprender y consultar |
+| Trabaja sobre tu proyecto | Sí: crea archivos, valida y empaqueta | No: no ve tu disco |
+| Conviene cuando | Estás construyendo una app | Quieres conocer el SDK o la API sin instalar nada |
+
+### En una app nueva
+
+No hay que hacer nada. Una app creada con `npm create olibia@latest` ya trae el servidor registrado con el nombre `olibia-apps`: en `.mcp.json` para Claude Code y en `.cursor/mcp.json` para Cursor. Los dos archivos dicen lo mismo:
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "olibia-apps": {
+      "command": "npx",
+      "args": ["olibia", "mcp"]
+    }
+  }
+}
+```
+
+El editor arranca el servidor al abrir la carpeta: no hace falta correrlo a mano. Solo necesita el paquete `olibia` instalado, así que corre `npm install` antes.
+
+### En Claude Code
+
+Para agregarlo a mano en un proyecto que no lo trae:
+
+```bash
+claude mcp add olibia-apps -- npx olibia mcp
+```
+
+Y para usar el de este sitio, sin un proyecto:
+
+```bash
+claude mcp add --transport http olibia-apps https://<este-sitio>/mcp
+```
+
+Cambia `<este-sitio>` por la dirección de esta documentación.
+
+### En Cursor
+
+Cursor lee los servidores de `.cursor/mcp.json`, en la raíz del proyecto. Para el servidor de tu máquina, en un proyecto que no lo trae, crea ese archivo con el contenido de arriba.
+
+Para el de este sitio:
+
+```json title=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "olibia-apps": {
+      "url": "https://<este-sitio>/mcp"
+    }
+  }
+}
+```
+
+Otros editores que hablan MCP se conectan igual: con el comando `npx olibia mcp`, o con la dirección.
+
+El servidor de este sitio no pide una llave, porque solo devuelve datos públicos, y no guarda sesiones.
+
+## Las herramientas, paso a paso [#herramientas]
+
+Las herramientas siguen el orden en que se construye una app. Cada respuesta le dice al agente qué conviene hacer después.
+
+### Aprender
+
+| Herramienta | Qué hace |
+| --- | --- |
+| `learn_olibia_apps` | Devuelve lo que hay que saber antes de escribir: la arquitectura, las carpetas, las reglas del código, de la configuración y de los textos, y el ciclo de trabajo. El agente la llama primero, una vez por sesión |
+| `get_build_ways` | Devuelve las cinco formas de construir sobre Olibia, de la más simple a la que más trabajo pide. Sirve para recomendar una forma sin código cuando alcanza |
+
+Mientras el agente no haya llamado a `learn_olibia_apps`, las demás herramientas se lo recuerdan.
+
+### Consultar
+
+| Herramienta | Qué hace |
+| --- | --- |
+| `search_docs` | Busca en esta documentación y devuelve las páginas que mejor responden, con un tramo de cada una |
+| `fetch_doc` | Devuelve una página entera, en Markdown |
+| `list_components` | Lista los componentes, con el propósito de cada uno y los lugares donde va. También trae los controles de formulario, las reglas de diseño y, si se piden, los íconos |
+| `get_component` | Devuelve todo sobre un componente: sus propiedades con su tipo, sus eventos, qué hijos acepta y una muestra completa |
+| `get_extension_schema` | Devuelve cómo se escribe un lugar: en qué archivo va, sus campos, qué recibe su código, sus reglas y un archivo de muestra |
+| `search_api` | Busca operaciones de la API por tema, por ruta o por nombre |
+| `get_api_operation` | Devuelve el detalle de una operación: sus parámetros, su cuerpo, sus respuestas, sus errores, los alcances que exige y un ejemplo |
+| `list_actions` | Lista las acciones de Olibia que una app corre con `runAction`. Las acciones personalizadas dependen de cada espacio y no salen aquí |
+
+### Crear
+
+| Herramienta | Qué hace |
+| --- | --- |
+| `create_app` | Crea una app nueva a partir de la plantilla. Es lo mismo que `npm create olibia@latest`. No instala dependencias |
+| `add_extension` | Agrega un lugar a una app que ya existe. Es lo mismo que `olibia add`. No pisa nada: si el archivo o el `id` ya existen, falla |
+
+### Validar
+
+| Herramienta | Qué hace |
+| --- | --- |
+| `validate_app` | Corre los chequeos de `olibia validate` y devuelve cada problema con su código, su archivo, su línea y un arreglo sugerido. No cambia el código de la app |
+
+El agente corrige y vuelve a validar hasta que no queden problemas. Los avisos de diseño también se corrigen. Si después de tres validaciones seguidas la app sigue con errores, el servidor le pide al agente que se detenga y te cuente qué queda.
+
+### Empaquetar
+
+| Herramienta | Qué hace |
+| --- | --- |
+| `build_app` | Valida y, si no hay errores, genera el archivo `.olibia`. Devuelve dónde quedó y resume lo que la app pide: sus lugares, sus permisos y los hosts a los que sale. Nunca lo sube |
+
+### Avisar
+
+| Herramienta | Qué hace |
+| --- | --- |
+| `submit_feedback` | Guarda una nota cuando algo del servidor o del SDK falló, confundió o falta. La nota queda en un archivo de la app, en tu máquina, y no se envía a ningún lado |
+
+Las herramientas de aprender y consultar solo leen, y están en los dos servidores. Las demás trabajan sobre los archivos de tu proyecto, y por eso existen solo en el servidor de tu máquina. Ninguna borra archivos ni sale a la red.
+
+## Sobre qué carpeta trabaja
+
+El servidor de tu máquina trabaja sobre la carpeta donde arrancó, que es la de la app.
+
+- Sin indicarle otra cosa, usa esa carpeta.
+- Una ruta que sale de ahí se rechaza.
+- Para trabajar en otra carpeta, el agente tiene que pasar su ruta completa. Es una decisión explícita.
+
+Nada se escribe fuera de la carpeta elegida.
+
+## Lo que no hace
+
+- No sube ni publica una versión. Eso lo hace una persona en Olibia, o tu integración continua.
+- No lee registros de tu espacio. Para probar la app con datos reales está el modo desarrollador.
+- No usa la red. Responde con los datos que trae el paquete `olibia` instalado en el proyecto, y por eso lo que dice coincide con la versión del SDK que usa la app.
+
+## La diferencia con el MCP Olibia [#diferencia]
+
+Olibia tiene dos servidores MCP. Se usan juntos, y no hacen lo mismo:
+
+| | MCP Olibia: Creador de Apps | MCP Olibia |
+| --- | --- | --- |
+| Para quién | Quien programa una app | Quien trabaja con los datos del CRM |
+| Qué sabe | El SDK, los componentes, la API y esta documentación | Los registros, las tareas y las métricas de tu espacio |
+| Inicio de sesión | No tiene | Con tu cuenta de Olibia |
+| Toca tus datos | No | Sí, con los permisos de tu rol |
+| Dónde corre | En tu máquina, o en este sitio | En Olibia |
+
+Lee más en [MCP Olibia](/ai/data-mcp) y en [Construir con agentes](/ai/building-with-agents).

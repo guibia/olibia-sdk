@@ -1,0 +1,86 @@
+---
+title: Navegación
+description: Una app lleva a la persona a un registro, a una de sus páginas o a sus ajustes con un destino, y hacia afuera con un enlace a un host permitido.
+short: Lleva a la persona a un registro, a una página o afuera
+---
+
+## Resumen
+
+Una app no arma direcciones de Olibia a mano. Arma un destino con `Destinations` y lo usa de dos formas: en un enlace, con `OlibiaLink`, o desde el código, con `navigate`. En los dos casos Olibia lleva a la persona sin recargar.
+
+Hacia afuera de Olibia hay un solo camino: el componente `Link`, y solo a los hosts que la app declaró.
+
+## Destinos [#destinos]
+
+`Destinations` arma un destino. No navega.
+
+| Destino | A dónde lleva |
+| --- | --- |
+| `Destinations.record({ object, recordId })` | A la ficha de un registro |
+| `Destinations.record({ object, recordId }, { tab })` | A una pestaña de esa ficha, por su `id` |
+| `Destinations.appPage(slug)` | A una página de la app, por el nombre de su carpeta |
+| `Destinations.appSettings()` | A los ajustes de la app |
+
+El nombre de una página y el `id` de una pestaña se revisan al compilar: un destino a una página que no existe es un error de tipos. Lee más en [Estructura del proyecto](/sdk/project-structure).
+
+## Enlaces y navegación
+
+```tsx title="navigation.tsx"
+import { Button, Destinations, OlibiaLink, Stack, navigate } from 'olibia/client';
+
+export const NavigationSample = ({ companyId }: { companyId: string }) => (
+  <Stack gap="small">
+    {/* A un registro, en una de sus pestañas. */}
+    <OlibiaLink to={Destinations.record({ object: 'company', recordId: companyId }, { tab: 'cobranza' })}>
+      Ver la cobranza de la empresa
+    </OlibiaLink>
+    {/* A una página de la app, por el nombre de su carpeta. */}
+    <OlibiaLink to={Destinations.appPage('resumen')}>Abrir el resumen de cobranza</OlibiaLink>
+    {/* Desde el código, por ejemplo al terminar una acción. */}
+    <Button onClick={() => navigate(Destinations.appSettings())}>Abrir ajustes</Button>
+  </Stack>
+);
+```
+
+- `OlibiaLink` es un enlace a un destino. Lleva `to` y su texto.
+- `navigate(destino)` lleva a la persona desde el código y devuelve una promesa. Si el destino no existe no hace nada y deja un aviso en la consola.
+
+Lo usual es navegar al hacer clic en una fila. La tabla de la plantilla abre la ficha de la empresa:
+
+```tsx title="src/app/pages/inicio/page.tsx"
+      <Table
+        query={recordsQuery({ object: 'company', sort: [{ field: 'name', dir: 'asc' }], limit: 20 })}
+        columns={[{ field: 'name' }]}
+        emptyTitle="Todavía no hay empresas"
+        onRowClick={row => navigate(Destinations.record({ object: 'company', recordId: row.id }))}
+      />
+```
+
+Un comando suele ser solo eso, un destino:
+
+```tsx title="src/app/extensions/abrir-cobranza/extension.tsx"
+  onTrigger: async () => {
+    await navigate(Destinations.appPage('resumen'));
+  }
+```
+
+## Hacia afuera [#afuera]
+
+`Link` lleva a un sitio de afuera de Olibia. La dirección tiene que ser https y estar bajo uno de los hosts de `permittedHosts.links` de `olibia.config.ts`. Un enlace a otro host no se abre, y Olibia avisa que la app no tiene permitido ese sitio.
+
+```tsx title="link.tsx"
+import { Destinations, Link, OlibiaLink, Stack } from 'olibia/client';
+
+export const LinkSample = ({ companyId }: { companyId: string }) => (
+  <Stack gap="small">
+    {/* Hacia afuera: solo a un host de `permittedHosts.links`. */}
+    <Link href={`https://erp.example.com/empresas/${encodeURIComponent(companyId)}`}>Abrir en el ERP</Link>
+    {/* Dentro de Olibia: a un destino. */}
+    <OlibiaLink to={Destinations.record({ object: 'company', recordId: companyId })}>Abrir la empresa</OlibiaLink>
+  </Stack>
+);
+```
+
+Los hosts de los enlaces los ve quien administra antes de aceptar la app, junto con los de las llamadas y los de las imágenes.
+
+Lee más en [Comando](/sdk/places/command) y en [Componentes](/sdk/components#acciones-y-enlaces).

@@ -1,0 +1,3157 @@
+{
+ "slug": "jobs",
+ "title": "Importar, exportar y trabajos",
+ "operations": [
+  {
+   "id": "listImports",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/imports",
+   "summary": "Lista el historial de importaciones",
+   "description": "Devuelve el historial de importaciones, con su estado y sus cifras.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "jobs:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [
+     {
+      "name": "object",
+      "type": "string",
+      "required": false,
+      "description": "Solo las de un objeto."
+     },
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/imports' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"1d3f5b79-82a4-46ce-b1a3-df7c9e1a5b80\",\n      \"object\": \"company\",\n      \"file_name\": \"empresas-diciembre.csv\",\n      \"status\": \"analyzed\",\n      \"mapping\": {\n        \"matching_attribute\": \"nit\",\n        \"columns\": [\n          {\n            \"column\": \"NIT\",\n            \"attribute\": \"nit\"\n          },\n          {\n            \"column\": \"Razón social\",\n            \"attribute\": \"name\"\n          },\n          {\n            \"column\": \"Notas\",\n            \"attribute\": null\n          }\n        ]\n      },\n      \"counts\": {\n        \"total\": 1200,\n        \"created\": 0,\n        \"updated\": 0,\n        \"failed\": 0\n      },\n      \"job_id\": null,\n      \"created_by\": \"u_8f2k1\",\n      \"created_at\": \"2026-12-03T15:04:05Z\"\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": null,\n    \"has_more\": false\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de Import",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la importación.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto.",
+         "name": "object",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre del archivo.",
+         "name": "file_name"
+        },
+        {
+         "type": "string",
+         "description": "Estado: subida, analizada, corriendo, terminada, fallida o cancelada.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "ref": "ImportMapping",
+         "description": "El mapeo de una importación.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Slug de la propiedad única con la que se empareja. Sin ella, todo se crea.",
+           "nullable": true,
+           "name": "matching_attribute"
+          },
+          {
+           "type": "array de object",
+           "description": "Qué columna va a qué propiedad.",
+           "children": [
+            {
+             "type": "string",
+             "description": "Nombre de la columna del archivo.",
+             "name": "column",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Slug de la propiedad, o `null` para ignorarla.",
+             "nullable": true,
+             "name": "attribute",
+             "required": true
+            }
+           ],
+           "name": "columns",
+           "required": true
+          }
+         ],
+         "name": "mapping"
+        },
+        {
+         "type": "object",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Filas.",
+           "name": "total"
+          },
+          {
+           "type": "integer",
+           "description": "Creados.",
+           "name": "created"
+          },
+          {
+           "type": "integer",
+           "description": "Actualizados.",
+           "name": "updated"
+          },
+          {
+           "type": "integer",
+           "description": "Fallidos.",
+           "name": "failed"
+          }
+         ],
+         "open": true,
+         "name": "counts"
+        },
+        {
+         "type": "string",
+         "description": "Su trabajo, cuando está corriendo.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "job_id"
+        },
+        {
+         "type": "string",
+         "description": "Quién la subió.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo.",
+         "format": "date-time",
+         "name": "created_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "createImport",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/imports",
+   "summary": "Sube un CSV o un XLSX para importar a un objeto",
+   "description": "Sube un archivo CSV o XLSX para importarlo a un objeto. Después define el mapeo con `updateImportMapping` y córrela con `runImportAction`.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "imports:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "413",
+     "code": "payload_too_large",
+     "description": "El cuerpo, el archivo o el lote pasa el tope."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/imports' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -F 'file=(el contenido del archivo)' \\\n  -F 'object=company'"
+     }
+    ],
+    "response": [
+     {
+      "label": "201",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"1d3f5b79-82a4-46ce-b1a3-df7c9e1a5b80\",\n    \"object\": \"company\",\n    \"file_name\": \"empresas-diciembre.csv\",\n    \"status\": \"uploaded\",\n    \"mapping\": {\n      \"matching_attribute\": null,\n      \"columns\": []\n    },\n    \"counts\": {\n      \"total\": 1200,\n      \"created\": 0,\n      \"updated\": 0,\n      \"failed\": 0\n    },\n    \"job_id\": null,\n    \"created_by\": \"u_8f2k1\",\n    \"created_at\": \"2026-12-03T15:04:05Z\"\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "multipart/form-data",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "string",
+       "description": "El archivo.",
+       "format": "binary",
+       "name": "file",
+       "required": true
+      },
+      {
+       "type": "string",
+       "description": "Key del objeto.",
+       "name": "object",
+       "required": true
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "201",
+    "description": "Creado.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Import",
+       "description": "Una importación.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la importación.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto.",
+         "name": "object",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre del archivo.",
+         "name": "file_name"
+        },
+        {
+         "type": "string",
+         "description": "Estado: subida, analizada, corriendo, terminada, fallida o cancelada.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "ref": "ImportMapping",
+         "description": "El mapeo de una importación.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Slug de la propiedad única con la que se empareja. Sin ella, todo se crea.",
+           "nullable": true,
+           "name": "matching_attribute"
+          },
+          {
+           "type": "array de object",
+           "description": "Qué columna va a qué propiedad.",
+           "children": [
+            {
+             "type": "string",
+             "description": "Nombre de la columna del archivo.",
+             "name": "column",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Slug de la propiedad, o `null` para ignorarla.",
+             "nullable": true,
+             "name": "attribute",
+             "required": true
+            }
+           ],
+           "name": "columns",
+           "required": true
+          }
+         ],
+         "name": "mapping"
+        },
+        {
+         "type": "object",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Filas.",
+           "name": "total"
+          },
+          {
+           "type": "integer",
+           "description": "Creados.",
+           "name": "created"
+          },
+          {
+           "type": "integer",
+           "description": "Actualizados.",
+           "name": "updated"
+          },
+          {
+           "type": "integer",
+           "description": "Fallidos.",
+           "name": "failed"
+          }
+         ],
+         "open": true,
+         "name": "counts"
+        },
+        {
+         "type": "string",
+         "description": "Su trabajo, cuando está corriendo.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "job_id"
+        },
+        {
+         "type": "string",
+         "description": "Quién la subió.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo.",
+         "format": "date-time",
+         "name": "created_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getImport",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/imports/{id}",
+   "summary": "Trae el estado y las cifras de una importación",
+   "description": "Devuelve una importación con su estado, su mapeo y cuántas filas creó, actualizó o fallaron.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "jobs:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/imports/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"1d3f5b79-82a4-46ce-b1a3-df7c9e1a5b80\",\n    \"object\": \"company\",\n    \"file_name\": \"empresas-diciembre.csv\",\n    \"status\": \"analyzed\",\n    \"mapping\": {\n      \"matching_attribute\": \"nit\",\n      \"columns\": [\n        {\n          \"column\": \"NIT\",\n          \"attribute\": \"nit\"\n        },\n        {\n          \"column\": \"Razón social\",\n          \"attribute\": \"name\"\n        },\n        {\n          \"column\": \"Notas\",\n          \"attribute\": null\n        }\n      ]\n    },\n    \"counts\": {\n      \"total\": 1200,\n      \"created\": 0,\n      \"updated\": 0,\n      \"failed\": 0\n    },\n    \"job_id\": null,\n    \"created_by\": \"u_8f2k1\",\n    \"created_at\": \"2026-12-03T15:04:05Z\"\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Import",
+       "description": "Una importación.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la importación.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto.",
+         "name": "object",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre del archivo.",
+         "name": "file_name"
+        },
+        {
+         "type": "string",
+         "description": "Estado: subida, analizada, corriendo, terminada, fallida o cancelada.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "ref": "ImportMapping",
+         "description": "El mapeo de una importación.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Slug de la propiedad única con la que se empareja. Sin ella, todo se crea.",
+           "nullable": true,
+           "name": "matching_attribute"
+          },
+          {
+           "type": "array de object",
+           "description": "Qué columna va a qué propiedad.",
+           "children": [
+            {
+             "type": "string",
+             "description": "Nombre de la columna del archivo.",
+             "name": "column",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Slug de la propiedad, o `null` para ignorarla.",
+             "nullable": true,
+             "name": "attribute",
+             "required": true
+            }
+           ],
+           "name": "columns",
+           "required": true
+          }
+         ],
+         "name": "mapping"
+        },
+        {
+         "type": "object",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Filas.",
+           "name": "total"
+          },
+          {
+           "type": "integer",
+           "description": "Creados.",
+           "name": "created"
+          },
+          {
+           "type": "integer",
+           "description": "Actualizados.",
+           "name": "updated"
+          },
+          {
+           "type": "integer",
+           "description": "Fallidos.",
+           "name": "failed"
+          }
+         ],
+         "open": true,
+         "name": "counts"
+        },
+        {
+         "type": "string",
+         "description": "Su trabajo, cuando está corriendo.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "job_id"
+        },
+        {
+         "type": "string",
+         "description": "Quién la subió.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo.",
+         "format": "date-time",
+         "name": "created_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "updateImportMapping",
+   "kind": "operation",
+   "method": "PUT",
+   "path": "/v1/imports/{id}/mapping",
+   "summary": "Guarda el mapeo de una importación",
+   "description": "Define qué columna del archivo va a qué propiedad y con qué propiedad única se emparejan las filas. Sin esa propiedad, todas las filas se crean.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "imports:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X PUT 'https://api.olibia.example/v1/imports/{id}/mapping' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"matching_attribute\": \"nit\",\n  \"columns\": [\n    {\n      \"column\": \"NIT\",\n      \"attribute\": \"nit\"\n    },\n    {\n      \"column\": \"Razón social\",\n      \"attribute\": \"name\"\n    },\n    {\n      \"column\": \"Notas\",\n      \"attribute\": null\n    }\n  ]\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"1d3f5b79-82a4-46ce-b1a3-df7c9e1a5b80\",\n    \"object\": \"company\",\n    \"file_name\": \"empresas-diciembre.csv\",\n    \"status\": \"analyzed\",\n    \"mapping\": {\n      \"matching_attribute\": \"nit\",\n      \"columns\": [\n        {\n          \"column\": \"NIT\",\n          \"attribute\": \"nit\"\n        },\n        {\n          \"column\": \"Razón social\",\n          \"attribute\": \"name\"\n        },\n        {\n          \"column\": \"Notas\",\n          \"attribute\": null\n        }\n      ]\n    },\n    \"counts\": {\n      \"total\": 1200,\n      \"created\": 0,\n      \"updated\": 0,\n      \"failed\": 0\n    },\n    \"job_id\": null,\n    \"created_by\": \"u_8f2k1\",\n    \"created_at\": \"2026-12-03T15:04:05Z\"\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "ImportMapping",
+     "description": "El mapeo de una importación.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Slug de la propiedad única con la que se empareja. Sin ella, todo se crea.",
+       "nullable": true,
+       "name": "matching_attribute"
+      },
+      {
+       "type": "array de object",
+       "description": "Qué columna va a qué propiedad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Nombre de la columna del archivo.",
+         "name": "column",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Slug de la propiedad, o `null` para ignorarla.",
+         "nullable": true,
+         "name": "attribute",
+         "required": true
+        }
+       ],
+       "name": "columns",
+       "required": true
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Import",
+       "description": "Una importación.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la importación.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto.",
+         "name": "object",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre del archivo.",
+         "name": "file_name"
+        },
+        {
+         "type": "string",
+         "description": "Estado: subida, analizada, corriendo, terminada, fallida o cancelada.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "ref": "ImportMapping",
+         "description": "El mapeo de una importación.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Slug de la propiedad única con la que se empareja. Sin ella, todo se crea.",
+           "nullable": true,
+           "name": "matching_attribute"
+          },
+          {
+           "type": "array de object",
+           "description": "Qué columna va a qué propiedad.",
+           "children": [
+            {
+             "type": "string",
+             "description": "Nombre de la columna del archivo.",
+             "name": "column",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Slug de la propiedad, o `null` para ignorarla.",
+             "nullable": true,
+             "name": "attribute",
+             "required": true
+            }
+           ],
+           "name": "columns",
+           "required": true
+          }
+         ],
+         "name": "mapping"
+        },
+        {
+         "type": "object",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Filas.",
+           "name": "total"
+          },
+          {
+           "type": "integer",
+           "description": "Creados.",
+           "name": "created"
+          },
+          {
+           "type": "integer",
+           "description": "Actualizados.",
+           "name": "updated"
+          },
+          {
+           "type": "integer",
+           "description": "Fallidos.",
+           "name": "failed"
+          }
+         ],
+         "open": true,
+         "name": "counts"
+        },
+        {
+         "type": "string",
+         "description": "Su trabajo, cuando está corriendo.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "job_id"
+        },
+        {
+         "type": "string",
+         "description": "Quién la subió.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo.",
+         "format": "date-time",
+         "name": "created_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getImportPreview",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/imports/{id}/preview",
+   "summary": "Trae las primeras filas de una importación ya interpretadas",
+   "description": "Devuelve las primeras filas de una importación ya interpretadas con su mapeo.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "jobs:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/imports/{id}/preview' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"nit\": \"900123456\",\n      \"name\": \"ACME\"\n    },\n    {\n      \"nit\": \"900654321\",\n      \"name\": \"Comercial Ejemplo\"\n    }\n  ]\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de object",
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "listImportErrors",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/imports/{id}/errors",
+   "summary": "Lista las filas de una importación que fallaron",
+   "description": "Devuelve las filas de una importación que fallaron, con su número, su columna y el motivo.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "jobs:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [
+     {
+      "name": "code",
+      "type": "string",
+      "required": false,
+      "description": "Solo las de un motivo."
+     },
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/imports/{id}/errors' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"row\": 17,\n      \"column\": \"NIT\",\n      \"code\": \"required\",\n      \"message\": \"El NIT es obligatorio.\"\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": null,\n    \"has_more\": false\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de ImportRowError",
+       "children": [
+        {
+         "type": "integer",
+         "description": "Número de fila.",
+         "name": "row",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Columna.",
+         "nullable": true,
+         "name": "column"
+        },
+        {
+         "type": "string",
+         "description": "Código del motivo.",
+         "name": "code",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Motivo.",
+         "name": "message"
+        }
+       ],
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "runImportAction",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/imports/{id}/{action}",
+   "summary": "Analiza, corre o cancela una importación",
+   "description": "Analiza, corre o cancela una importación. `run` responde `202`: la importación sigue en segundo plano como un trabajo.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "imports:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     },
+     {
+      "name": "action",
+      "type": "string",
+      "required": true,
+      "description": "Qué se hace con la importación.",
+      "enum": [
+       "analyze",
+       "run",
+       "cancel"
+      ]
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [
+    {
+     "status": "202",
+     "description": "Aceptado: la importación corre como un trabajo. Trae su `job_id`."
+    }
+   ],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/imports/{id}/{action}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"1d3f5b79-82a4-46ce-b1a3-df7c9e1a5b80\",\n    \"object\": \"company\",\n    \"file_name\": \"empresas-diciembre.csv\",\n    \"status\": \"running\",\n    \"mapping\": {\n      \"matching_attribute\": \"nit\",\n      \"columns\": [\n        {\n          \"column\": \"NIT\",\n          \"attribute\": \"nit\"\n        },\n        {\n          \"column\": \"Razón social\",\n          \"attribute\": \"name\"\n        },\n        {\n          \"column\": \"Notas\",\n          \"attribute\": null\n        }\n      ]\n    },\n    \"counts\": {\n      \"total\": 1200,\n      \"created\": 0,\n      \"updated\": 0,\n      \"failed\": 0\n    },\n    \"job_id\": \"0c2e4a68-7193-45bd-a0f2-ce6b8d0f4a79\",\n    \"created_by\": \"u_8f2k1\",\n    \"created_at\": \"2026-12-03T15:04:05Z\"\n  }\n}"
+     },
+     {
+      "label": "202",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"object\": \"string\",\n    \"file_name\": \"string\",\n    \"status\": \"string\",\n    \"mapping\": {\n      \"matching_attribute\": \"string\",\n      \"columns\": [\n        {\n          \"column\": \"string\",\n          \"attribute\": \"string\"\n        }\n      ]\n    },\n    \"counts\": {\n      \"total\": 1,\n      \"created\": 1,\n      \"updated\": 1,\n      \"failed\": 1\n    },\n    \"job_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"created_by\": \"string\",\n    \"created_at\": \"2026-11-20T14:12:09Z\"\n  }\n}",
+      "generated": true
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Import",
+       "description": "Una importación.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la importación.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Key del objeto.",
+         "name": "object",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Nombre del archivo.",
+         "name": "file_name"
+        },
+        {
+         "type": "string",
+         "description": "Estado: subida, analizada, corriendo, terminada, fallida o cancelada.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "ref": "ImportMapping",
+         "description": "El mapeo de una importación.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Slug de la propiedad única con la que se empareja. Sin ella, todo se crea.",
+           "nullable": true,
+           "name": "matching_attribute"
+          },
+          {
+           "type": "array de object",
+           "description": "Qué columna va a qué propiedad.",
+           "children": [
+            {
+             "type": "string",
+             "description": "Nombre de la columna del archivo.",
+             "name": "column",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Slug de la propiedad, o `null` para ignorarla.",
+             "nullable": true,
+             "name": "attribute",
+             "required": true
+            }
+           ],
+           "name": "columns",
+           "required": true
+          }
+         ],
+         "name": "mapping"
+        },
+        {
+         "type": "object",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Filas.",
+           "name": "total"
+          },
+          {
+           "type": "integer",
+           "description": "Creados.",
+           "name": "created"
+          },
+          {
+           "type": "integer",
+           "description": "Actualizados.",
+           "name": "updated"
+          },
+          {
+           "type": "integer",
+           "description": "Fallidos.",
+           "name": "failed"
+          }
+         ],
+         "open": true,
+         "name": "counts"
+        },
+        {
+         "type": "string",
+         "description": "Su trabajo, cuando está corriendo.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "job_id"
+        },
+        {
+         "type": "string",
+         "description": "Quién la subió.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo.",
+         "format": "date-time",
+         "name": "created_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "createExport",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/exports",
+   "summary": "Exporta una vista o una consulta a CSV o XLSX",
+   "description": "Exporta a CSV o XLSX una vista guardada, una consulta o los envíos de un formulario. Responde `202` y sigue en segundo plano; al terminar, `getExport` trae la URL de descarga.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "exports:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": [
+     {
+      "name": "X-Timezone",
+      "type": "string",
+      "required": false,
+      "description": "Zona horaria para los filtros relativos («hoy», «últimos 30 días») de este pedido. Sin ella, la del espacio. Vale para toda la API.",
+      "example": "America/Bogota"
+     },
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/exports' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"object\": \"deal\",\n  \"view_id\": \"13e7a9c5-6b48-4d02-b1f3-9d5a7c2e4b86\",\n  \"format\": \"xlsx\"\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "202",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"3e4a6c80-93b5-47df-82b4-e08d0f2b6c91\",\n    \"status\": \"queued\",\n    \"format\": \"xlsx\",\n    \"download_url\": null,\n    \"job_id\": \"0c2e4a68-7193-45bd-a0f2-ce6b8d0f4a79\",\n    \"created_at\": \"2026-12-03T15:04:05Z\"\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "ExportCreate",
+     "description": "Exporta una vista, una consulta o los envíos de un formulario.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Key del objeto.",
+       "name": "object"
+      },
+      {
+       "type": "string",
+       "description": "Exporta una vista guardada.",
+       "format": "uuid",
+       "name": "view_id"
+      },
+      {
+       "type": "object",
+       "ref": "RecordQuery",
+       "description": "Búsqueda sobre un objeto con el motor de las vistas: una búsqueda por la API y una vista filtrada nunca dan resultados distintos.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Texto, como el buscador de un listado.",
+         "name": "q"
+        },
+        {
+         "type": "object",
+         "ref": "FilterGroup",
+         "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+         "constraints": [
+          "al menos 1 claves",
+          "hasta 1 claves"
+         ],
+         "children": [
+          {
+           "type": "array de FilterNode",
+           "description": "Se cumplen todas.",
+           "variants": [
+            {
+             "label": "FilterCondition",
+             "node": {
+              "type": "object",
+              "ref": "FilterCondition",
+              "description": "Una condición sobre una propiedad.",
+              "children": [
+               {
+                "type": "string",
+                "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+                "name": "attribute",
+                "required": true
+               },
+               {
+                "type": "string",
+                "ref": "FilterOperator",
+                "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+                "enum": [
+                 "contains",
+                 "does_not_contain",
+                 "starts_with",
+                 "ends_with",
+                 "is",
+                 "is_not",
+                 "in",
+                 "not_in",
+                 "includes",
+                 "includes_none",
+                 "greater_than",
+                 "less_than",
+                 "between",
+                 "before",
+                 "after",
+                 "within_last_days",
+                 "older_than_days",
+                 "empty",
+                 "not_empty",
+                 "has_connection",
+                 "has_no_connection"
+                ],
+                "name": "operator",
+                "required": true
+               },
+               {
+                "type": "cualquiera",
+                "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+                "name": "value"
+               }
+              ]
+             }
+            },
+            {
+             "label": "FilterGroup",
+             "node": {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "recursive": true
+             }
+            }
+           ],
+           "name": "all"
+          },
+          {
+           "type": "array de FilterNode",
+           "description": "Se cumple alguna.",
+           "variants": [
+            {
+             "label": "FilterCondition",
+             "node": {
+              "type": "object",
+              "ref": "FilterCondition",
+              "description": "Una condición sobre una propiedad.",
+              "children": [
+               {
+                "type": "string",
+                "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+                "name": "attribute",
+                "required": true
+               },
+               {
+                "type": "string",
+                "ref": "FilterOperator",
+                "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+                "enum": [
+                 "contains",
+                 "does_not_contain",
+                 "starts_with",
+                 "ends_with",
+                 "is",
+                 "is_not",
+                 "in",
+                 "not_in",
+                 "includes",
+                 "includes_none",
+                 "greater_than",
+                 "less_than",
+                 "between",
+                 "before",
+                 "after",
+                 "within_last_days",
+                 "older_than_days",
+                 "empty",
+                 "not_empty",
+                 "has_connection",
+                 "has_no_connection"
+                ],
+                "name": "operator",
+                "required": true
+               },
+               {
+                "type": "cualquiera",
+                "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+                "name": "value"
+               }
+              ]
+             }
+            },
+            {
+             "label": "FilterGroup",
+             "node": {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "recursive": true
+             }
+            }
+           ],
+           "name": "any"
+          }
+         ],
+         "name": "filter"
+        },
+        {
+         "type": "string",
+         "description": "Usa los filtros y el orden de una vista guardada.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "view_id"
+        },
+        {
+         "type": "string",
+         "description": "Limita a un pipeline.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "pipeline_id"
+        },
+        {
+         "type": "object",
+         "ref": "RelatedTo",
+         "description": "Limita la búsqueda a los registros vinculados con un registro de partida. Es lo que usa la pestaña de listado de relación. Todo se nombra desde el registro de partida: su objeto, su id y la relación como la ve ese objeto. Por ejemplo, los negocios de una empresa se buscan en `POST /v1/objects/deal/records/query` con `{ \"object\": \"company\", \"record_id\": \"<id de la empresa>\", \"relation\": \"deals\" }`. Si partes de la propiedad de relación del objeto que buscas (`company` en `deal`), `relation` es su `relation.inverse_slug`.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Key del objeto del registro de partida. Es el otro objeto, no el de la ruta, salvo en una relación de un objeto consigo mismo.",
+           "name": "object",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Id del registro de partida. Si no existe o queda fuera del alcance del token, responde `404`.",
+           "format": "uuid",
+           "name": "record_id",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Slug de la propiedad de relación del objeto de partida (`object`) que apunta al objeto de la ruta. Si no existe o apunta a otro objeto, responde `422`.",
+           "name": "relation",
+           "required": true
+          }
+         ],
+         "name": "related_to"
+        },
+        {
+         "type": "array de Sort",
+         "description": "Claves de orden, en el orden dado. El `id` se agrega siempre al final para que el cursor sea estable.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Slug de la propiedad. Puede cruzar una relación.",
+           "name": "attribute",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Dirección.",
+           "enum": [
+            "asc",
+            "desc"
+           ],
+           "name": "direction",
+           "required": true
+          }
+         ],
+         "name": "sorts"
+        },
+        {
+         "type": "array de string",
+         "description": "Slugs de las propiedades a traer. Sin él, todas las visibles.",
+         "name": "fields"
+        },
+        {
+         "type": "array de string",
+         "description": "Datos vecinos: una propiedad de un relacionado (`company.name`) o `permissions`.",
+         "name": "include"
+        },
+        {
+         "type": "array de Aggregation",
+         "description": "Medidas sobre todos los registros que cumplen, no solo sobre la página.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Slug de la propiedad. En `count` puede faltar.",
+           "name": "attribute"
+          },
+          {
+           "type": "string",
+           "description": "Qué se mide.",
+           "enum": [
+            "count",
+            "sum",
+            "average",
+            "min",
+            "max",
+            "count_filled",
+            "count_empty",
+            "percent_filled",
+            "percent_empty"
+           ],
+           "name": "type",
+           "required": true
+          }
+         ],
+         "name": "aggregations"
+        },
+        {
+         "type": "string",
+         "description": "Solo lo creado, cambiado o archivado desde esa fecha.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "updated_since"
+        },
+        {
+         "type": "string",
+         "description": "Qué registros entran.",
+         "enum": [
+          "active",
+          "archived",
+          "all"
+         ],
+         "default": "active",
+         "name": "scope"
+        },
+        {
+         "type": "boolean",
+         "description": "Pide el total en `pagination.total`.",
+         "default": "false",
+         "name": "include_total"
+        },
+        {
+         "type": "integer",
+         "description": "Tamaño de página.",
+         "default": "50",
+         "constraints": [
+          "mínimo 1",
+          "máximo 100"
+         ],
+         "name": "limit"
+        },
+        {
+         "type": "string",
+         "description": "Cursor de la página a traer.",
+         "nullable": true,
+         "name": "cursor"
+        }
+       ],
+       "name": "query"
+      },
+      {
+       "type": "string",
+       "description": "Exporta los envíos de un formulario.",
+       "format": "uuid",
+       "name": "form_id"
+      },
+      {
+       "type": "array de string",
+       "description": "Slugs de las columnas.",
+       "name": "fields"
+      },
+      {
+       "type": "string",
+       "description": "Formato.",
+       "enum": [
+        "csv",
+        "xlsx"
+       ],
+       "default": "csv",
+       "name": "format"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "202",
+    "description": "Aceptado: la exportación corre como un trabajo.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Export",
+       "description": "Una exportación.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la exportación.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Formato.",
+         "enum": [
+          "csv",
+          "xlsx"
+         ],
+         "name": "format",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "URL firmada, al terminar. Exige el mismo token que la pidió.",
+         "format": "uri",
+         "nullable": true,
+         "name": "download_url"
+        },
+        {
+         "type": "string",
+         "description": "Su trabajo.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "job_id"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se pidió.",
+         "format": "date-time",
+         "name": "created_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getExport",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/exports/{id}",
+   "summary": "Trae el estado de una exportación",
+   "description": "Devuelve el estado de una exportación y, al terminar, una `download_url` firmada. La descarga exige el mismo token que pidió la exportación.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "jobs:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/exports/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"3e4a6c80-93b5-47df-82b4-e08d0f2b6c91\",\n    \"status\": \"done\",\n    \"format\": \"xlsx\",\n    \"download_url\": \"https://files.olibia.example/x/3e4a6c80?firma=7b1d3f\",\n    \"job_id\": \"0c2e4a68-7193-45bd-a0f2-ce6b8d0f4a79\",\n    \"created_at\": \"2026-12-03T15:04:05Z\"\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Export",
+       "description": "Una exportación.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la exportación.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado.",
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Formato.",
+         "enum": [
+          "csv",
+          "xlsx"
+         ],
+         "name": "format",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "URL firmada, al terminar. Exige el mismo token que la pidió.",
+         "format": "uri",
+         "nullable": true,
+         "name": "download_url"
+        },
+        {
+         "type": "string",
+         "description": "Su trabajo.",
+         "format": "uuid",
+         "nullable": true,
+         "name": "job_id"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se pidió.",
+         "format": "date-time",
+         "name": "created_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "listJobs",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/jobs",
+   "summary": "Lista los trabajos de quien llama",
+   "description": "Devuelve los trabajos en segundo plano que pidió quien llama.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "jobs:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [
+     {
+      "name": "status",
+      "type": "string",
+      "required": false,
+      "description": "Solo los de un estado.",
+      "enum": [
+       "queued",
+       "running",
+       "done",
+       "failed",
+       "cancelled"
+      ]
+     },
+     {
+      "name": "kind",
+      "type": "string",
+      "required": false,
+      "description": "Solo los de una clase."
+     },
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/jobs' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"0c2e4a68-7193-45bd-a0f2-ce6b8d0f4a79\",\n      \"kind\": \"import\",\n      \"status\": \"running\",\n      \"progress\": {\n        \"total\": 1200,\n        \"processed\": 480,\n        \"failed\": 3\n      },\n      \"result\": null,\n      \"error\": null,\n      \"created_by\": \"u_8f2k1\",\n      \"created_at\": \"2026-12-03T15:04:05Z\",\n      \"finished_at\": null\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": null,\n    \"has_more\": false\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de Job",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del trabajo.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Clase: `import`, `export`, `records.batch` y las demás.",
+         "name": "kind",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado.",
+         "enum": [
+          "queued",
+          "running",
+          "done",
+          "failed",
+          "cancelled"
+         ],
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "description": "Avance.",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Total.",
+           "nullable": true,
+           "name": "total"
+          },
+          {
+           "type": "integer",
+           "description": "Procesados.",
+           "name": "processed"
+          },
+          {
+           "type": "integer",
+           "description": "Fallidos.",
+           "name": "failed"
+          }
+         ],
+         "open": true,
+         "name": "progress"
+        },
+        {
+         "type": "object",
+         "description": "El resultado al terminar. Un trabajo cancelado dice lo que ya quedó escrito.",
+         "nullable": true,
+         "name": "result"
+        },
+        {
+         "type": "uno de",
+         "variants": [
+          {
+           "label": "ErrorBody",
+           "node": {
+            "type": "object",
+            "ref": "ErrorBody",
+            "description": "El cuerpo de un error.",
+            "children": [
+             {
+              "type": "string",
+              "description": "Código estable del error. Ramifica por este valor, nunca por el texto de `message`. Agregar un código nuevo dentro de un estado ya documentado no rompe la versión.",
+              "name": "code",
+              "required": true
+             },
+             {
+              "type": "string",
+              "description": "Explicación para una persona, en el idioma de `Accept-Language`.",
+              "name": "message",
+              "required": true
+             },
+             {
+              "type": "string",
+              "ref": "ForbiddenReason",
+              "description": "Por qué se negó el pedido: falta el alcance, el rol no puede sobre el objeto, el campo es de solo lectura, solo se edita por la API o está oculto, la acción no está permitida, la app no se puede abrir, o quien acepta quiere conceder un alcance que su propio rol no tiene.",
+              "enum": [
+               "scope_missing",
+               "object_access",
+               "field_read_only",
+               "field_api_edit_only",
+               "field_hidden",
+               "action_access",
+               "app_access",
+               "scope_not_grantable"
+              ],
+              "name": "reason"
+             },
+             {
+              "type": "array de ErrorDetail",
+              "description": "Los problemas puntuales, uno por campo o por regla. Siempre es una lista; puede venir vacía.",
+              "children": [
+               {
+                "type": "string",
+                "description": "Ruta del campo con el problema, como `values.nit`.",
+                "name": "path",
+                "required": true
+               },
+               {
+                "type": "string",
+                "description": "Código del problema, como `required` o `unknown_field`.",
+                "name": "code",
+                "required": true
+               },
+               {
+                "type": "string",
+                "description": "Explicación en el idioma de `Accept-Language`.",
+                "name": "message",
+                "required": true
+               },
+               {
+                "type": "string",
+                "description": "Pista para corregirlo, si la hay.",
+                "name": "hint"
+               }
+              ],
+              "open": true,
+              "name": "details"
+             },
+             {
+              "type": "object",
+              "description": "Datos estructurados del error, cuando los hay. Es un objeto abierto: cada código documenta sus claves.",
+              "children": [
+               {
+                "type": "string",
+                "description": "En un `429`: la política de límites que se pasó.",
+                "name": "policy"
+               },
+               {
+                "type": "array de string",
+                "description": "En `scope_missing`: los alcances que faltan.",
+                "name": "required"
+               },
+               {
+                "type": "integer",
+                "description": "Al volver única u obligatoria una propiedad: cuántos registros no cumplen.",
+                "name": "conflicts"
+               },
+               {
+                "type": "array de string",
+                "description": "En un upsert con varias coincidencias: los registros que coinciden.",
+                "name": "record_ids"
+               },
+               {
+                "type": "string",
+                "description": "En `record_merged`: el registro en el que se combinó.",
+                "format": "uuid",
+                "name": "merged_into"
+               },
+               {
+                "type": "string",
+                "description": "En el diario de eventos: el cursor más viejo que todavía se puede pedir.",
+                "name": "earliest_cursor"
+               },
+               {
+                "type": "object",
+                "description": "Al borrar una conexión en uso: quién la usa.",
+                "open": true,
+                "name": "usage"
+               },
+               {
+                "type": "string",
+                "description": "En `connection_missing`: la clave de la conexión que falta.",
+                "name": "key"
+               },
+               {
+                "type": "string",
+                "description": "En `connection_missing`: si es del espacio (`workspace`) o de la persona (`user`).",
+                "name": "scope"
+               },
+               {
+                "type": "object",
+                "description": "En `consent_required` y en `consent_incomplete`: lo que la versión pide y todavía no se aceptó.",
+                "children": [
+                 {
+                  "type": "array de string",
+                  "description": "Alcances que faltan aceptar.",
+                  "name": "scopes"
+                 },
+                 {
+                  "type": "array de string",
+                  "description": "Destinos que faltan aceptar.",
+                  "name": "hosts"
+                 },
+                 {
+                  "type": "array de string",
+                  "description": "Objetos que faltan aceptar.",
+                  "name": "objects"
+                 }
+                ],
+                "open": true,
+                "name": "missing"
+               }
+              ],
+              "open": true,
+              "name": "context"
+             },
+             {
+              "type": "string",
+              "description": "El mismo valor de la cabecera `X-Request-Id`. Es lo que se le pide a quien reporta un problema.",
+              "name": "request_id",
+              "required": true
+             }
+            ]
+           }
+          },
+          {
+           "label": "Opción 2",
+           "node": {
+            "type": "cualquiera",
+            "nullable": true
+           }
+          }
+         ],
+         "name": "error"
+        },
+        {
+         "type": "string",
+         "description": "Quién lo pidió.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se pidió.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo terminó.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "finished_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "createJob",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/jobs",
+   "summary": "Crea un trabajo para un lote grande",
+   "description": "Crea un trabajo en segundo plano para un lote de más de 100 registros, hasta 50 000. Responde `202` con el `job_id`.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "records:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/jobs' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"kind\": \"records.batch\",\n  \"input\": {\n    \"object\": \"company\",\n    \"operation\": \"upsert\",\n    \"matching_attribute\": \"nit\",\n    \"file_id\": \"b3d5f791-4e60-428a-bdcf-9b3e5a7c1d46\"\n  }\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "202",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"job_id\": \"81c5e7a9-2d30-4b64-9f8a-5e1c3b7d0f75\"\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "JobCreate",
+     "description": "Crea un trabajo en segundo plano.",
+     "children": [
+      {
+       "type": "string",
+       "description": "Clase de trabajo. `records.batch` es un lote de más de 100 y hasta 50 000 elementos.",
+       "name": "kind",
+       "required": true
+      },
+      {
+       "type": "object",
+       "description": "La entrada del trabajo. En `records.batch`: el objeto, la operación y los elementos, con la forma de los lotes.",
+       "open": true,
+       "name": "input",
+       "required": true
+      }
+     ],
+     "open": true
+    }
+   },
+   "response": {
+    "status": "202",
+    "description": "Aceptado: sigue en segundo plano. Consulta el trabajo en `GET /v1/jobs/{id}`.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "JobRef",
+       "description": "Referencia a un trabajo asíncrono.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del trabajo. Consúltalo en `GET /v1/jobs/{id}`.",
+         "format": "uuid",
+         "name": "job_id",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getJob",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/jobs/{id}",
+   "summary": "Trae un trabajo",
+   "description": "Devuelve un trabajo con su estado, su avance y su resultado.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "jobs:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/jobs/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"0c2e4a68-7193-45bd-a0f2-ce6b8d0f4a79\",\n    \"kind\": \"import\",\n    \"status\": \"done\",\n    \"progress\": {\n      \"total\": 1200,\n      \"processed\": 1200,\n      \"failed\": 3\n    },\n    \"result\": {\n      \"created\": 812,\n      \"updated\": 385,\n      \"failed\": 3\n    },\n    \"error\": null,\n    \"created_by\": \"u_8f2k1\",\n    \"created_at\": \"2026-12-03T15:04:05Z\",\n    \"finished_at\": \"2026-12-03T15:09:41Z\"\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Job",
+       "description": "Un trabajo asíncrono. Es el mismo recurso para todo lo que tarda.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del trabajo.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Clase: `import`, `export`, `records.batch` y las demás.",
+         "name": "kind",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado.",
+         "enum": [
+          "queued",
+          "running",
+          "done",
+          "failed",
+          "cancelled"
+         ],
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "description": "Avance.",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Total.",
+           "nullable": true,
+           "name": "total"
+          },
+          {
+           "type": "integer",
+           "description": "Procesados.",
+           "name": "processed"
+          },
+          {
+           "type": "integer",
+           "description": "Fallidos.",
+           "name": "failed"
+          }
+         ],
+         "open": true,
+         "name": "progress"
+        },
+        {
+         "type": "object",
+         "description": "El resultado al terminar. Un trabajo cancelado dice lo que ya quedó escrito.",
+         "nullable": true,
+         "name": "result"
+        },
+        {
+         "type": "uno de",
+         "variants": [
+          {
+           "label": "ErrorBody",
+           "node": {
+            "type": "object",
+            "ref": "ErrorBody",
+            "description": "El cuerpo de un error.",
+            "children": [
+             {
+              "type": "string",
+              "description": "Código estable del error. Ramifica por este valor, nunca por el texto de `message`. Agregar un código nuevo dentro de un estado ya documentado no rompe la versión.",
+              "name": "code",
+              "required": true
+             },
+             {
+              "type": "string",
+              "description": "Explicación para una persona, en el idioma de `Accept-Language`.",
+              "name": "message",
+              "required": true
+             },
+             {
+              "type": "string",
+              "ref": "ForbiddenReason",
+              "description": "Por qué se negó el pedido: falta el alcance, el rol no puede sobre el objeto, el campo es de solo lectura, solo se edita por la API o está oculto, la acción no está permitida, la app no se puede abrir, o quien acepta quiere conceder un alcance que su propio rol no tiene.",
+              "enum": [
+               "scope_missing",
+               "object_access",
+               "field_read_only",
+               "field_api_edit_only",
+               "field_hidden",
+               "action_access",
+               "app_access",
+               "scope_not_grantable"
+              ],
+              "name": "reason"
+             },
+             {
+              "type": "array de ErrorDetail",
+              "description": "Los problemas puntuales, uno por campo o por regla. Siempre es una lista; puede venir vacía.",
+              "children": [
+               {
+                "type": "string",
+                "description": "Ruta del campo con el problema, como `values.nit`.",
+                "name": "path",
+                "required": true
+               },
+               {
+                "type": "string",
+                "description": "Código del problema, como `required` o `unknown_field`.",
+                "name": "code",
+                "required": true
+               },
+               {
+                "type": "string",
+                "description": "Explicación en el idioma de `Accept-Language`.",
+                "name": "message",
+                "required": true
+               },
+               {
+                "type": "string",
+                "description": "Pista para corregirlo, si la hay.",
+                "name": "hint"
+               }
+              ],
+              "open": true,
+              "name": "details"
+             },
+             {
+              "type": "object",
+              "description": "Datos estructurados del error, cuando los hay. Es un objeto abierto: cada código documenta sus claves.",
+              "children": [
+               {
+                "type": "string",
+                "description": "En un `429`: la política de límites que se pasó.",
+                "name": "policy"
+               },
+               {
+                "type": "array de string",
+                "description": "En `scope_missing`: los alcances que faltan.",
+                "name": "required"
+               },
+               {
+                "type": "integer",
+                "description": "Al volver única u obligatoria una propiedad: cuántos registros no cumplen.",
+                "name": "conflicts"
+               },
+               {
+                "type": "array de string",
+                "description": "En un upsert con varias coincidencias: los registros que coinciden.",
+                "name": "record_ids"
+               },
+               {
+                "type": "string",
+                "description": "En `record_merged`: el registro en el que se combinó.",
+                "format": "uuid",
+                "name": "merged_into"
+               },
+               {
+                "type": "string",
+                "description": "En el diario de eventos: el cursor más viejo que todavía se puede pedir.",
+                "name": "earliest_cursor"
+               },
+               {
+                "type": "object",
+                "description": "Al borrar una conexión en uso: quién la usa.",
+                "open": true,
+                "name": "usage"
+               },
+               {
+                "type": "string",
+                "description": "En `connection_missing`: la clave de la conexión que falta.",
+                "name": "key"
+               },
+               {
+                "type": "string",
+                "description": "En `connection_missing`: si es del espacio (`workspace`) o de la persona (`user`).",
+                "name": "scope"
+               },
+               {
+                "type": "object",
+                "description": "En `consent_required` y en `consent_incomplete`: lo que la versión pide y todavía no se aceptó.",
+                "children": [
+                 {
+                  "type": "array de string",
+                  "description": "Alcances que faltan aceptar.",
+                  "name": "scopes"
+                 },
+                 {
+                  "type": "array de string",
+                  "description": "Destinos que faltan aceptar.",
+                  "name": "hosts"
+                 },
+                 {
+                  "type": "array de string",
+                  "description": "Objetos que faltan aceptar.",
+                  "name": "objects"
+                 }
+                ],
+                "open": true,
+                "name": "missing"
+               }
+              ],
+              "open": true,
+              "name": "context"
+             },
+             {
+              "type": "string",
+              "description": "El mismo valor de la cabecera `X-Request-Id`. Es lo que se le pide a quien reporta un problema.",
+              "name": "request_id",
+              "required": true
+             }
+            ]
+           }
+          },
+          {
+           "label": "Opción 2",
+           "node": {
+            "type": "cualquiera",
+            "nullable": true
+           }
+          }
+         ],
+         "name": "error"
+        },
+        {
+         "type": "string",
+         "description": "Quién lo pidió.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se pidió.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo terminó.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "finished_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "cancelJob",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/jobs/{id}/cancel",
+   "summary": "Cancela un trabajo",
+   "description": "Cancela un trabajo. Lo que ya se escribió no se deshace, y el resultado dice hasta dónde llegó.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "jobs:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/jobs/{id}/cancel' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"0c2e4a68-7193-45bd-a0f2-ce6b8d0f4a79\",\n    \"kind\": \"import\",\n    \"status\": \"cancelled\",\n    \"progress\": {\n      \"total\": 1200,\n      \"processed\": 480,\n      \"failed\": 3\n    },\n    \"result\": {\n      \"created\": 320,\n      \"updated\": 157,\n      \"failed\": 3\n    },\n    \"error\": null,\n    \"created_by\": \"u_8f2k1\",\n    \"created_at\": \"2026-12-03T15:04:05Z\",\n    \"finished_at\": \"2026-12-03T15:06:12Z\"\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Job",
+       "description": "Un trabajo asíncrono. Es el mismo recurso para todo lo que tarda.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del trabajo.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Clase: `import`, `export`, `records.batch` y las demás.",
+         "name": "kind",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Estado.",
+         "enum": [
+          "queued",
+          "running",
+          "done",
+          "failed",
+          "cancelled"
+         ],
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "object",
+         "description": "Avance.",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Total.",
+           "nullable": true,
+           "name": "total"
+          },
+          {
+           "type": "integer",
+           "description": "Procesados.",
+           "name": "processed"
+          },
+          {
+           "type": "integer",
+           "description": "Fallidos.",
+           "name": "failed"
+          }
+         ],
+         "open": true,
+         "name": "progress"
+        },
+        {
+         "type": "object",
+         "description": "El resultado al terminar. Un trabajo cancelado dice lo que ya quedó escrito.",
+         "nullable": true,
+         "name": "result"
+        },
+        {
+         "type": "uno de",
+         "variants": [
+          {
+           "label": "ErrorBody",
+           "node": {
+            "type": "object",
+            "ref": "ErrorBody",
+            "description": "El cuerpo de un error.",
+            "children": [
+             {
+              "type": "string",
+              "description": "Código estable del error. Ramifica por este valor, nunca por el texto de `message`. Agregar un código nuevo dentro de un estado ya documentado no rompe la versión.",
+              "name": "code",
+              "required": true
+             },
+             {
+              "type": "string",
+              "description": "Explicación para una persona, en el idioma de `Accept-Language`.",
+              "name": "message",
+              "required": true
+             },
+             {
+              "type": "string",
+              "ref": "ForbiddenReason",
+              "description": "Por qué se negó el pedido: falta el alcance, el rol no puede sobre el objeto, el campo es de solo lectura, solo se edita por la API o está oculto, la acción no está permitida, la app no se puede abrir, o quien acepta quiere conceder un alcance que su propio rol no tiene.",
+              "enum": [
+               "scope_missing",
+               "object_access",
+               "field_read_only",
+               "field_api_edit_only",
+               "field_hidden",
+               "action_access",
+               "app_access",
+               "scope_not_grantable"
+              ],
+              "name": "reason"
+             },
+             {
+              "type": "array de ErrorDetail",
+              "description": "Los problemas puntuales, uno por campo o por regla. Siempre es una lista; puede venir vacía.",
+              "children": [
+               {
+                "type": "string",
+                "description": "Ruta del campo con el problema, como `values.nit`.",
+                "name": "path",
+                "required": true
+               },
+               {
+                "type": "string",
+                "description": "Código del problema, como `required` o `unknown_field`.",
+                "name": "code",
+                "required": true
+               },
+               {
+                "type": "string",
+                "description": "Explicación en el idioma de `Accept-Language`.",
+                "name": "message",
+                "required": true
+               },
+               {
+                "type": "string",
+                "description": "Pista para corregirlo, si la hay.",
+                "name": "hint"
+               }
+              ],
+              "open": true,
+              "name": "details"
+             },
+             {
+              "type": "object",
+              "description": "Datos estructurados del error, cuando los hay. Es un objeto abierto: cada código documenta sus claves.",
+              "children": [
+               {
+                "type": "string",
+                "description": "En un `429`: la política de límites que se pasó.",
+                "name": "policy"
+               },
+               {
+                "type": "array de string",
+                "description": "En `scope_missing`: los alcances que faltan.",
+                "name": "required"
+               },
+               {
+                "type": "integer",
+                "description": "Al volver única u obligatoria una propiedad: cuántos registros no cumplen.",
+                "name": "conflicts"
+               },
+               {
+                "type": "array de string",
+                "description": "En un upsert con varias coincidencias: los registros que coinciden.",
+                "name": "record_ids"
+               },
+               {
+                "type": "string",
+                "description": "En `record_merged`: el registro en el que se combinó.",
+                "format": "uuid",
+                "name": "merged_into"
+               },
+               {
+                "type": "string",
+                "description": "En el diario de eventos: el cursor más viejo que todavía se puede pedir.",
+                "name": "earliest_cursor"
+               },
+               {
+                "type": "object",
+                "description": "Al borrar una conexión en uso: quién la usa.",
+                "open": true,
+                "name": "usage"
+               },
+               {
+                "type": "string",
+                "description": "En `connection_missing`: la clave de la conexión que falta.",
+                "name": "key"
+               },
+               {
+                "type": "string",
+                "description": "En `connection_missing`: si es del espacio (`workspace`) o de la persona (`user`).",
+                "name": "scope"
+               },
+               {
+                "type": "object",
+                "description": "En `consent_required` y en `consent_incomplete`: lo que la versión pide y todavía no se aceptó.",
+                "children": [
+                 {
+                  "type": "array de string",
+                  "description": "Alcances que faltan aceptar.",
+                  "name": "scopes"
+                 },
+                 {
+                  "type": "array de string",
+                  "description": "Destinos que faltan aceptar.",
+                  "name": "hosts"
+                 },
+                 {
+                  "type": "array de string",
+                  "description": "Objetos que faltan aceptar.",
+                  "name": "objects"
+                 }
+                ],
+                "open": true,
+                "name": "missing"
+               }
+              ],
+              "open": true,
+              "name": "context"
+             },
+             {
+              "type": "string",
+              "description": "El mismo valor de la cabecera `X-Request-Id`. Es lo que se le pide a quien reporta un problema.",
+              "name": "request_id",
+              "required": true
+             }
+            ]
+           }
+          },
+          {
+           "label": "Opción 2",
+           "node": {
+            "type": "cualquiera",
+            "nullable": true
+           }
+          }
+         ],
+         "name": "error"
+        },
+        {
+         "type": "string",
+         "description": "Quién lo pidió.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se pidió.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo terminó.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "finished_at"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

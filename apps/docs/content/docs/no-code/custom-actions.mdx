@@ -1,0 +1,192 @@
+---
+title: Acciones personalizadas
+description: Una acción es un botón de la ficha que abre un formulario y, al confirmar, hace algo sobre el registro.
+short: Botones de la ficha que hacen algo sobre el registro
+---
+
+<Hero alt="El formulario de la acción Aprobar empresa: pide la ciudad y un motivo, deja el estado en Aprobado y termina con el botón Aprobar.">
+  <ActionFormFigure />
+</Hero>
+
+## Resumen
+
+Las acciones sirven para lo que tu equipo repite sobre un registro: aprobar una empresa, dar créditos a un usuario o marcar una frontera como revisada. Quien gestiona el objeto arma la acción una vez. Después, cada persona la ejecuta desde la ficha, sin editar varias propiedades a mano.
+
+Una acción separa cuatro cosas: qué pide, qué hace, quién puede ejecutarla y qué queda registrado.
+
+## Crear una acción
+
+Las acciones se configuran en la **Apariencia** del objeto. Necesitas poder gestionar su configuración.
+
+<Steps>
+
+1. Abre **Gestión > Objetos**, elige el objeto y entra a **Apariencia**.
+2. En los bloques del **Resumen**, ubica la fila **Acciones** y elige **Editar**. Se abre la lista de acciones del objeto.
+3. Crea una acción. En **Información**, escribe su nombre: es el texto del botón y el título del formulario. Puedes sumar un ícono, una descripción y un grupo.
+4. En **Formulario**, agrega lo que la acción le pide a quien la ejecuta.
+5. En **Qué hace**, define el efecto de la acción.
+6. En **Acceso**, elige quién puede ejecutarla.
+7. Guarda la acción.
+
+</Steps>
+
+Las acciones son del objeto. Si un pipeline tiene su propia apariencia, su constructor muestra las mismas acciones.
+
+### Grupos
+
+Cuando un objeto tiene muchas acciones, los grupos las ordenan en la ficha. En **Información**, el campo **Grupo** es opcional: escribe un nombre de hasta 40 caracteres, o elige uno de los grupos que el objeto ya tiene, que aparecen debajo del campo.
+
+- Las acciones con el mismo grupo salen juntas, bajo el nombre del grupo.
+- Las acciones sin grupo salen primero, sin título.
+- Los grupos siguen el orden de las acciones: va primero el grupo cuya primera acción está antes.
+- Dos nombres que solo difieren en mayúsculas, acentos o espacios son el mismo grupo, y se muestra el que aparece primero.
+- Un grupo no se crea ni se borra aparte: existe mientras alguna acción lo use. Para sacar una acción de su grupo, deja el campo vacío.
+
+Las acciones que aporta una app también pueden declarar un grupo. Si usa el mismo nombre, sus acciones salen en ese grupo, después de las tuyas. Lee más en [Acción de registro](/sdk/places/record-action).
+
+## El formulario
+
+El formulario puede pedir dos clases de datos:
+
+- Propiedades del registro. Se abren con el valor que tiene el registro y lo que cambies se guarda en él.
+- Campos libres. Datos que no existen en el registro, como un motivo o un monto. Pueden ser obligatorios.
+
+Un campo libre puede ser de texto, texto largo, número, moneda, fecha, fecha y hora, lista de una o de varias opciones, sí o no, correo, teléfono, URL, calificación o persona.
+
+El botón que ejecuta la acción va al final del formulario y lleva el nombre de la acción. Puedes darle otro texto, como «Aprobar».
+
+### Lógica condicional
+
+Una regla muestra campos solo cuando otro campo cumple una condición, y puede volverlos obligatorios. Si hay varias reglas sobre el mismo campo, basta con que se cumpla una.
+
+Un campo que una regla oculta no se exige ni se guarda, aunque tenga valor. Estas reglas usan el mismo motor que las de los formularios del objeto.
+
+## Qué hace una acción
+
+Una acción puede actualizar el registro, llamar a un endpoint de tu empresa o las dos cosas.
+
+### Actualizar el registro
+
+La acción guarda en el registro lo que se cambió en el formulario y, encima, los valores fijos que definas, como «Estado = Aprobado».
+
+El cambio sigue el mismo camino que una edición del registro: aplica sus reglas condicionales y sus validaciones, y dispara las automatizaciones que correspondan.
+
+<Note>
+Una acción sin efecto no se guarda. Con **Actualizar el registro** encendido tiene que haber al menos una propiedad en el formulario o un valor fijo.
+</Note>
+
+### Llamar a un endpoint
+
+Con **Llamar a un endpoint** encendido, la acción envía los datos a una URL de tu empresa. Se configura con:
+
+- El método: `GET`, `POST`, `PUT` o `PATCH`.
+- La URL, que tiene que ser `https`.
+- El cuerpo, en JSON. **Insertar variable** agrega los datos del formulario, del registro y de quien ejecuta.
+- Las credenciales, que se eligen entre las guardadas en **Apps e integraciones > Webhooks**.
+
+Estas son las variables del cuerpo:
+
+| Variable | Qué trae |
+| --- | --- |
+| `{{campo}}` | Una propiedad del registro |
+| `{{input.clave}}` | Un campo del formulario, con el valor que se escribió |
+| `{{user.id}}`, `{{user.email}}`, `{{user.name}}` | Quien ejecuta la acción |
+
+```text title="Cuerpo"
+{
+  "usuario": "{{external_user_id}}",
+  "monto": {{input.monto}},
+  "motivo": "{{input.motivo}}"
+}
+```
+
+La clave de un campo libre sale de su nombre, en minúsculas, sin tildes y con guion bajo: «Motivo del crédito» queda como `motivo_del_credito`. Una vez creada no cambia, aunque renombres el campo.
+
+Olibia agrega estos encabezados para que tu endpoint sepa quién ejecutó y pueda descartar un envío repetido:
+
+- `X-Olibia-User-Id`
+- `X-Olibia-User-Email`
+- `X-Olibia-Record-Id`
+- `X-Olibia-Action-Id`
+- `Idempotency-Key`
+
+Una respuesta `2xx` es un éxito. Cualquier otra respuesta, o un tiempo de espera agotado, deja la ejecución como fallida.
+
+Si la acción también actualiza el registro, primero se llama al endpoint. El registro se actualiza solo si el endpoint respondió bien.
+
+Puedes elegir un campo de la respuesta para mostrarlo como aviso a quien ejecuta. Sin él, el aviso es el de siempre: «Aprobar empresa se ejecutó».
+
+<Note>
+La llamada al endpoint llega en la siguiente etapa. Hasta entonces la acción trabaja en modo prueba: arma la llamada con las variables resueltas y te muestra cómo se enviaría, con el método, la URL, los encabezados enmascarados y el cuerpo, sin enviarla.
+</Note>
+
+## Quién puede ejecutarla
+
+En **Acceso** eliges si la acción es para todos o solo para algunos roles, equipos y personas.
+
+También puedes limitar en qué registros se ofrece, con una condición sobre sus propiedades. Por ejemplo, solo cuando la etapa es Negociación.
+
+Olibia vuelve a validar todo al ejecutar: el acceso a la acción, el acceso al registro y el permiso para editar cada propiedad que la acción cambia. Si falta alguno, no se ejecuta nada. Quien ejecuta queda siempre como autor.
+
+### Confirmación
+
+Una acción puede pedir confirmación. Antes de ejecutar muestra el resumen de lo elegido, con los cambios, los datos que se envían y a dónde, y los botones **Confirmar** y **Volver**.
+
+## Ejecutar una acción
+
+En la ficha de un registro, la pestaña **Resumen** muestra el widget **Acciones**, con un botón por cada acción que puedes ejecutar ahí. Si alguna tiene grupo, los botones salen agrupados: primero los que no tienen grupo y después cada grupo con su nombre.
+
+<Steps>
+
+1. Elige el botón de la acción. Se abre su formulario.
+2. Completa lo que pide.
+3. Elige el botón principal, que lleva el nombre de la acción.
+
+</Steps>
+
+Si no hay ninguna acción para ti en ese registro, el widget no aparece. En la ficha no se configura nada.
+
+## Historial y actividad
+
+Cada ejecución queda registrada con quién la hizo, cuándo, su resultado, los campos libres que se enviaron y los cambios, con el valor de antes y el de después. Si falló, guarda el mensaje del error y una referencia.
+
+Hay dos formas de ver el historial:
+
+- **Ver historial**, en el widget **Acciones**, muestra las ejecuciones sobre ese registro.
+- La vista **Historial** de una acción muestra todas sus ejecuciones, con enlace a cada registro.
+
+Una ejecución que salió bien aparece además en la **Actividad** del registro, con los cambios y lo que se envió, y se puede filtrar con el chip **Acciones**. Una que falló no aparece ahí: queda en el historial.
+
+<Note>
+El historial nunca guarda credenciales ni encabezados. Los valores de campos que una persona no puede ver se le muestran enmascarados.
+</Note>
+
+## Preguntas frecuentes
+
+<Faq>
+
+<Question title="¿Qué pasa si se borra una propiedad que la acción usa?">
+
+La acción sigue funcionando. Ese campo deja de pedirse.
+
+</Question>
+
+<Question title="¿Qué pasa con el historial si se borra una acción?">
+
+Se conserva. Cada ejecución guarda el nombre que tenía la acción en ese momento, y renombrarla tampoco cambia las ejecuciones anteriores.
+
+</Question>
+
+<Question title="¿Una acción se puede ejecutar dos veces por error?">
+
+Cada intento lleva una llave única. Si el mismo intento llega dos veces, el registro cambia una sola vez.
+
+</Question>
+
+<Question title="¿En qué se diferencia de una automatización?">
+
+Una acción la dispara una persona sobre un registro, y por eso aparece en la actividad de ese registro. Las corridas de una automatización no aparecen ahí.
+
+</Question>
+
+</Faq>

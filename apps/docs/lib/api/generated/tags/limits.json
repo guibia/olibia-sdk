@@ -1,0 +1,360 @@
+{
+ "slug": "limits",
+ "title": "Límites y uso",
+ "operations": [
+  {
+   "id": "getLimits",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/limits",
+   "summary": "Trae los límites del token y cuánto lleva usado",
+   "description": "Devuelve los límites del token y cuánto lleva usado. Coincide con las cabeceras `X-RateLimit-*` de cada respuesta.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": []
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/limits' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"rate\": [\n      {\n        \"policy\": \"read\",\n        \"limit\": 100,\n        \"window_seconds\": 1,\n        \"remaining\": 97\n      },\n      {\n        \"policy\": \"write\",\n        \"limit\": 25,\n        \"window_seconds\": 1,\n        \"remaining\": 25\n      },\n      {\n        \"policy\": \"search\",\n        \"limit\": 20,\n        \"window_seconds\": 1,\n        \"remaining\": 20\n      }\n    ],\n    \"quota\": [\n      {\n        \"policy\": \"daily_writes\",\n        \"limit\": 500000,\n        \"used\": 1820,\n        \"resets_at\": \"2026-12-04T05:00:00Z\"\n      }\n    ],\n    \"usage\": {\n      \"objects\": 14,\n      \"custom_attributes\": 212,\n      \"webhooks\": 3,\n      \"api_keys\": 2\n    }\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Limits",
+       "description": "Los límites del token y cuánto lleva usado.",
+       "children": [
+        {
+         "type": "array de object",
+         "description": "Límites por ventana.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Política: `read`, `write`, `search`.",
+           "name": "policy",
+           "required": true
+          },
+          {
+           "type": "integer",
+           "description": "Pedidos por ventana.",
+           "name": "limit",
+           "required": true
+          },
+          {
+           "type": "integer",
+           "description": "Ventana.",
+           "name": "window_seconds",
+           "required": true
+          },
+          {
+           "type": "integer",
+           "description": "Lo que queda.",
+           "name": "remaining",
+           "required": true
+          }
+         ],
+         "name": "rate",
+         "required": true
+        },
+        {
+         "type": "array de object",
+         "description": "Cuotas.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Política, como `daily_writes`.",
+           "name": "policy",
+           "required": true
+          },
+          {
+           "type": "integer",
+           "description": "Tope.",
+           "name": "limit",
+           "required": true
+          },
+          {
+           "type": "integer",
+           "description": "Lo usado.",
+           "name": "used",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Cuándo se reinicia.",
+           "format": "date-time",
+           "name": "resets_at"
+          }
+         ],
+         "name": "quota",
+         "required": true
+        },
+        {
+         "type": "object",
+         "description": "Uso del espacio: objetos, propiedades creadas, webhooks, llaves.",
+         "children": [
+          {
+           "type": "integer",
+           "name": "{clave}",
+           "mapKey": true
+          }
+         ],
+         "name": "usage"
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getApiUsage",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/usage",
+   "summary": "Trae el uso de la API en el espacio",
+   "description": "Devuelve el uso de la API en el espacio durante un período: pedidos por día y por llave, separados por cómo terminaron. Sin `from` ni `to`, los últimos 30 días. Con `from` posterior a `to` responde 422. Agrupar por semana o por mes es de quien consume: la serie siempre es diaria.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": [],
+    "role": "El rol de quien llama tiene que poder administrar las llaves de API."
+   },
+   "parameters": {
+    "path": [],
+    "query": [
+     {
+      "name": "from",
+      "type": "string",
+      "required": false,
+      "description": "Primer día del período, incluido (UTC). Sin él, 29 días antes de `to`.",
+      "format": "date"
+     },
+     {
+      "name": "to",
+      "type": "string",
+      "required": false,
+      "description": "Último día del período, incluido (UTC). Sin él, hoy.",
+      "format": "date"
+     },
+     {
+      "name": "api_key_id",
+      "type": "string",
+      "required": false,
+      "description": "Solo los de una llave.",
+      "format": "uuid"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/usage' \\\n  -H 'Authorization: Bearer <sesión de la persona>'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"from\": \"2026-11-04\",\n    \"to\": \"2026-12-03\",\n    \"totals\": {\n      \"ok\": 48210,\n      \"client_error\": 312,\n      \"rate_limited\": 18\n    },\n    \"by_day\": [\n      {\n        \"date\": \"2026-12-02\",\n        \"ok\": 1820,\n        \"client_error\": 9,\n        \"rate_limited\": 0\n      },\n      {\n        \"date\": \"2026-12-03\",\n        \"ok\": 1764,\n        \"client_error\": 14,\n        \"rate_limited\": 2\n      }\n    ],\n    \"by_key\": [\n      {\n        \"api_key_id\": \"d5a7c9e1-3b46-4f08-8c2e-6a4f0b9d7e64\",\n        \"name\": \"ERP de facturación\",\n        \"ok\": 46100,\n        \"client_error\": 300,\n        \"rate_limited\": 18\n      }\n    ]\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "ApiUsage",
+       "description": "El uso de la API en el espacio durante un período: pedidos por día, por llave y por resultado.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Inicio del período.",
+         "format": "date",
+         "name": "from",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Fin del período.",
+         "format": "date",
+         "name": "to",
+         "required": true
+        },
+        {
+         "type": "object",
+         "ref": "ApiUsageCounts",
+         "description": "Pedidos contados por cómo terminaron.",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Pedidos que salieron bien.",
+           "name": "ok",
+           "required": true
+          },
+          {
+           "type": "integer",
+           "description": "Pedidos con un error de quien llama (4xx que no son 429).",
+           "name": "client_error",
+           "required": true
+          },
+          {
+           "type": "integer",
+           "description": "Pedidos que pasaron un límite (429).",
+           "name": "rate_limited",
+           "required": true
+          }
+         ],
+         "name": "totals",
+         "required": true
+        },
+        {
+         "type": "array de object",
+         "description": "Pedidos por día, del más viejo al más nuevo.",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Pedidos que salieron bien.",
+           "name": "ok",
+           "required": true
+          },
+          {
+           "type": "integer",
+           "description": "Pedidos con un error de quien llama (4xx que no son 429).",
+           "name": "client_error",
+           "required": true
+          },
+          {
+           "type": "integer",
+           "description": "Pedidos que pasaron un límite (429).",
+           "name": "rate_limited",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "El día.",
+           "format": "date",
+           "name": "date",
+           "required": true
+          }
+         ],
+         "name": "by_day",
+         "required": true
+        },
+        {
+         "type": "array de object",
+         "description": "Pedidos por llave, de la que más usa a la que menos.",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Pedidos que salieron bien.",
+           "name": "ok",
+           "required": true
+          },
+          {
+           "type": "integer",
+           "description": "Pedidos con un error de quien llama (4xx que no son 429).",
+           "name": "client_error",
+           "required": true
+          },
+          {
+           "type": "integer",
+           "description": "Pedidos que pasaron un límite (429).",
+           "name": "rate_limited",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "La llave.",
+           "format": "uuid",
+           "name": "api_key_id",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Su nombre.",
+           "name": "name",
+           "required": true
+          }
+         ],
+         "name": "by_key",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

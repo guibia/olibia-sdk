@@ -1,0 +1,72 @@
+---
+title: Formas de construir
+description: Olibia ofrece cuatro formas de construir sin escribir código y dos más para quien programa, y cada una resuelve una necesidad distinta.
+short: Qué resuelve cada forma de construir y cuándo conviene
+---
+
+## Resumen
+
+Las formas sin código se configuran dentro de Olibia. El SDK y la API son para lo que esas formas no cubren. Puedes combinarlas: una app con Oli, por ejemplo, llama a tus sistemas a través de una acción personalizada.
+
+## Comparación
+
+| Forma | Qué es | Dónde aparece |
+| --- | --- | --- |
+| [Acción personalizada](/no-code/custom-actions) | Un botón que abre un formulario y hace algo sobre el registro | **Resumen** de la ficha, en el widget **Acciones** |
+| [Tabla de relación](/no-code/relation-tables) | Una pestaña que lista los registros relacionados | Pestaña de la ficha |
+| [Webview](/no-code/webviews) | Una web tuya dentro de Olibia | Menú **Apps** o pestaña de la ficha |
+| [App con Oli](/no-code/apps-with-oli) | Una pantalla que Oli arma a partir de lo que le pides | Menú **Apps**, pestaña de la ficha o **Resumen** |
+| [App del SDK](/sdk/first-app) | Una app escrita en React y TypeScript | Menú **Apps**, ficha de un registro, sus acciones y el buscador |
+| [API](/api/introduction) | El acceso a los datos de tu espacio desde tus sistemas | Fuera de Olibia |
+
+## Sin código
+
+### Acciones personalizadas
+
+Úsalas cuando tu equipo repite la misma edición sobre un registro o necesita avisarle algo a otro sistema. La acción pide lo necesario en un formulario corto, actualiza el registro y deja historial de quién la ejecutó.
+
+No sirven para mostrar información: una acción hace algo, no muestra una pantalla.
+
+### Tablas de relación
+
+Úsalas cuando un registro tiene muchos relacionados y hay que trabajar sobre la lista. La tabla trae buscador, filtros, orden y columnas, resueltos en el servidor.
+
+Son de solo lectura: no tienen selección ni acciones en lote.
+
+### Webviews
+
+Úsalas cuando la pantalla ya existe como una web de tu equipo. Olibia la muestra dentro de un marco y le dice quién la está mirando.
+
+La web sigue siendo tuya: la hospedas, la mantienes y decides qué hace.
+
+### Apps con Oli
+
+Úsalas cuando la pantalla no existe y no quieres programarla. Le describes a Oli lo que necesitas y la app se arma con los componentes de Olibia, con datos reales y los permisos de quien la mira.
+
+Una app con Oli no lleva código propio. Para llamar a un sistema tuyo usa una acción personalizada.
+
+## Con código
+
+### SDK
+
+El SDK es para apps que necesitan lógica propia. Se escriben en React y TypeScript, y aparecen en el menú **Apps**, en la ficha de un registro, en sus acciones y en el buscador.
+
+<PreviewNote>
+Las apps con código todavía no están abiertas para todos los espacios.
+</PreviewNote>
+
+Lee más en [Tu primera app](/sdk/first-app).
+
+### API
+
+La API es para trabajar con los datos de tu espacio desde tus propios sistemas, sin pasar por la interfaz de Olibia.
+
+Lee más en la [introducción a la API](/api/introduction).
+
+## Cómo elegir
+
+- Si alcanza con cambiar propiedades de un registro, empieza por una acción personalizada.
+- Si lo que falta es ver una lista, empieza por una tabla de relación.
+- Si la pantalla ya existe fuera de Olibia, conéctala como webview.
+- Si la pantalla no existe, pídesela a Oli.
+- Si ninguna alcanza, escribe una app con el SDK.

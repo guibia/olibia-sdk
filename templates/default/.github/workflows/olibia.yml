@@ -1,0 +1,51 @@
+name: Olibia
+
+# En cada pull request, valida la app. Al fusionar a la rama principal,
+# genera el paquete y, si el repositorio tiene el secreto
+# OLIBIA_DEPLOY_TOKEN, sube una versión nueva y espera sus chequeos.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: olibia-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci || npm install
+      - run: npx olibia validate
+
+  release:
+    name: Subir versión
+    if: github.event_name == 'push'
+    needs: validate
+    runs-on: ubuntu-latest
+    env:
+      OLIBIA_DEPLOY_TOKEN: ${{ secrets.OLIBIA_DEPLOY_TOKEN }}
+      OLIBIA_API_URL: ${{ vars.OLIBIA_API_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci || npm install
+      - run: npx olibia build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paquete-olibia
+          path: dist/*.olibia
+          if-no-files-found: error
+      # Sin el token, el paquete queda como artefacto y se sube a mano en Olibia.
+      - name: Subir la versión a Olibia
+        if: env.OLIBIA_DEPLOY_TOKEN != ''
+        run: npx olibia version create --wait

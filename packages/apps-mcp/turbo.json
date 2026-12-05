@@ -1,0 +1,26 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "../../apps/docs/content/**",
+        "../../apps/docs/lib/markdown.ts",
+        "../../apps/docs/lib/navigation.ts",
+        "../../apps/docs/lib/site.ts",
+        "../../apps/docs/lib/api/**",
+        "../../openapi/**",
+        "../../packages/sdk/components.json",
+        "../../packages/sdk/package.json",
+        "../../packages/runtime/src/client/components.generated.ts",
+        "../../packages/runtime/src/client/forms.ts",
+        "../../examples/cobranza/src/**"
+      ],
+      "outputs": ["dist/**", "src/data/generated/**"]
+    },
+    "test": {
+      "dependsOn": ["^build", "build"]
+    }
+  }
+}

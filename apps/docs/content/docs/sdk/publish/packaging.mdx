@@ -1,0 +1,80 @@
+---
+title: Empaquetar
+description: Empaquetar es generar el archivo .olibia de una app, con su descripción y su código, listo para subir a un espacio.
+short: Genera el archivo .olibia de una app
+---
+
+## Resumen
+
+Una app llega a Olibia como un solo archivo, con la terminación `.olibia`. Lo genera el comando `olibia build`, que primero valida la app: si algo no pasa, no hay paquete.
+
+El paquete trae la descripción de la app y su código ya compilado. No trae el código fuente, ni secretos, ni el valor de ninguna conexión.
+
+## Generar el paquete
+
+<Steps>
+
+1. Sube la versión en `package.json`. Es la versión del proyecto, y va en el nombre del archivo.
+2. Corre el comando.
+
+</Steps>
+
+```bash
+npm run build
+```
+
+```text
+  Paquete listo: dist/seguimiento-0.1.0.olibia (2.7 KB)
+  Seguimiento 0.1.0 · 1 extensión · 1 página · código 5.7 KB · sha256 d10d07d5c44d
+
+  Para subirlo: en Olibia, Configuración > Developers > SDK.
+```
+
+El archivo queda en la carpeta `dist`, con el nombre corto de la app y su versión. La carpeta `dist` no va al repositorio.
+
+El mismo código da siempre el mismo archivo, byte por byte.
+
+## Lo que se revisa antes
+
+`olibia build` corre la misma revisión que `olibia validate`:
+
+- Las carpetas y la configuración.
+- Los tipos, con el TypeScript del proyecto.
+- Lo que el código de la interfaz no puede usar.
+- Las reglas de diseño de los textos, que son avisos y no frenan el paquete.
+
+Si hay un error, el comando lo muestra con su archivo y su línea, y termina con el código `1`. Lee más en [CLI](/sdk/cli#validate).
+
+## Lo que trae el paquete
+
+El `.olibia` es un archivo comprimido con dos piezas:
+
+| Pieza | Qué es |
+| --- | --- |
+| La descripción de la app | Su nombre, su ícono y su versión; cada lugar con su nombre y sus objetos; los alcances que pide; los hosts a los que sale; las conexiones que necesita; sus funciones de servidor; y la versión del SDK con que se compiló |
+| El código | Un solo archivo, sin React ni el SDK: esos los pone Olibia |
+
+La descripción lleva además la huella y el tamaño del código. Olibia los compara al subir y al cargar la app: un código que no coincide con su huella no corre.
+
+Todo lo que quien administra ve antes de aceptar una app sale de la descripción, sin ejecutar el código. Por eso los datos de un lugar van como textos literales.
+
+## Topes
+
+| Qué | Tope |
+| --- | --- |
+| El código de la app | 2 MB |
+| El archivo `.olibia` | 3 MB |
+| Lugares | 50, de los cuales hasta 20 páginas |
+| Funciones de servidor | 100 |
+
+Si el código pasa de su tope, revisa las dependencias que suma la app. Una dependencia que trae su propia copia de React no se puede empaquetar.
+
+## En integración continua
+
+Con `--json`, el comando escribe el resultado como JSON: si salió bien, los problemas, la ruta y el tamaño del paquete, y la descripción de la app.
+
+```bash
+npx olibia build --json
+```
+
+Lee más en [Subir una app](/sdk/publish/uploading) y en [Publicar desde CI](/sdk/publish/ci).

@@ -1,0 +1,56 @@
+---
+title: Comando
+description: Un comando corre una función de la app desde el buscador de Olibia, esté donde esté la persona.
+short: Una función de la app, desde el buscador
+---
+
+## Resumen
+
+Un comando es el atajo de la app: abrir su página, empezar una tarea, buscar algo en otro sistema. No depende de un objeto ni de un registro, y se puede elegir desde cualquier pantalla de Olibia.
+
+## Dónde aparece
+
+En el buscador (<Kbd>Cmd</Kbd> <Kbd>K</Kbd> o <Kbd>Ctrl</Kbd> <Kbd>K</Kbd>), en el grupo **Apps**, con su nombre y su ícono.
+
+## Definición
+
+Un comando es una extensión con `type: 'command'`.
+
+| Campo | Qué es |
+| --- | --- |
+| `id` | Identifica el comando |
+| `label` | El nombre del comando. Dice qué hace |
+| `icon` | Un ícono, por su nombre. Opcional |
+| `onTrigger` | La función que corre al elegir el comando |
+
+Un comando no lleva `objects`: ponerlo es un error al compilar.
+
+`onTrigger` recibe un objeto con `context`: quién mira y dónde.
+
+Para agregar uno:
+
+```bash
+npx olibia add command abrir-cobranza --label "Abrir el resumen de cobranza"
+```
+
+## Muestra completa
+
+El comando de Cobranza lleva a la página de la app.
+
+```tsx title="src/app/extensions/abrir-cobranza/extension.tsx"
+import { Extensions } from 'olibia';
+import { Destinations, navigate } from 'olibia/client';
+
+// Un comando general del buscador: lleva a la página de la app desde cualquier lado.
+export default Extensions.defineExtension({
+  type: 'command',
+  id: 'abrir-cobranza',
+  label: 'Abrir el resumen de cobranza',
+  icon: 'wallet',
+  onTrigger: async () => {
+    await navigate(Destinations.appPage('resumen'));
+  }
+});
+```
+
+Lee más en [Navegación](/sdk/navigation). Para una acción que solo tiene sentido dentro de un objeto, usa una [acción de objeto](/sdk/places/object-action).

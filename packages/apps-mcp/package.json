@@ -1,0 +1,43 @@
+{
+  "name": "@olibia-internal/apps-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP Olibia: Creador de Apps. Le enseña el SDK de Olibia a un agente de programación y le da herramientas para crear, validar y empaquetar una app. Se publica dentro del paquete `olibia`",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./remote": {
+      "types": "./dist/remote.d.ts",
+      "default": "./dist/bundle/remote/remote.js"
+    },
+    "./bundle": "./dist/bundle/stdio/server.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "gen:data": "node scripts/gen-data.mjs",
+    "build": "node scripts/gen-data.mjs && tsc -p tsconfig.build.json && node scripts/bundle.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@olibia-internal/cli": "workspace:*",
+    "@olibia-internal/protocol": "workspace:*",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0",
+    "yaml": "^2.9.0"
+  }
+}

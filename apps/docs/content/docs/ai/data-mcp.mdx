@@ -1,0 +1,88 @@
+---
+title: MCP Olibia
+description: El MCP Olibia conecta Claude u otro asistente con tu CRM, y cada persona ve y cambia por él lo que su rol le permite.
+short: Conecta un asistente de IA con los datos de tu espacio
+---
+
+<PreviewNote>
+Los niveles de escritura y las herramientas generadas del catálogo de acciones todavía no están abiertos. Hoy el MCP consulta y, si quien administra lo permite, crea y edita.
+</PreviewNote>
+
+## Resumen
+
+Con el MCP Olibia le preguntas a un asistente por tus negocios, tus contactos, tus tareas y tus métricas, con tus palabras. Cada persona entra con su cuenta de Olibia y ve solo lo que su rol le permite.
+
+Por defecto el MCP solo consulta. Quien administra el espacio decide si además puede cambiar datos.
+
+## Conectarlo
+
+<Steps>
+
+1. En Claude, abre **Configuración > Conectores**.
+2. Conecta **MCP Olibia** con tu cuenta de Olibia.
+
+</Steps>
+
+Si el conector no aparece, quien administra Claude en tu organización lo agrega como conector personalizado, con la URL del conector. Esa URL se copia en **Configuración > Developers**, en la pestaña **MCP**.
+
+## Tokens de acceso
+
+Un token de acceso conecta un proyecto tuyo, como un servidor o un script, sin iniciar sesión en un navegador. El token actúa como tú: solo consulta, y ve lo que tu rol te permite en ese espacio.
+
+<Steps>
+
+1. En la pestaña **MCP**, abre **Tokens de acceso**.
+2. Escribe un nombre y elige cuándo vence: en 30 días, en 90 días, en un año o nunca.
+3. Elige **Crear token** y cópialo.
+4. Úsalo en tu proyecto como `Authorization: Bearer`, con la URL del conector.
+
+</Steps>
+
+<Note>
+El token se muestra una sola vez. Si lo pierdes, revócalo y crea otro. Un token que no vence sirve hasta que lo revoques.
+</Note>
+
+Cada persona maneja sus propios tokens, y hay un máximo por persona. **Revocar** apaga un token de inmediato y no se puede deshacer.
+
+## Leer y escribir
+
+Quien administra el espacio enciende **Permitir crear y editar desde el MCP**. Apagado, el MCP solo consulta.
+
+Con esa opción encendida:
+
+- Cada persona solo crea o edita lo que su rol le permite en Olibia.
+- Antes de cada cambio, el asistente pide confirmación.
+- El historial del registro dice que el cambio vino del MCP.
+
+### Niveles
+
+El interruptor pasa a ser un nivel por espacio, que decide qué acciones se ofrecen según su riesgo:
+
+| Nivel | Qué ofrece el MCP |
+| --- | --- |
+| `read` | Solo las acciones que leen |
+| `write` | Además, las que crean o cambian algo que se puede deshacer |
+| `delete` | Además, las que archivan, combinan o borran |
+
+Quien administra puede también apagar acciones sueltas. Una acción apagada no aparece en el MCP y sigue disponible por la API.
+
+Las acciones que cambian la configuración del espacio no se ofrecen por el MCP, en ningún nivel.
+
+## Las herramientas
+
+Las herramientas del MCP salen del catálogo de acciones de Olibia: tienen los mismos nombres, los mismos esquemas y los mismos permisos que por la API. Una acción nueva del catálogo aparece como herramienta sin más trabajo.
+
+Eso incluye las acciones de tu espacio. Una [acción personalizada](/no-code/custom-actions) queda disponible como herramienta, según el nivel del espacio.
+
+Una misma acción deja el mismo resultado y el mismo registro de ejecución cuando la ejecuta el MCP, Oli o la API. Solo cambia el origen.
+
+## Límites y registro de uso
+
+- El MCP tiene límites por minuto, separados para leer y para escribir.
+- Olibia registra el uso por herramienta, por persona y por espacio, durante 90 días. El registro no guarda los argumentos ni las respuestas.
+
+## MCP Olibia: Creador de Apps [#apps-mcp]
+
+El MCP Olibia no es el MCP Olibia: Creador de Apps. El Creador de Apps le enseña a un asistente a construir apps con el SDK, y no lee ni cambia tus datos. Los dos se usan juntos.
+
+Lee más en [MCP Olibia: Creador de Apps](/ai/apps-mcp), en [Acciones](/api/actions) y en [Permisos y acceso](/admin/permissions-and-access).

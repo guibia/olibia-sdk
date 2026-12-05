@@ -1,0 +1,864 @@
+{
+ "slug": "events",
+ "title": "Diario de eventos",
+ "operations": [
+  {
+   "id": "listEvents",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/events",
+   "summary": "Lista los eventos del espacio en orden",
+   "description": "Devuelve los eventos del espacio en orden, los mismos que llegan por webhook. Se guardan 7 días: una integración que estuvo caída retoma desde su último cursor. Un cursor más viejo que esa ventana responde `410` con `context.earliest_cursor`.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "events:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [
+     {
+      "name": "types",
+      "type": "string",
+      "required": false,
+      "description": "Tipos de evento, separados por coma."
+     },
+     {
+      "name": "object",
+      "type": "string",
+      "required": false,
+      "description": "Solo los de un objeto."
+     },
+     {
+      "name": "since",
+      "type": "string",
+      "required": false,
+      "description": "Desde esta fecha.",
+      "format": "date-time"
+     },
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "410",
+     "code": "record_merged",
+     "description": "Ya no está: el registro se combinó en otro (`record_merged`, con `context.merged_into`) o el cursor es más viejo que la ventana del diario (con `context.earliest_cursor`)."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/events' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"evt_01JE6YV3N8Q2M4T7\",\n      \"type\": \"record.updated\",\n      \"occurred_at\": \"2026-12-03T15:04:05Z\",\n      \"sequence\": 48211,\n      \"workspace_id\": \"48388132-9e18-4d4c-a9de-36de6344d76d\",\n      \"actor\": {\n        \"kind\": \"person\",\n        \"id\": \"u_8f2k1\",\n        \"via\": \"app\",\n        \"app_id\": \"6f1d3b59-a2c4-4e87-b5d0-8c3e7a9f1b42\"\n      },\n      \"data\": {\n        \"object\": \"deal\",\n        \"record_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n        \"changes\": {\n          \"amount\": {\n            \"before\": 100000000,\n            \"after\": 125000000\n          }\n        }\n      }\n    },\n    {\n      \"id\": \"evt_01JE6YV9K2B7W5C3\",\n      \"type\": \"record.stage_changed\",\n      \"occurred_at\": \"2026-12-03T15:04:05Z\",\n      \"sequence\": 48212,\n      \"workspace_id\": \"48388132-9e18-4d4c-a9de-36de6344d76d\",\n      \"actor\": {\n        \"kind\": \"person\",\n        \"id\": \"u_8f2k1\",\n        \"via\": \"app\",\n        \"app_id\": \"6f1d3b59-a2c4-4e87-b5d0-8c3e7a9f1b42\"\n      },\n      \"data\": {\n        \"object\": \"deal\",\n        \"record_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n        \"changes\": {\n          \"stage\": {\n            \"before\": \"e1a7c3d9-5b24-4860-b3f7-6c9d2e0a1f84\",\n            \"after\": \"f4b8d2e6-1c37-4a95-8d0e-9a2c5b7e3f16\"\n          }\n        }\n      }\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": \"c2VxOjQ4MjEy\",\n    \"has_more\": false\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de Event",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del evento, como `evt_...`. Es el mismo en cada intento de entrega y en el diario.",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "ref": "EventType",
+         "description": "Tipo de evento. Se pueden agregar tipos sin cambiar de versión: ignora los que no conozcas.",
+         "enum": [
+          "record.created",
+          "record.updated",
+          "record.archived",
+          "record.restored",
+          "record.merged",
+          "record.purged",
+          "record.stage_changed",
+          "relation.linked",
+          "relation.unlinked",
+          "note.created",
+          "note.updated",
+          "note.deleted",
+          "task.created",
+          "task.updated",
+          "task.completed",
+          "task.deleted",
+          "comment.created",
+          "email.sent",
+          "email.received",
+          "call.logged",
+          "meeting.created",
+          "meeting.updated",
+          "whatsapp.message.sent",
+          "whatsapp.message.received",
+          "form.submitted",
+          "workflow.run.completed",
+          "workflow.run.failed",
+          "action.run.completed",
+          "object.created",
+          "object.updated",
+          "attribute.created",
+          "attribute.updated",
+          "attribute.archived",
+          "member.added",
+          "member.removed",
+          "app.published",
+          "app.installed",
+          "app.uninstalled",
+          "import.completed",
+          "export.completed"
+         ],
+         "name": "type",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Cuándo pasó.",
+         "format": "date-time",
+         "name": "occurred_at",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Crece por espacio. Sirve para ordenar y detectar huecos.",
+         "name": "sequence",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "El espacio.",
+         "format": "uuid",
+         "name": "workspace_id",
+         "required": true
+        },
+        {
+         "type": "object",
+         "ref": "Actor",
+         "description": "Autor y origen de una escritura o de un evento.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Quién actuó. Oli y un workflow actúan en nombre de una persona; una app, en nombre de quien la mira.",
+           "enum": [
+            "person",
+            "api_key",
+            "app",
+            "oli",
+            "workflow"
+           ],
+           "name": "kind",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Id de la persona, de la llave o de la app.",
+           "name": "id",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Por dónde entró el pedido. `ui` es un pedido hecho desde las pantallas de Olibia, como ejecutar una acción desde la ficha.",
+           "enum": [
+            "api",
+            "app",
+            "oli",
+            "workflow",
+            "mcp",
+            "ui"
+           ],
+           "name": "via",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "La app, cuando `via` es `app`.",
+           "format": "uuid",
+           "name": "app_id"
+          },
+          {
+           "type": "uno de",
+           "description": "La versión de la app, cuando `via` es `app`: un entero en una app nativa y `{ major, minor }` en una del SDK.",
+           "variants": [
+            {
+             "label": "Opción 1",
+             "node": {
+              "type": "integer"
+             }
+            },
+            {
+             "label": "SdkVersionNumber",
+             "node": {
+              "type": "object",
+              "ref": "SdkVersionNumber",
+              "description": "El número de una versión de una app del SDK. Se muestra como `1.4`, y esa es la forma que va en la ruta.",
+              "children": [
+               {
+                "type": "integer",
+                "description": "Mayor.",
+                "name": "major",
+                "required": true
+               },
+               {
+                "type": "integer",
+                "description": "Menor.",
+                "name": "minor",
+                "required": true
+               }
+              ]
+             }
+            }
+           ],
+           "name": "app_version"
+          }
+         ],
+         "name": "actor"
+        },
+        {
+         "type": "object",
+         "description": "La carga, según el tipo. `record` viaja solo con `include_record`. Un borrado definitivo deja solo una marca mínima.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Key del objeto, en un evento de registro.",
+           "name": "object"
+          },
+          {
+           "type": "string",
+           "description": "Registro.",
+           "format": "uuid",
+           "name": "record_id"
+          },
+          {
+           "type": "object",
+           "description": "Solo lo que cambió, por slug.",
+           "children": [
+            {
+             "type": "object",
+             "children": [
+              {
+               "type": "cualquiera",
+               "description": "Valor anterior.",
+               "name": "before"
+              },
+              {
+               "type": "cualquiera",
+               "description": "Valor nuevo.",
+               "name": "after"
+              }
+             ],
+             "name": "{clave}",
+             "mapKey": true
+            }
+           ],
+           "name": "changes"
+          },
+          {
+           "type": "object",
+           "ref": "Record",
+           "description": "Un registro de cualquier objeto. Un campo oculto para quien llama no viene, sin error.",
+           "children": [
+            {
+             "type": "string",
+             "description": "Id del registro.",
+             "format": "uuid",
+             "name": "id",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Key del objeto.",
+             "name": "object",
+             "required": true
+            },
+            {
+             "type": "object",
+             "ref": "RecordValues",
+             "description": "Valores por `slug`, sin importar dónde se guarden. Una selección se escribe por el id de la opción o por su rótulo exacto; una relación, por el id del registro o por una propiedad única suya (`{ \"match\": { \"nit\": \"900123456\" } }`); un archivo, por su `file_id`. `null` borra el valor.",
+             "open": true,
+             "name": "values",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Cuándo se creó.",
+             "format": "date-time",
+             "name": "created_at",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Último cambio.",
+             "format": "date-time",
+             "name": "updated_at",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Cuándo se archivó, o `null`.",
+             "format": "date-time",
+             "nullable": true,
+             "name": "archived_at",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Si se combinó en otro registro, el id del primario.",
+             "format": "uuid",
+             "nullable": true,
+             "name": "merged_into"
+            },
+            {
+             "type": "object",
+             "ref": "RecordPermissions",
+             "description": "Lo que quien llama puede hacer sobre el registro. Solo viaja con `include=permissions`. Es una ayuda para pintar: el servidor vuelve a validar.",
+             "children": [
+              {
+               "type": "boolean",
+               "description": "Si quien llama lo puede ver.",
+               "name": "view"
+              },
+              {
+               "type": "boolean",
+               "description": "Si lo puede editar.",
+               "name": "edit"
+              },
+              {
+               "type": "boolean",
+               "description": "Si lo puede borrar.",
+               "name": "delete"
+              }
+             ],
+             "name": "permissions"
+            },
+            {
+             "type": "array de ErrorDetail",
+             "description": "Avisos de una escritura que sí se aplicó (valores descartados, obligatorios suprimidos por una regla).",
+             "children": [
+              {
+               "type": "string",
+               "description": "Ruta del campo con el problema, como `values.nit`.",
+               "name": "path",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "Código del problema, como `required` o `unknown_field`.",
+               "name": "code",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "Explicación en el idioma de `Accept-Language`.",
+               "name": "message",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "Pista para corregirlo, si la hay.",
+               "name": "hint"
+              }
+             ],
+             "open": true,
+             "name": "warnings"
+            }
+           ],
+           "name": "record"
+          }
+         ],
+         "open": true,
+         "name": "data",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getEvent",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/events/{id}",
+   "summary": "Trae un evento",
+   "description": "Devuelve un evento por su id, con la misma forma con la que llega por webhook. Solo mientras siga dentro de los 7 días que se guardan.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "events:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/events/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"evt_01JE6YV3N8Q2M4T7\",\n    \"type\": \"record.updated\",\n    \"occurred_at\": \"2026-12-03T15:04:05Z\",\n    \"sequence\": 48211,\n    \"workspace_id\": \"48388132-9e18-4d4c-a9de-36de6344d76d\",\n    \"actor\": {\n      \"kind\": \"person\",\n      \"id\": \"u_8f2k1\",\n      \"via\": \"app\",\n      \"app_id\": \"6f1d3b59-a2c4-4e87-b5d0-8c3e7a9f1b42\"\n    },\n    \"data\": {\n      \"object\": \"deal\",\n      \"record_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n      \"changes\": {\n        \"amount\": {\n          \"before\": 100000000,\n          \"after\": 125000000\n        }\n      }\n    }\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "Event",
+       "description": "Un evento. Es la misma forma en un webhook y en el diario de eventos.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id del evento, como `evt_...`. Es el mismo en cada intento de entrega y en el diario.",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "ref": "EventType",
+         "description": "Tipo de evento. Se pueden agregar tipos sin cambiar de versión: ignora los que no conozcas.",
+         "enum": [
+          "record.created",
+          "record.updated",
+          "record.archived",
+          "record.restored",
+          "record.merged",
+          "record.purged",
+          "record.stage_changed",
+          "relation.linked",
+          "relation.unlinked",
+          "note.created",
+          "note.updated",
+          "note.deleted",
+          "task.created",
+          "task.updated",
+          "task.completed",
+          "task.deleted",
+          "comment.created",
+          "email.sent",
+          "email.received",
+          "call.logged",
+          "meeting.created",
+          "meeting.updated",
+          "whatsapp.message.sent",
+          "whatsapp.message.received",
+          "form.submitted",
+          "workflow.run.completed",
+          "workflow.run.failed",
+          "action.run.completed",
+          "object.created",
+          "object.updated",
+          "attribute.created",
+          "attribute.updated",
+          "attribute.archived",
+          "member.added",
+          "member.removed",
+          "app.published",
+          "app.installed",
+          "app.uninstalled",
+          "import.completed",
+          "export.completed"
+         ],
+         "name": "type",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Cuándo pasó.",
+         "format": "date-time",
+         "name": "occurred_at",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Crece por espacio. Sirve para ordenar y detectar huecos.",
+         "name": "sequence",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "El espacio.",
+         "format": "uuid",
+         "name": "workspace_id",
+         "required": true
+        },
+        {
+         "type": "object",
+         "ref": "Actor",
+         "description": "Autor y origen de una escritura o de un evento.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Quién actuó. Oli y un workflow actúan en nombre de una persona; una app, en nombre de quien la mira.",
+           "enum": [
+            "person",
+            "api_key",
+            "app",
+            "oli",
+            "workflow"
+           ],
+           "name": "kind",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Id de la persona, de la llave o de la app.",
+           "name": "id",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Por dónde entró el pedido. `ui` es un pedido hecho desde las pantallas de Olibia, como ejecutar una acción desde la ficha.",
+           "enum": [
+            "api",
+            "app",
+            "oli",
+            "workflow",
+            "mcp",
+            "ui"
+           ],
+           "name": "via",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "La app, cuando `via` es `app`.",
+           "format": "uuid",
+           "name": "app_id"
+          },
+          {
+           "type": "uno de",
+           "description": "La versión de la app, cuando `via` es `app`: un entero en una app nativa y `{ major, minor }` en una del SDK.",
+           "variants": [
+            {
+             "label": "Opción 1",
+             "node": {
+              "type": "integer"
+             }
+            },
+            {
+             "label": "SdkVersionNumber",
+             "node": {
+              "type": "object",
+              "ref": "SdkVersionNumber",
+              "description": "El número de una versión de una app del SDK. Se muestra como `1.4`, y esa es la forma que va en la ruta.",
+              "children": [
+               {
+                "type": "integer",
+                "description": "Mayor.",
+                "name": "major",
+                "required": true
+               },
+               {
+                "type": "integer",
+                "description": "Menor.",
+                "name": "minor",
+                "required": true
+               }
+              ]
+             }
+            }
+           ],
+           "name": "app_version"
+          }
+         ],
+         "name": "actor"
+        },
+        {
+         "type": "object",
+         "description": "La carga, según el tipo. `record` viaja solo con `include_record`. Un borrado definitivo deja solo una marca mínima.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Key del objeto, en un evento de registro.",
+           "name": "object"
+          },
+          {
+           "type": "string",
+           "description": "Registro.",
+           "format": "uuid",
+           "name": "record_id"
+          },
+          {
+           "type": "object",
+           "description": "Solo lo que cambió, por slug.",
+           "children": [
+            {
+             "type": "object",
+             "children": [
+              {
+               "type": "cualquiera",
+               "description": "Valor anterior.",
+               "name": "before"
+              },
+              {
+               "type": "cualquiera",
+               "description": "Valor nuevo.",
+               "name": "after"
+              }
+             ],
+             "name": "{clave}",
+             "mapKey": true
+            }
+           ],
+           "name": "changes"
+          },
+          {
+           "type": "object",
+           "ref": "Record",
+           "description": "Un registro de cualquier objeto. Un campo oculto para quien llama no viene, sin error.",
+           "children": [
+            {
+             "type": "string",
+             "description": "Id del registro.",
+             "format": "uuid",
+             "name": "id",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Key del objeto.",
+             "name": "object",
+             "required": true
+            },
+            {
+             "type": "object",
+             "ref": "RecordValues",
+             "description": "Valores por `slug`, sin importar dónde se guarden. Una selección se escribe por el id de la opción o por su rótulo exacto; una relación, por el id del registro o por una propiedad única suya (`{ \"match\": { \"nit\": \"900123456\" } }`); un archivo, por su `file_id`. `null` borra el valor.",
+             "open": true,
+             "name": "values",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Cuándo se creó.",
+             "format": "date-time",
+             "name": "created_at",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Último cambio.",
+             "format": "date-time",
+             "name": "updated_at",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Cuándo se archivó, o `null`.",
+             "format": "date-time",
+             "nullable": true,
+             "name": "archived_at",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Si se combinó en otro registro, el id del primario.",
+             "format": "uuid",
+             "nullable": true,
+             "name": "merged_into"
+            },
+            {
+             "type": "object",
+             "ref": "RecordPermissions",
+             "description": "Lo que quien llama puede hacer sobre el registro. Solo viaja con `include=permissions`. Es una ayuda para pintar: el servidor vuelve a validar.",
+             "children": [
+              {
+               "type": "boolean",
+               "description": "Si quien llama lo puede ver.",
+               "name": "view"
+              },
+              {
+               "type": "boolean",
+               "description": "Si lo puede editar.",
+               "name": "edit"
+              },
+              {
+               "type": "boolean",
+               "description": "Si lo puede borrar.",
+               "name": "delete"
+              }
+             ],
+             "name": "permissions"
+            },
+            {
+             "type": "array de ErrorDetail",
+             "description": "Avisos de una escritura que sí se aplicó (valores descartados, obligatorios suprimidos por una regla).",
+             "children": [
+              {
+               "type": "string",
+               "description": "Ruta del campo con el problema, como `values.nit`.",
+               "name": "path",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "Código del problema, como `required` o `unknown_field`.",
+               "name": "code",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "Explicación en el idioma de `Accept-Language`.",
+               "name": "message",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "Pista para corregirlo, si la hay.",
+               "name": "hint"
+              }
+             ],
+             "open": true,
+             "name": "warnings"
+            }
+           ],
+           "name": "record"
+          }
+         ],
+         "open": true,
+         "name": "data",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "__APP_SLUG__",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "olibia dev",
+    "build": "olibia build",
+    "validate": "olibia validate",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "olibia": "__OLIBIA_SDK_SPEC__",
+    "react": "^19.3.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}

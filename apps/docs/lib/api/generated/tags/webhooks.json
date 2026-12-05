@@ -1,0 +1,4528 @@
+{
+ "slug": "webhooks",
+ "title": "Webhooks",
+ "operations": [
+  {
+   "id": "listWebhooks",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/webhooks",
+   "summary": "Lista las suscripciones de webhooks",
+   "description": "Devuelve las suscripciones de webhooks del espacio con su estado.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "webhooks:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/webhooks' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"b2e4c6a8-9f01-4d35-a7b9-0c5e3d1f8a53\",\n      \"url\": \"https://erp.acme.example/olibia\",\n      \"events\": [\n        \"record.updated\",\n        \"record.stage_changed\"\n      ],\n      \"filter\": {\n        \"object\": \"deal\",\n        \"attributes\": [\n          \"amount\",\n          \"stage\"\n        ],\n        \"conditions\": {\n          \"all\": [\n            {\n              \"attribute\": \"amount\",\n              \"operator\": \"greater_than\",\n              \"value\": 10000000\n            }\n          ]\n        }\n      },\n      \"include_record\": false,\n      \"status\": \"active\",\n      \"paused_reason\": null,\n      \"secret_prefix\": \"whsec_8Zc1\",\n      \"previous_secret_valid_until\": null,\n      \"role\": \"Ventas\",\n      \"created_by\": \"u_8f2k1\",\n      \"created_at\": \"2026-12-03T15:04:05Z\",\n      \"updated_at\": \"2026-12-03T15:04:05Z\"\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": null,\n    \"has_more\": false\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de WebhookSubscription",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la suscripción.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "URL `https` que recibe.",
+         "format": "uri",
+         "name": "url",
+         "required": true
+        },
+        {
+         "type": "array de EventType",
+         "description": "Tipos de evento.",
+         "enum": [
+          "record.created",
+          "record.updated",
+          "record.archived",
+          "record.restored",
+          "record.merged",
+          "record.purged",
+          "record.stage_changed",
+          "relation.linked",
+          "relation.unlinked",
+          "note.created",
+          "note.updated",
+          "note.deleted",
+          "task.created",
+          "task.updated",
+          "task.completed",
+          "task.deleted",
+          "comment.created",
+          "email.sent",
+          "email.received",
+          "call.logged",
+          "meeting.created",
+          "meeting.updated",
+          "whatsapp.message.sent",
+          "whatsapp.message.received",
+          "form.submitted",
+          "workflow.run.completed",
+          "workflow.run.failed",
+          "action.run.completed",
+          "object.created",
+          "object.updated",
+          "attribute.created",
+          "attribute.updated",
+          "attribute.archived",
+          "member.added",
+          "member.removed",
+          "app.published",
+          "app.installed",
+          "app.uninstalled",
+          "import.completed",
+          "export.completed"
+         ],
+         "name": "events",
+         "required": true
+        },
+        {
+         "type": "uno de",
+         "variants": [
+          {
+           "label": "WebhookFilter",
+           "node": {
+            "type": "object",
+            "ref": "WebhookFilter",
+            "description": "Filtro de una suscripción.",
+            "children": [
+             {
+              "type": "string",
+              "description": "Solo eventos de este objeto.",
+              "name": "object"
+             },
+             {
+              "type": "array de string",
+              "description": "Solo si cambió alguna de estas propiedades.",
+              "name": "attributes"
+             },
+             {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "children": [
+               {
+                "type": "array de FilterNode",
+                "description": "Se cumplen todas.",
+                "variants": [
+                 {
+                  "label": "FilterCondition",
+                  "node": {
+                   "type": "object",
+                   "ref": "FilterCondition",
+                   "description": "Una condición sobre una propiedad.",
+                   "truncated": true
+                  }
+                 },
+                 {
+                  "label": "FilterGroup",
+                  "node": {
+                   "type": "object",
+                   "ref": "FilterGroup",
+                   "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+                   "constraints": [
+                    "al menos 1 claves",
+                    "hasta 1 claves"
+                   ],
+                   "recursive": true
+                  }
+                 }
+                ],
+                "name": "all"
+               },
+               {
+                "type": "array de FilterNode",
+                "description": "Se cumple alguna.",
+                "variants": [
+                 {
+                  "label": "FilterCondition",
+                  "node": {
+                   "type": "object",
+                   "ref": "FilterCondition",
+                   "description": "Una condición sobre una propiedad.",
+                   "truncated": true
+                  }
+                 },
+                 {
+                  "label": "FilterGroup",
+                  "node": {
+                   "type": "object",
+                   "ref": "FilterGroup",
+                   "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+                   "constraints": [
+                    "al menos 1 claves",
+                    "hasta 1 claves"
+                   ],
+                   "recursive": true
+                  }
+                 }
+                ],
+                "name": "any"
+               }
+              ],
+              "name": "conditions"
+             }
+            ]
+           }
+          },
+          {
+           "label": "Opción 2",
+           "node": {
+            "type": "cualquiera",
+            "nullable": true
+           }
+          }
+         ],
+         "name": "filter"
+        },
+        {
+         "type": "boolean",
+         "description": "Si la carga trae además el registro completo.",
+         "name": "include_record"
+        },
+        {
+         "type": "string",
+         "description": "`degraded`: falló la última hora. Una URL que falla 24 horas seguidas se pausa.",
+         "enum": [
+          "active",
+          "degraded",
+          "paused"
+         ],
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Por qué está pausada: la pausó una persona o falló 24 horas seguidas. `null` si no está pausada.",
+         "nullable": true,
+         "enum": [
+          "manual",
+          "failures",
+          "null"
+         ],
+         "name": "paused_reason"
+        },
+        {
+         "type": "string",
+         "description": "Los primeros caracteres del secreto de firma, para reconocerlo.",
+         "name": "secret_prefix"
+        },
+        {
+         "type": "string",
+         "description": "Después de rotar: hasta cuándo el secreto anterior sigue verificando. `null` si no hay uno anterior vigente.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "previous_secret_valid_until"
+        },
+        {
+         "type": "string",
+         "description": "El rol con el que se creó. Los cambios de un campo oculto para ese rol no viajan.",
+         "name": "role"
+        },
+        {
+         "type": "string",
+         "description": "Quién la creó.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "createWebhook",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/webhooks",
+   "summary": "Crea una suscripción de webhooks",
+   "description": "Crea una suscripción: una URL `https`, los tipos de evento y un filtro opcional. La respuesta trae el secreto para verificar la firma, que se muestra una sola vez.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "webhooks:write"
+     ]
+    ],
+    "role": "El rol de quien llama tiene que poder administrar webhooks."
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/webhooks' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"url\": \"https://erp.empresa.com/olibia\",\n  \"events\": [\n    \"record.updated\",\n    \"record.stage_changed\"\n  ],\n  \"filter\": {\n    \"object\": \"deal\",\n    \"attributes\": [\n      \"amount\",\n      \"stage\"\n    ],\n    \"conditions\": {\n      \"all\": [\n        {\n          \"attribute\": \"amount\",\n          \"operator\": \"greater_than\",\n          \"value\": 10000000\n        }\n      ]\n    }\n  },\n  \"include_record\": false\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "201",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"b2e4c6a8-9f01-4d35-a7b9-0c5e3d1f8a53\",\n    \"url\": \"https://erp.empresa.com/olibia\",\n    \"events\": [\n      \"record.updated\",\n      \"record.stage_changed\"\n    ],\n    \"filter\": {\n      \"object\": \"deal\",\n      \"attributes\": [\n        \"amount\",\n        \"stage\"\n      ],\n      \"conditions\": {\n        \"all\": [\n          {\n            \"attribute\": \"amount\",\n            \"operator\": \"greater_than\",\n            \"value\": 10000000\n          }\n        ]\n      }\n    },\n    \"include_record\": false,\n    \"status\": \"active\",\n    \"paused_reason\": null,\n    \"secret_prefix\": \"whsec_8Zc1\",\n    \"previous_secret_valid_until\": null,\n    \"role\": \"Ventas\",\n    \"created_by\": \"u_8f2k1\",\n    \"created_at\": \"2026-12-03T15:04:05Z\",\n    \"updated_at\": \"2026-12-03T15:04:05Z\",\n    \"secret\": \"whsec_8Zc1vQ4mN7pR2tX9\"\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "WebhookCreate",
+     "description": "Crea una suscripción.",
+     "children": [
+      {
+       "type": "string",
+       "description": "URL `https` que recibe.",
+       "format": "uri",
+       "name": "url",
+       "required": true
+      },
+      {
+       "type": "array de EventType",
+       "description": "Tipos de evento.",
+       "constraints": [
+        "al menos 1 elementos"
+       ],
+       "enum": [
+        "record.created",
+        "record.updated",
+        "record.archived",
+        "record.restored",
+        "record.merged",
+        "record.purged",
+        "record.stage_changed",
+        "relation.linked",
+        "relation.unlinked",
+        "note.created",
+        "note.updated",
+        "note.deleted",
+        "task.created",
+        "task.updated",
+        "task.completed",
+        "task.deleted",
+        "comment.created",
+        "email.sent",
+        "email.received",
+        "call.logged",
+        "meeting.created",
+        "meeting.updated",
+        "whatsapp.message.sent",
+        "whatsapp.message.received",
+        "form.submitted",
+        "workflow.run.completed",
+        "workflow.run.failed",
+        "action.run.completed",
+        "object.created",
+        "object.updated",
+        "attribute.created",
+        "attribute.updated",
+        "attribute.archived",
+        "member.added",
+        "member.removed",
+        "app.published",
+        "app.installed",
+        "app.uninstalled",
+        "import.completed",
+        "export.completed"
+       ],
+       "name": "events",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "WebhookFilter",
+       "description": "Filtro de una suscripción.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Solo eventos de este objeto.",
+         "name": "object"
+        },
+        {
+         "type": "array de string",
+         "description": "Solo si cambió alguna de estas propiedades.",
+         "name": "attributes"
+        },
+        {
+         "type": "object",
+         "ref": "FilterGroup",
+         "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+         "constraints": [
+          "al menos 1 claves",
+          "hasta 1 claves"
+         ],
+         "children": [
+          {
+           "type": "array de FilterNode",
+           "description": "Se cumplen todas.",
+           "variants": [
+            {
+             "label": "FilterCondition",
+             "node": {
+              "type": "object",
+              "ref": "FilterCondition",
+              "description": "Una condición sobre una propiedad.",
+              "children": [
+               {
+                "type": "string",
+                "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+                "name": "attribute",
+                "required": true
+               },
+               {
+                "type": "string",
+                "ref": "FilterOperator",
+                "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+                "enum": [
+                 "contains",
+                 "does_not_contain",
+                 "starts_with",
+                 "ends_with",
+                 "is",
+                 "is_not",
+                 "in",
+                 "not_in",
+                 "includes",
+                 "includes_none",
+                 "greater_than",
+                 "less_than",
+                 "between",
+                 "before",
+                 "after",
+                 "within_last_days",
+                 "older_than_days",
+                 "empty",
+                 "not_empty",
+                 "has_connection",
+                 "has_no_connection"
+                ],
+                "name": "operator",
+                "required": true
+               },
+               {
+                "type": "cualquiera",
+                "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+                "name": "value"
+               }
+              ]
+             }
+            },
+            {
+             "label": "FilterGroup",
+             "node": {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "recursive": true
+             }
+            }
+           ],
+           "name": "all"
+          },
+          {
+           "type": "array de FilterNode",
+           "description": "Se cumple alguna.",
+           "variants": [
+            {
+             "label": "FilterCondition",
+             "node": {
+              "type": "object",
+              "ref": "FilterCondition",
+              "description": "Una condición sobre una propiedad.",
+              "children": [
+               {
+                "type": "string",
+                "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+                "name": "attribute",
+                "required": true
+               },
+               {
+                "type": "string",
+                "ref": "FilterOperator",
+                "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+                "enum": [
+                 "contains",
+                 "does_not_contain",
+                 "starts_with",
+                 "ends_with",
+                 "is",
+                 "is_not",
+                 "in",
+                 "not_in",
+                 "includes",
+                 "includes_none",
+                 "greater_than",
+                 "less_than",
+                 "between",
+                 "before",
+                 "after",
+                 "within_last_days",
+                 "older_than_days",
+                 "empty",
+                 "not_empty",
+                 "has_connection",
+                 "has_no_connection"
+                ],
+                "name": "operator",
+                "required": true
+               },
+               {
+                "type": "cualquiera",
+                "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+                "name": "value"
+               }
+              ]
+             }
+            },
+            {
+             "label": "FilterGroup",
+             "node": {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "recursive": true
+             }
+            }
+           ],
+           "name": "any"
+          }
+         ],
+         "name": "conditions"
+        }
+       ],
+       "name": "filter"
+      },
+      {
+       "type": "boolean",
+       "description": "Si la carga trae además el registro completo.",
+       "default": "false",
+       "name": "include_record"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "201",
+    "description": "Creado.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "WebhookCreated",
+       "description": "La suscripción recién creada, con su secreto. El secreto se muestra una sola vez.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la suscripción.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "URL `https` que recibe.",
+         "format": "uri",
+         "name": "url",
+         "required": true
+        },
+        {
+         "type": "array de EventType",
+         "description": "Tipos de evento.",
+         "enum": [
+          "record.created",
+          "record.updated",
+          "record.archived",
+          "record.restored",
+          "record.merged",
+          "record.purged",
+          "record.stage_changed",
+          "relation.linked",
+          "relation.unlinked",
+          "note.created",
+          "note.updated",
+          "note.deleted",
+          "task.created",
+          "task.updated",
+          "task.completed",
+          "task.deleted",
+          "comment.created",
+          "email.sent",
+          "email.received",
+          "call.logged",
+          "meeting.created",
+          "meeting.updated",
+          "whatsapp.message.sent",
+          "whatsapp.message.received",
+          "form.submitted",
+          "workflow.run.completed",
+          "workflow.run.failed",
+          "action.run.completed",
+          "object.created",
+          "object.updated",
+          "attribute.created",
+          "attribute.updated",
+          "attribute.archived",
+          "member.added",
+          "member.removed",
+          "app.published",
+          "app.installed",
+          "app.uninstalled",
+          "import.completed",
+          "export.completed"
+         ],
+         "name": "events",
+         "required": true
+        },
+        {
+         "type": "uno de",
+         "variants": [
+          {
+           "label": "WebhookFilter",
+           "node": {
+            "type": "object",
+            "ref": "WebhookFilter",
+            "description": "Filtro de una suscripción.",
+            "children": [
+             {
+              "type": "string",
+              "description": "Solo eventos de este objeto.",
+              "name": "object"
+             },
+             {
+              "type": "array de string",
+              "description": "Solo si cambió alguna de estas propiedades.",
+              "name": "attributes"
+             },
+             {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "children": [
+               {
+                "type": "array de FilterNode",
+                "description": "Se cumplen todas.",
+                "variants": [
+                 {
+                  "label": "FilterCondition",
+                  "node": {
+                   "type": "object",
+                   "ref": "FilterCondition",
+                   "description": "Una condición sobre una propiedad.",
+                   "truncated": true
+                  }
+                 },
+                 {
+                  "label": "FilterGroup",
+                  "node": {
+                   "type": "object",
+                   "ref": "FilterGroup",
+                   "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+                   "constraints": [
+                    "al menos 1 claves",
+                    "hasta 1 claves"
+                   ],
+                   "recursive": true
+                  }
+                 }
+                ],
+                "name": "all"
+               },
+               {
+                "type": "array de FilterNode",
+                "description": "Se cumple alguna.",
+                "variants": [
+                 {
+                  "label": "FilterCondition",
+                  "node": {
+                   "type": "object",
+                   "ref": "FilterCondition",
+                   "description": "Una condición sobre una propiedad.",
+                   "truncated": true
+                  }
+                 },
+                 {
+                  "label": "FilterGroup",
+                  "node": {
+                   "type": "object",
+                   "ref": "FilterGroup",
+                   "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+                   "constraints": [
+                    "al menos 1 claves",
+                    "hasta 1 claves"
+                   ],
+                   "recursive": true
+                  }
+                 }
+                ],
+                "name": "any"
+               }
+              ],
+              "name": "conditions"
+             }
+            ]
+           }
+          },
+          {
+           "label": "Opción 2",
+           "node": {
+            "type": "cualquiera",
+            "nullable": true
+           }
+          }
+         ],
+         "name": "filter"
+        },
+        {
+         "type": "boolean",
+         "description": "Si la carga trae además el registro completo.",
+         "name": "include_record"
+        },
+        {
+         "type": "string",
+         "description": "`degraded`: falló la última hora. Una URL que falla 24 horas seguidas se pausa.",
+         "enum": [
+          "active",
+          "degraded",
+          "paused"
+         ],
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Por qué está pausada: la pausó una persona o falló 24 horas seguidas. `null` si no está pausada.",
+         "nullable": true,
+         "enum": [
+          "manual",
+          "failures",
+          "null"
+         ],
+         "name": "paused_reason"
+        },
+        {
+         "type": "string",
+         "description": "Los primeros caracteres del secreto de firma, para reconocerlo.",
+         "name": "secret_prefix"
+        },
+        {
+         "type": "string",
+         "description": "Después de rotar: hasta cuándo el secreto anterior sigue verificando. `null` si no hay uno anterior vigente.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "previous_secret_valid_until"
+        },
+        {
+         "type": "string",
+         "description": "El rol con el que se creó. Los cambios de un campo oculto para ese rol no viajan.",
+         "name": "role"
+        },
+        {
+         "type": "string",
+         "description": "Quién la creó.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        },
+        {
+         "type": "string",
+         "description": "Secreto para verificar la firma.",
+         "name": "secret",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getWebhook",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/webhooks/{id}",
+   "summary": "Trae una suscripción",
+   "description": "Devuelve una suscripción con su estado: `active`, `degraded` si falló en la última hora o `paused`.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "webhooks:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/webhooks/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"b2e4c6a8-9f01-4d35-a7b9-0c5e3d1f8a53\",\n    \"url\": \"https://erp.acme.example/olibia\",\n    \"events\": [\n      \"record.updated\",\n      \"record.stage_changed\"\n    ],\n    \"filter\": {\n      \"object\": \"deal\",\n      \"attributes\": [\n        \"amount\",\n        \"stage\"\n      ],\n      \"conditions\": {\n        \"all\": [\n          {\n            \"attribute\": \"amount\",\n            \"operator\": \"greater_than\",\n            \"value\": 10000000\n          }\n        ]\n      }\n    },\n    \"include_record\": false,\n    \"status\": \"active\",\n    \"paused_reason\": null,\n    \"secret_prefix\": \"whsec_8Zc1\",\n    \"previous_secret_valid_until\": null,\n    \"role\": \"Ventas\",\n    \"created_by\": \"u_8f2k1\",\n    \"created_at\": \"2026-12-03T15:04:05Z\",\n    \"updated_at\": \"2026-12-03T15:04:05Z\"\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "WebhookSubscription",
+       "description": "Una suscripción de webhooks.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la suscripción.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "URL `https` que recibe.",
+         "format": "uri",
+         "name": "url",
+         "required": true
+        },
+        {
+         "type": "array de EventType",
+         "description": "Tipos de evento.",
+         "enum": [
+          "record.created",
+          "record.updated",
+          "record.archived",
+          "record.restored",
+          "record.merged",
+          "record.purged",
+          "record.stage_changed",
+          "relation.linked",
+          "relation.unlinked",
+          "note.created",
+          "note.updated",
+          "note.deleted",
+          "task.created",
+          "task.updated",
+          "task.completed",
+          "task.deleted",
+          "comment.created",
+          "email.sent",
+          "email.received",
+          "call.logged",
+          "meeting.created",
+          "meeting.updated",
+          "whatsapp.message.sent",
+          "whatsapp.message.received",
+          "form.submitted",
+          "workflow.run.completed",
+          "workflow.run.failed",
+          "action.run.completed",
+          "object.created",
+          "object.updated",
+          "attribute.created",
+          "attribute.updated",
+          "attribute.archived",
+          "member.added",
+          "member.removed",
+          "app.published",
+          "app.installed",
+          "app.uninstalled",
+          "import.completed",
+          "export.completed"
+         ],
+         "name": "events",
+         "required": true
+        },
+        {
+         "type": "uno de",
+         "variants": [
+          {
+           "label": "WebhookFilter",
+           "node": {
+            "type": "object",
+            "ref": "WebhookFilter",
+            "description": "Filtro de una suscripción.",
+            "children": [
+             {
+              "type": "string",
+              "description": "Solo eventos de este objeto.",
+              "name": "object"
+             },
+             {
+              "type": "array de string",
+              "description": "Solo si cambió alguna de estas propiedades.",
+              "name": "attributes"
+             },
+             {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "children": [
+               {
+                "type": "array de FilterNode",
+                "description": "Se cumplen todas.",
+                "variants": [
+                 {
+                  "label": "FilterCondition",
+                  "node": {
+                   "type": "object",
+                   "ref": "FilterCondition",
+                   "description": "Una condición sobre una propiedad.",
+                   "truncated": true
+                  }
+                 },
+                 {
+                  "label": "FilterGroup",
+                  "node": {
+                   "type": "object",
+                   "ref": "FilterGroup",
+                   "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+                   "constraints": [
+                    "al menos 1 claves",
+                    "hasta 1 claves"
+                   ],
+                   "recursive": true
+                  }
+                 }
+                ],
+                "name": "all"
+               },
+               {
+                "type": "array de FilterNode",
+                "description": "Se cumple alguna.",
+                "variants": [
+                 {
+                  "label": "FilterCondition",
+                  "node": {
+                   "type": "object",
+                   "ref": "FilterCondition",
+                   "description": "Una condición sobre una propiedad.",
+                   "truncated": true
+                  }
+                 },
+                 {
+                  "label": "FilterGroup",
+                  "node": {
+                   "type": "object",
+                   "ref": "FilterGroup",
+                   "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+                   "constraints": [
+                    "al menos 1 claves",
+                    "hasta 1 claves"
+                   ],
+                   "recursive": true
+                  }
+                 }
+                ],
+                "name": "any"
+               }
+              ],
+              "name": "conditions"
+             }
+            ]
+           }
+          },
+          {
+           "label": "Opción 2",
+           "node": {
+            "type": "cualquiera",
+            "nullable": true
+           }
+          }
+         ],
+         "name": "filter"
+        },
+        {
+         "type": "boolean",
+         "description": "Si la carga trae además el registro completo.",
+         "name": "include_record"
+        },
+        {
+         "type": "string",
+         "description": "`degraded`: falló la última hora. Una URL que falla 24 horas seguidas se pausa.",
+         "enum": [
+          "active",
+          "degraded",
+          "paused"
+         ],
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Por qué está pausada: la pausó una persona o falló 24 horas seguidas. `null` si no está pausada.",
+         "nullable": true,
+         "enum": [
+          "manual",
+          "failures",
+          "null"
+         ],
+         "name": "paused_reason"
+        },
+        {
+         "type": "string",
+         "description": "Los primeros caracteres del secreto de firma, para reconocerlo.",
+         "name": "secret_prefix"
+        },
+        {
+         "type": "string",
+         "description": "Después de rotar: hasta cuándo el secreto anterior sigue verificando. `null` si no hay uno anterior vigente.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "previous_secret_valid_until"
+        },
+        {
+         "type": "string",
+         "description": "El rol con el que se creó. Los cambios de un campo oculto para ese rol no viajan.",
+         "name": "role"
+        },
+        {
+         "type": "string",
+         "description": "Quién la creó.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "updateWebhook",
+   "kind": "operation",
+   "method": "PATCH",
+   "path": "/v1/webhooks/{id}",
+   "summary": "Cambia o pausa una suscripción",
+   "description": "Cambia la URL, los eventos o el filtro de una suscripción, o la pausa y la reanuda con `status`.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "webhooks:write"
+     ]
+    ],
+    "role": "El rol de quien llama tiene que poder administrar webhooks."
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "If-Match",
+      "type": "string",
+      "required": false,
+      "description": "El `ETag` de la versión que leíste. Si el recurso cambió, responde `412 precondition_failed`. Sin la cabecera, gana el último.",
+      "example": "\"7\""
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "412",
+     "code": "precondition_failed",
+     "description": "`If-Match` no coincide con la versión vigente."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X PATCH 'https://api.olibia.example/v1/webhooks/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"status\": \"paused\"\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"b2e4c6a8-9f01-4d35-a7b9-0c5e3d1f8a53\",\n    \"url\": \"https://erp.acme.example/olibia\",\n    \"events\": [\n      \"record.updated\",\n      \"record.stage_changed\"\n    ],\n    \"filter\": {\n      \"object\": \"deal\",\n      \"attributes\": [\n        \"amount\",\n        \"stage\"\n      ],\n      \"conditions\": {\n        \"all\": [\n          {\n            \"attribute\": \"amount\",\n            \"operator\": \"greater_than\",\n            \"value\": 10000000\n          }\n        ]\n      }\n    },\n    \"include_record\": false,\n    \"status\": \"paused\",\n    \"paused_reason\": \"manual\",\n    \"secret_prefix\": \"whsec_8Zc1\",\n    \"previous_secret_valid_until\": null,\n    \"role\": \"Ventas\",\n    \"created_by\": \"u_8f2k1\",\n    \"created_at\": \"2026-12-03T15:04:05Z\",\n    \"updated_at\": \"2026-12-03T15:04:05Z\"\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": true,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "WebhookUpdate",
+     "description": "Cambia o pausa una suscripción.",
+     "children": [
+      {
+       "type": "string",
+       "description": "URL `https` que recibe.",
+       "format": "uri",
+       "name": "url"
+      },
+      {
+       "type": "array de EventType",
+       "description": "Tipos de evento.",
+       "enum": [
+        "record.created",
+        "record.updated",
+        "record.archived",
+        "record.restored",
+        "record.merged",
+        "record.purged",
+        "record.stage_changed",
+        "relation.linked",
+        "relation.unlinked",
+        "note.created",
+        "note.updated",
+        "note.deleted",
+        "task.created",
+        "task.updated",
+        "task.completed",
+        "task.deleted",
+        "comment.created",
+        "email.sent",
+        "email.received",
+        "call.logged",
+        "meeting.created",
+        "meeting.updated",
+        "whatsapp.message.sent",
+        "whatsapp.message.received",
+        "form.submitted",
+        "workflow.run.completed",
+        "workflow.run.failed",
+        "action.run.completed",
+        "object.created",
+        "object.updated",
+        "attribute.created",
+        "attribute.updated",
+        "attribute.archived",
+        "member.added",
+        "member.removed",
+        "app.published",
+        "app.installed",
+        "app.uninstalled",
+        "import.completed",
+        "export.completed"
+       ],
+       "name": "events"
+      },
+      {
+       "type": "uno de",
+       "variants": [
+        {
+         "label": "WebhookFilter",
+         "node": {
+          "type": "object",
+          "ref": "WebhookFilter",
+          "description": "Filtro de una suscripción.",
+          "children": [
+           {
+            "type": "string",
+            "description": "Solo eventos de este objeto.",
+            "name": "object"
+           },
+           {
+            "type": "array de string",
+            "description": "Solo si cambió alguna de estas propiedades.",
+            "name": "attributes"
+           },
+           {
+            "type": "object",
+            "ref": "FilterGroup",
+            "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+            "constraints": [
+             "al menos 1 claves",
+             "hasta 1 claves"
+            ],
+            "children": [
+             {
+              "type": "array de FilterNode",
+              "description": "Se cumplen todas.",
+              "variants": [
+               {
+                "label": "FilterCondition",
+                "node": {
+                 "type": "object",
+                 "ref": "FilterCondition",
+                 "description": "Una condición sobre una propiedad.",
+                 "children": [
+                  {
+                   "type": "string",
+                   "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+                   "name": "attribute",
+                   "required": true
+                  },
+                  {
+                   "type": "string",
+                   "ref": "FilterOperator",
+                   "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+                   "enum": [
+                    "contains",
+                    "does_not_contain",
+                    "starts_with",
+                    "ends_with",
+                    "is",
+                    "is_not",
+                    "in",
+                    "not_in",
+                    "includes",
+                    "includes_none",
+                    "greater_than",
+                    "less_than",
+                    "between",
+                    "before",
+                    "after",
+                    "within_last_days",
+                    "older_than_days",
+                    "empty",
+                    "not_empty",
+                    "has_connection",
+                    "has_no_connection"
+                   ],
+                   "name": "operator",
+                   "required": true
+                  },
+                  {
+                   "type": "cualquiera",
+                   "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+                   "name": "value"
+                  }
+                 ]
+                }
+               },
+               {
+                "label": "FilterGroup",
+                "node": {
+                 "type": "object",
+                 "ref": "FilterGroup",
+                 "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+                 "constraints": [
+                  "al menos 1 claves",
+                  "hasta 1 claves"
+                 ],
+                 "recursive": true
+                }
+               }
+              ],
+              "name": "all"
+             },
+             {
+              "type": "array de FilterNode",
+              "description": "Se cumple alguna.",
+              "variants": [
+               {
+                "label": "FilterCondition",
+                "node": {
+                 "type": "object",
+                 "ref": "FilterCondition",
+                 "description": "Una condición sobre una propiedad.",
+                 "children": [
+                  {
+                   "type": "string",
+                   "description": "Slug de la propiedad. Con un punto cruza una relación (`company.industry`), hasta 2 saltos.",
+                   "name": "attribute",
+                   "required": true
+                  },
+                  {
+                   "type": "string",
+                   "ref": "FilterOperator",
+                   "description": "Operador de un filtro. Son los mismos de las vistas. Texto: `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is`, `is_not`, `empty`, `not_empty`. Selección: `is`, `is_not`, `in`, `not_in`, `empty`, `not_empty`. Selección múltiple: `includes`, `includes_none`, `empty`, `not_empty`. Número y moneda: `is`, `is_not`, `greater_than`, `less_than`, `between`, `empty`, `not_empty`. Fecha: `is`, `is_not`, `before`, `after`, `between`, `within_last_days`, `older_than_days`, `empty`, `not_empty`. Sí o no: `is`, `empty`, `not_empty`. Relación y persona: `is`, `is_not`, `in`, `not_in`, `has_connection`, `has_no_connection`. Archivo: `empty`, `not_empty`.",
+                   "enum": [
+                    "contains",
+                    "does_not_contain",
+                    "starts_with",
+                    "ends_with",
+                    "is",
+                    "is_not",
+                    "in",
+                    "not_in",
+                    "includes",
+                    "includes_none",
+                    "greater_than",
+                    "less_than",
+                    "between",
+                    "before",
+                    "after",
+                    "within_last_days",
+                    "older_than_days",
+                    "empty",
+                    "not_empty",
+                    "has_connection",
+                    "has_no_connection"
+                   ],
+                   "name": "operator",
+                   "required": true
+                  },
+                  {
+                   "type": "cualquiera",
+                   "description": "Valor a comparar. `between` va como arreglo `[desde, hasta]`; `in` y `not_in`, como arreglo de ids; los días relativos, como número. `\"@me\"` es quien llama.",
+                   "name": "value"
+                  }
+                 ]
+                }
+               },
+               {
+                "label": "FilterGroup",
+                "node": {
+                 "type": "object",
+                 "ref": "FilterGroup",
+                 "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+                 "constraints": [
+                  "al menos 1 claves",
+                  "hasta 1 claves"
+                 ],
+                 "recursive": true
+                }
+               }
+              ],
+              "name": "any"
+             }
+            ],
+            "name": "conditions"
+           }
+          ]
+         }
+        },
+        {
+         "label": "Opción 2",
+         "node": {
+          "type": "cualquiera",
+          "nullable": true
+         }
+        }
+       ],
+       "name": "filter"
+      },
+      {
+       "type": "boolean",
+       "description": "Si la carga trae además el registro completo.",
+       "name": "include_record"
+      },
+      {
+       "type": "string",
+       "description": "Pausa o reanuda.",
+       "enum": [
+        "active",
+        "paused"
+       ],
+       "name": "status"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "WebhookSubscription",
+       "description": "Una suscripción de webhooks.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la suscripción.",
+         "format": "uuid",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "URL `https` que recibe.",
+         "format": "uri",
+         "name": "url",
+         "required": true
+        },
+        {
+         "type": "array de EventType",
+         "description": "Tipos de evento.",
+         "enum": [
+          "record.created",
+          "record.updated",
+          "record.archived",
+          "record.restored",
+          "record.merged",
+          "record.purged",
+          "record.stage_changed",
+          "relation.linked",
+          "relation.unlinked",
+          "note.created",
+          "note.updated",
+          "note.deleted",
+          "task.created",
+          "task.updated",
+          "task.completed",
+          "task.deleted",
+          "comment.created",
+          "email.sent",
+          "email.received",
+          "call.logged",
+          "meeting.created",
+          "meeting.updated",
+          "whatsapp.message.sent",
+          "whatsapp.message.received",
+          "form.submitted",
+          "workflow.run.completed",
+          "workflow.run.failed",
+          "action.run.completed",
+          "object.created",
+          "object.updated",
+          "attribute.created",
+          "attribute.updated",
+          "attribute.archived",
+          "member.added",
+          "member.removed",
+          "app.published",
+          "app.installed",
+          "app.uninstalled",
+          "import.completed",
+          "export.completed"
+         ],
+         "name": "events",
+         "required": true
+        },
+        {
+         "type": "uno de",
+         "variants": [
+          {
+           "label": "WebhookFilter",
+           "node": {
+            "type": "object",
+            "ref": "WebhookFilter",
+            "description": "Filtro de una suscripción.",
+            "children": [
+             {
+              "type": "string",
+              "description": "Solo eventos de este objeto.",
+              "name": "object"
+             },
+             {
+              "type": "array de string",
+              "description": "Solo si cambió alguna de estas propiedades.",
+              "name": "attributes"
+             },
+             {
+              "type": "object",
+              "ref": "FilterGroup",
+              "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+              "constraints": [
+               "al menos 1 claves",
+               "hasta 1 claves"
+              ],
+              "children": [
+               {
+                "type": "array de FilterNode",
+                "description": "Se cumplen todas.",
+                "variants": [
+                 {
+                  "label": "FilterCondition",
+                  "node": {
+                   "type": "object",
+                   "ref": "FilterCondition",
+                   "description": "Una condición sobre una propiedad.",
+                   "truncated": true
+                  }
+                 },
+                 {
+                  "label": "FilterGroup",
+                  "node": {
+                   "type": "object",
+                   "ref": "FilterGroup",
+                   "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+                   "constraints": [
+                    "al menos 1 claves",
+                    "hasta 1 claves"
+                   ],
+                   "recursive": true
+                  }
+                 }
+                ],
+                "name": "all"
+               },
+               {
+                "type": "array de FilterNode",
+                "description": "Se cumple alguna.",
+                "variants": [
+                 {
+                  "label": "FilterCondition",
+                  "node": {
+                   "type": "object",
+                   "ref": "FilterCondition",
+                   "description": "Una condición sobre una propiedad.",
+                   "truncated": true
+                  }
+                 },
+                 {
+                  "label": "FilterGroup",
+                  "node": {
+                   "type": "object",
+                   "ref": "FilterGroup",
+                   "description": "Grupo de condiciones: `all` (todas) o `any` (cualquiera), uno de los dos. Admite grupos adentro, hasta 3 niveles.",
+                   "constraints": [
+                    "al menos 1 claves",
+                    "hasta 1 claves"
+                   ],
+                   "recursive": true
+                  }
+                 }
+                ],
+                "name": "any"
+               }
+              ],
+              "name": "conditions"
+             }
+            ]
+           }
+          },
+          {
+           "label": "Opción 2",
+           "node": {
+            "type": "cualquiera",
+            "nullable": true
+           }
+          }
+         ],
+         "name": "filter"
+        },
+        {
+         "type": "boolean",
+         "description": "Si la carga trae además el registro completo.",
+         "name": "include_record"
+        },
+        {
+         "type": "string",
+         "description": "`degraded`: falló la última hora. Una URL que falla 24 horas seguidas se pausa.",
+         "enum": [
+          "active",
+          "degraded",
+          "paused"
+         ],
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Por qué está pausada: la pausó una persona o falló 24 horas seguidas. `null` si no está pausada.",
+         "nullable": true,
+         "enum": [
+          "manual",
+          "failures",
+          "null"
+         ],
+         "name": "paused_reason"
+        },
+        {
+         "type": "string",
+         "description": "Los primeros caracteres del secreto de firma, para reconocerlo.",
+         "name": "secret_prefix"
+        },
+        {
+         "type": "string",
+         "description": "Después de rotar: hasta cuándo el secreto anterior sigue verificando. `null` si no hay uno anterior vigente.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "previous_secret_valid_until"
+        },
+        {
+         "type": "string",
+         "description": "El rol con el que se creó. Los cambios de un campo oculto para ese rol no viajan.",
+         "name": "role"
+        },
+        {
+         "type": "string",
+         "description": "Quién la creó.",
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo.",
+         "format": "date-time",
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "name": "updated_at"
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "deleteWebhook",
+   "kind": "operation",
+   "method": "DELETE",
+   "path": "/v1/webhooks/{id}",
+   "summary": "Borra una suscripción",
+   "description": "Borra una suscripción. Las entregas pendientes se descartan.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "webhooks:write"
+     ]
+    ],
+    "role": "El rol de quien llama tiene que poder administrar webhooks."
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "If-Match",
+      "type": "string",
+      "required": false,
+      "description": "El `ETag` de la versión que leíste. Si el recurso cambió, responde `412 precondition_failed`. Sin la cabecera, gana el último.",
+      "example": "\"7\""
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "412",
+     "code": "precondition_failed",
+     "description": "`If-Match` no coincide con la versión vigente."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X DELETE 'https://api.olibia.example/v1/webhooks/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": []
+   },
+   "response": {
+    "status": "204",
+    "description": "Correcto, sin contenido."
+   }
+  },
+  {
+   "id": "rotateWebhookSecret",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/webhooks/{id}/secret",
+   "summary": "Rota el secreto de una suscripción",
+   "description": "Genera un secreto nuevo para una suscripción. El anterior sigue valiendo 24 horas, para cambiarlo sin perder entregas.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "webhooks:write"
+     ]
+    ],
+    "role": "El rol de quien llama tiene que poder administrar webhooks."
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/webhooks/{id}/secret' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"secret\": \"whsec_4Kp7xT2nB9vR6mQ1\",\n    \"previous_valid_until\": \"2026-12-04T15:04:05Z\"\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "WebhookSecret",
+       "description": "El secreto nuevo de una suscripción.",
+       "children": [
+        {
+         "type": "string",
+         "description": "El secreto nuevo. Se muestra una sola vez.",
+         "name": "secret",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Hasta cuándo vale el anterior: 24 horas más.",
+         "format": "date-time",
+         "name": "previous_valid_until"
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "testWebhook",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/webhooks/{id}/test",
+   "summary": "Manda un evento de prueba a una suscripción",
+   "description": "Manda un evento de prueba a la URL de una suscripción y devuelve cómo respondió.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "webhooks:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "422",
+     "description": "El pedido se entiende y no se puede aplicar: `validation_failed` con un detalle por campo, o un código de negocio como `stage_requirement_missing`, `not_visible` o `calculated_attribute`."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/webhooks/{id}/test' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"event_type\": \"record.updated\"\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "202",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"dlv_01JE6Z7T5N2C8W4B\",\n    \"webhook_id\": \"b2e4c6a8-9f01-4d35-a7b9-0c5e3d1f8a53\",\n    \"event_id\": \"evt_01JE6YV3N8Q2M4T7\",\n    \"event_type\": \"record.updated\",\n    \"attempt\": 1,\n    \"status\": \"delivered\",\n    \"response_status\": 200,\n    \"duration_ms\": 184,\n    \"attempted_at\": \"2026-12-03T15:05:07Z\",\n    \"next_attempt_at\": null,\n    \"trigger\": \"test\",\n    \"redelivery_of\": null\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": false,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "ref": "WebhookTest",
+     "description": "Evento de prueba a mandar. Sin `event_type`, el primero de los suscritos.",
+     "children": [
+      {
+       "type": "string",
+       "ref": "EventType",
+       "description": "Tipo de evento. Se pueden agregar tipos sin cambiar de versión: ignora los que no conozcas.",
+       "enum": [
+        "record.created",
+        "record.updated",
+        "record.archived",
+        "record.restored",
+        "record.merged",
+        "record.purged",
+        "record.stage_changed",
+        "relation.linked",
+        "relation.unlinked",
+        "note.created",
+        "note.updated",
+        "note.deleted",
+        "task.created",
+        "task.updated",
+        "task.completed",
+        "task.deleted",
+        "comment.created",
+        "email.sent",
+        "email.received",
+        "call.logged",
+        "meeting.created",
+        "meeting.updated",
+        "whatsapp.message.sent",
+        "whatsapp.message.received",
+        "form.submitted",
+        "workflow.run.completed",
+        "workflow.run.failed",
+        "action.run.completed",
+        "object.created",
+        "object.updated",
+        "attribute.created",
+        "attribute.updated",
+        "attribute.archived",
+        "member.added",
+        "member.removed",
+        "app.published",
+        "app.installed",
+        "app.uninstalled",
+        "import.completed",
+        "export.completed"
+       ],
+       "name": "event_type"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "202",
+    "description": "Aceptado: la entrega de prueba salió.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "WebhookDelivery",
+       "description": "Una entrega de un evento a una suscripción. El detalle de una entrega trae además el pedido, la respuesta y cada intento.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la entrega, como `dlv_...`.",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "La suscripción.",
+         "format": "uuid",
+         "name": "webhook_id"
+        },
+        {
+         "type": "string",
+         "description": "Evento entregado.",
+         "name": "event_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "ref": "EventType",
+         "description": "Tipo de evento. Se pueden agregar tipos sin cambiar de versión: ignora los que no conozcas.",
+         "enum": [
+          "record.created",
+          "record.updated",
+          "record.archived",
+          "record.restored",
+          "record.merged",
+          "record.purged",
+          "record.stage_changed",
+          "relation.linked",
+          "relation.unlinked",
+          "note.created",
+          "note.updated",
+          "note.deleted",
+          "task.created",
+          "task.updated",
+          "task.completed",
+          "task.deleted",
+          "comment.created",
+          "email.sent",
+          "email.received",
+          "call.logged",
+          "meeting.created",
+          "meeting.updated",
+          "whatsapp.message.sent",
+          "whatsapp.message.received",
+          "form.submitted",
+          "workflow.run.completed",
+          "workflow.run.failed",
+          "action.run.completed",
+          "object.created",
+          "object.updated",
+          "attribute.created",
+          "attribute.updated",
+          "attribute.archived",
+          "member.added",
+          "member.removed",
+          "app.published",
+          "app.installed",
+          "app.uninstalled",
+          "import.completed",
+          "export.completed"
+         ],
+         "name": "event_type"
+        },
+        {
+         "type": "integer",
+         "description": "Número del último intento.",
+         "name": "attempt"
+        },
+        {
+         "type": "string",
+         "description": "Resultado: entregada, fallida o en reintento.",
+         "enum": [
+          "delivered",
+          "failed",
+          "retrying"
+         ],
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Estado HTTP que respondió la URL en el último intento.",
+         "nullable": true,
+         "name": "response_status"
+        },
+        {
+         "type": "integer",
+         "description": "Cuánto tardó el último intento. El tope es de 5 segundos.",
+         "nullable": true,
+         "name": "duration_ms"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo fue el último intento.",
+         "format": "date-time",
+         "name": "attempted_at",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Próximo reintento.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "next_attempt_at"
+        },
+        {
+         "type": "string",
+         "description": "Qué la causó: un evento del espacio, una prueba o un reenvío.",
+         "enum": [
+          "event",
+          "test",
+          "redelivery"
+         ],
+         "name": "trigger"
+        },
+        {
+         "type": "string",
+         "description": "En un reenvío: la entrega que se reenvió.",
+         "nullable": true,
+         "name": "redelivery_of"
+        },
+        {
+         "type": "object",
+         "description": "El pedido que Olibia mandó a la URL. Viene en el detalle de una entrega.",
+         "children": [
+          {
+           "type": "object",
+           "description": "Las cabeceras que se mandaron, con `X-Olibia-Signature` (la firma y su marca de tiempo), `X-Olibia-Event-Id` y `X-Olibia-Delivery-Id`.",
+           "children": [
+            {
+             "type": "string",
+             "name": "{clave}",
+             "mapKey": true
+            }
+           ],
+           "name": "headers",
+           "required": true
+          },
+          {
+           "type": "object",
+           "ref": "Event",
+           "description": "Un evento. Es la misma forma en un webhook y en el diario de eventos.",
+           "children": [
+            {
+             "type": "string",
+             "description": "Id del evento, como `evt_...`. Es el mismo en cada intento de entrega y en el diario.",
+             "name": "id",
+             "required": true
+            },
+            {
+             "type": "string",
+             "ref": "EventType",
+             "description": "Tipo de evento. Se pueden agregar tipos sin cambiar de versión: ignora los que no conozcas.",
+             "enum": [
+              "record.created",
+              "record.updated",
+              "record.archived",
+              "record.restored",
+              "record.merged",
+              "record.purged",
+              "record.stage_changed",
+              "relation.linked",
+              "relation.unlinked",
+              "note.created",
+              "note.updated",
+              "note.deleted",
+              "task.created",
+              "task.updated",
+              "task.completed",
+              "task.deleted",
+              "comment.created",
+              "email.sent",
+              "email.received",
+              "call.logged",
+              "meeting.created",
+              "meeting.updated",
+              "whatsapp.message.sent",
+              "whatsapp.message.received",
+              "form.submitted",
+              "workflow.run.completed",
+              "workflow.run.failed",
+              "action.run.completed",
+              "object.created",
+              "object.updated",
+              "attribute.created",
+              "attribute.updated",
+              "attribute.archived",
+              "member.added",
+              "member.removed",
+              "app.published",
+              "app.installed",
+              "app.uninstalled",
+              "import.completed",
+              "export.completed"
+             ],
+             "name": "type",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Cuándo pasó.",
+             "format": "date-time",
+             "name": "occurred_at",
+             "required": true
+            },
+            {
+             "type": "integer",
+             "description": "Crece por espacio. Sirve para ordenar y detectar huecos.",
+             "name": "sequence",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "El espacio.",
+             "format": "uuid",
+             "name": "workspace_id",
+             "required": true
+            },
+            {
+             "type": "object",
+             "ref": "Actor",
+             "description": "Autor y origen de una escritura o de un evento.",
+             "children": [
+              {
+               "type": "string",
+               "description": "Quién actuó. Oli y un workflow actúan en nombre de una persona; una app, en nombre de quien la mira.",
+               "enum": [
+                "person",
+                "api_key",
+                "app",
+                "oli",
+                "workflow"
+               ],
+               "name": "kind",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "Id de la persona, de la llave o de la app.",
+               "name": "id",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "Por dónde entró el pedido. `ui` es un pedido hecho desde las pantallas de Olibia, como ejecutar una acción desde la ficha.",
+               "enum": [
+                "api",
+                "app",
+                "oli",
+                "workflow",
+                "mcp",
+                "ui"
+               ],
+               "name": "via",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "La app, cuando `via` es `app`.",
+               "format": "uuid",
+               "name": "app_id"
+              },
+              {
+               "type": "uno de",
+               "description": "La versión de la app, cuando `via` es `app`: un entero en una app nativa y `{ major, minor }` en una del SDK.",
+               "variants": [
+                {
+                 "label": "Opción 1",
+                 "node": {
+                  "type": "integer"
+                 }
+                },
+                {
+                 "label": "SdkVersionNumber",
+                 "node": {
+                  "type": "object",
+                  "ref": "SdkVersionNumber",
+                  "description": "El número de una versión de una app del SDK. Se muestra como `1.4`, y esa es la forma que va en la ruta.",
+                  "truncated": true
+                 }
+                }
+               ],
+               "name": "app_version"
+              }
+             ],
+             "name": "actor"
+            },
+            {
+             "type": "object",
+             "description": "La carga, según el tipo. `record` viaja solo con `include_record`. Un borrado definitivo deja solo una marca mínima.",
+             "children": [
+              {
+               "type": "string",
+               "description": "Key del objeto, en un evento de registro.",
+               "name": "object"
+              },
+              {
+               "type": "string",
+               "description": "Registro.",
+               "format": "uuid",
+               "name": "record_id"
+              },
+              {
+               "type": "object",
+               "description": "Solo lo que cambió, por slug.",
+               "children": [
+                {
+                 "type": "object",
+                 "truncated": true,
+                 "name": "{clave}",
+                 "mapKey": true
+                }
+               ],
+               "name": "changes"
+              },
+              {
+               "type": "object",
+               "ref": "Record",
+               "description": "Un registro de cualquier objeto. Un campo oculto para quien llama no viene, sin error.",
+               "children": [
+                {
+                 "type": "string",
+                 "description": "Id del registro.",
+                 "format": "uuid",
+                 "name": "id",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Key del objeto.",
+                 "name": "object",
+                 "required": true
+                },
+                {
+                 "type": "object",
+                 "ref": "RecordValues",
+                 "description": "Valores por `slug`, sin importar dónde se guarden. Una selección se escribe por el id de la opción o por su rótulo exacto; una relación, por el id del registro o por una propiedad única suya (`{ \"match\": { \"nit\": \"900123456\" } }`); un archivo, por su `file_id`. `null` borra el valor.",
+                 "open": true,
+                 "name": "values",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Cuándo se creó.",
+                 "format": "date-time",
+                 "name": "created_at",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Último cambio.",
+                 "format": "date-time",
+                 "name": "updated_at",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Cuándo se archivó, o `null`.",
+                 "format": "date-time",
+                 "nullable": true,
+                 "name": "archived_at",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Si se combinó en otro registro, el id del primario.",
+                 "format": "uuid",
+                 "nullable": true,
+                 "name": "merged_into"
+                },
+                {
+                 "type": "object",
+                 "ref": "RecordPermissions",
+                 "description": "Lo que quien llama puede hacer sobre el registro. Solo viaja con `include=permissions`. Es una ayuda para pintar: el servidor vuelve a validar.",
+                 "truncated": true,
+                 "name": "permissions"
+                },
+                {
+                 "type": "array de ErrorDetail",
+                 "description": "Avisos de una escritura que sí se aplicó (valores descartados, obligatorios suprimidos por una regla).",
+                 "truncated": true,
+                 "name": "warnings"
+                }
+               ],
+               "name": "record"
+              }
+             ],
+             "open": true,
+             "name": "data",
+             "required": true
+            }
+           ],
+           "name": "body",
+           "required": true
+          }
+         ],
+         "name": "request"
+        },
+        {
+         "type": "object",
+         "description": "`null` si la URL no respondió.",
+         "nullable": true,
+         "children": [
+          {
+           "type": "integer",
+           "description": "Estado HTTP.",
+           "nullable": true,
+           "name": "status"
+          },
+          {
+           "type": "object",
+           "description": "Cabeceras de la respuesta.",
+           "children": [
+            {
+             "type": "string",
+             "name": "{clave}",
+             "mapKey": true
+            }
+           ],
+           "name": "headers"
+          },
+          {
+           "type": "string",
+           "description": "Un extracto del cuerpo de la respuesta.",
+           "name": "body"
+          },
+          {
+           "type": "integer",
+           "description": "Cuánto tardó.",
+           "nullable": true,
+           "name": "duration_ms"
+          }
+         ],
+         "name": "response"
+        },
+        {
+         "type": "array de WebhookDeliveryAttempt",
+         "description": "Cada intento, del primero al último. Viene en el detalle de una entrega.",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Número de intento, desde 1.",
+           "name": "attempt",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Cuándo se intentó.",
+           "format": "date-time",
+           "name": "attempted_at",
+           "required": true
+          },
+          {
+           "type": "integer",
+           "description": "Estado HTTP que respondió la URL, o `null` si no respondió.",
+           "nullable": true,
+           "name": "response_status"
+          },
+          {
+           "type": "integer",
+           "description": "Cuánto tardó.",
+           "nullable": true,
+           "name": "duration_ms"
+          },
+          {
+           "type": "string",
+           "description": "Por qué falló: sin respuesta, tiempo agotado o un estado que no es `2xx`.",
+           "nullable": true,
+           "name": "error"
+          }
+         ],
+         "name": "attempts"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "listWebhookDeliveries",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/webhooks/{id}/deliveries",
+   "summary": "Lista las entregas de una suscripción",
+   "description": "Devuelve las entregas de una suscripción, con la respuesta de la URL y sus reintentos.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "webhooks:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [
+     {
+      "name": "status",
+      "type": "string",
+      "required": false,
+      "description": "Solo las de un estado."
+     },
+     {
+      "name": "cursor",
+      "type": "string",
+      "required": false,
+      "description": "Cursor opaco de la página a traer. Es el `next_cursor` de la respuesta anterior. No hay tope de profundidad."
+     },
+     {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "description": "Tamaño de página.",
+      "default": "50"
+     },
+     {
+      "name": "include_total",
+      "type": "boolean",
+      "required": false,
+      "description": "Pide el total en `pagination.total`. Sin él, el total no se calcula.",
+      "default": "false"
+     }
+    ],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/webhooks/{id}/deliveries' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"dlv_01JE6YV4R1H8P3K6\",\n      \"webhook_id\": \"b2e4c6a8-9f01-4d35-a7b9-0c5e3d1f8a53\",\n      \"event_id\": \"evt_01JE6YV3N8Q2M4T7\",\n      \"event_type\": \"record.updated\",\n      \"attempt\": 2,\n      \"status\": \"delivered\",\n      \"response_status\": 200,\n      \"duration_ms\": 184,\n      \"attempted_at\": \"2026-12-03T15:05:07Z\",\n      \"next_attempt_at\": null,\n      \"trigger\": \"event\",\n      \"redelivery_of\": null\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": null,\n    \"has_more\": false\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de WebhookDelivery",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la entrega, como `dlv_...`.",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "La suscripción.",
+         "format": "uuid",
+         "name": "webhook_id"
+        },
+        {
+         "type": "string",
+         "description": "Evento entregado.",
+         "name": "event_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "ref": "EventType",
+         "description": "Tipo de evento. Se pueden agregar tipos sin cambiar de versión: ignora los que no conozcas.",
+         "enum": [
+          "record.created",
+          "record.updated",
+          "record.archived",
+          "record.restored",
+          "record.merged",
+          "record.purged",
+          "record.stage_changed",
+          "relation.linked",
+          "relation.unlinked",
+          "note.created",
+          "note.updated",
+          "note.deleted",
+          "task.created",
+          "task.updated",
+          "task.completed",
+          "task.deleted",
+          "comment.created",
+          "email.sent",
+          "email.received",
+          "call.logged",
+          "meeting.created",
+          "meeting.updated",
+          "whatsapp.message.sent",
+          "whatsapp.message.received",
+          "form.submitted",
+          "workflow.run.completed",
+          "workflow.run.failed",
+          "action.run.completed",
+          "object.created",
+          "object.updated",
+          "attribute.created",
+          "attribute.updated",
+          "attribute.archived",
+          "member.added",
+          "member.removed",
+          "app.published",
+          "app.installed",
+          "app.uninstalled",
+          "import.completed",
+          "export.completed"
+         ],
+         "name": "event_type"
+        },
+        {
+         "type": "integer",
+         "description": "Número del último intento.",
+         "name": "attempt"
+        },
+        {
+         "type": "string",
+         "description": "Resultado: entregada, fallida o en reintento.",
+         "enum": [
+          "delivered",
+          "failed",
+          "retrying"
+         ],
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Estado HTTP que respondió la URL en el último intento.",
+         "nullable": true,
+         "name": "response_status"
+        },
+        {
+         "type": "integer",
+         "description": "Cuánto tardó el último intento. El tope es de 5 segundos.",
+         "nullable": true,
+         "name": "duration_ms"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo fue el último intento.",
+         "format": "date-time",
+         "name": "attempted_at",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Próximo reintento.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "next_attempt_at"
+        },
+        {
+         "type": "string",
+         "description": "Qué la causó: un evento del espacio, una prueba o un reenvío.",
+         "enum": [
+          "event",
+          "test",
+          "redelivery"
+         ],
+         "name": "trigger"
+        },
+        {
+         "type": "string",
+         "description": "En un reenvío: la entrega que se reenvió.",
+         "nullable": true,
+         "name": "redelivery_of"
+        },
+        {
+         "type": "object",
+         "description": "El pedido que Olibia mandó a la URL. Viene en el detalle de una entrega.",
+         "children": [
+          {
+           "type": "object",
+           "description": "Las cabeceras que se mandaron, con `X-Olibia-Signature` (la firma y su marca de tiempo), `X-Olibia-Event-Id` y `X-Olibia-Delivery-Id`.",
+           "children": [
+            {
+             "type": "string",
+             "name": "{clave}",
+             "mapKey": true
+            }
+           ],
+           "name": "headers",
+           "required": true
+          },
+          {
+           "type": "object",
+           "ref": "Event",
+           "description": "Un evento. Es la misma forma en un webhook y en el diario de eventos.",
+           "children": [
+            {
+             "type": "string",
+             "description": "Id del evento, como `evt_...`. Es el mismo en cada intento de entrega y en el diario.",
+             "name": "id",
+             "required": true
+            },
+            {
+             "type": "string",
+             "ref": "EventType",
+             "description": "Tipo de evento. Se pueden agregar tipos sin cambiar de versión: ignora los que no conozcas.",
+             "enum": [
+              "record.created",
+              "record.updated",
+              "record.archived",
+              "record.restored",
+              "record.merged",
+              "record.purged",
+              "record.stage_changed",
+              "relation.linked",
+              "relation.unlinked",
+              "note.created",
+              "note.updated",
+              "note.deleted",
+              "task.created",
+              "task.updated",
+              "task.completed",
+              "task.deleted",
+              "comment.created",
+              "email.sent",
+              "email.received",
+              "call.logged",
+              "meeting.created",
+              "meeting.updated",
+              "whatsapp.message.sent",
+              "whatsapp.message.received",
+              "form.submitted",
+              "workflow.run.completed",
+              "workflow.run.failed",
+              "action.run.completed",
+              "object.created",
+              "object.updated",
+              "attribute.created",
+              "attribute.updated",
+              "attribute.archived",
+              "member.added",
+              "member.removed",
+              "app.published",
+              "app.installed",
+              "app.uninstalled",
+              "import.completed",
+              "export.completed"
+             ],
+             "name": "type",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Cuándo pasó.",
+             "format": "date-time",
+             "name": "occurred_at",
+             "required": true
+            },
+            {
+             "type": "integer",
+             "description": "Crece por espacio. Sirve para ordenar y detectar huecos.",
+             "name": "sequence",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "El espacio.",
+             "format": "uuid",
+             "name": "workspace_id",
+             "required": true
+            },
+            {
+             "type": "object",
+             "ref": "Actor",
+             "description": "Autor y origen de una escritura o de un evento.",
+             "children": [
+              {
+               "type": "string",
+               "description": "Quién actuó. Oli y un workflow actúan en nombre de una persona; una app, en nombre de quien la mira.",
+               "enum": [
+                "person",
+                "api_key",
+                "app",
+                "oli",
+                "workflow"
+               ],
+               "name": "kind",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "Id de la persona, de la llave o de la app.",
+               "name": "id",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "Por dónde entró el pedido. `ui` es un pedido hecho desde las pantallas de Olibia, como ejecutar una acción desde la ficha.",
+               "enum": [
+                "api",
+                "app",
+                "oli",
+                "workflow",
+                "mcp",
+                "ui"
+               ],
+               "name": "via",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "La app, cuando `via` es `app`.",
+               "format": "uuid",
+               "name": "app_id"
+              },
+              {
+               "type": "uno de",
+               "description": "La versión de la app, cuando `via` es `app`: un entero en una app nativa y `{ major, minor }` en una del SDK.",
+               "variants": [
+                {
+                 "label": "Opción 1",
+                 "node": {
+                  "type": "integer"
+                 }
+                },
+                {
+                 "label": "SdkVersionNumber",
+                 "node": {
+                  "type": "object",
+                  "ref": "SdkVersionNumber",
+                  "description": "El número de una versión de una app del SDK. Se muestra como `1.4`, y esa es la forma que va en la ruta.",
+                  "truncated": true
+                 }
+                }
+               ],
+               "name": "app_version"
+              }
+             ],
+             "name": "actor"
+            },
+            {
+             "type": "object",
+             "description": "La carga, según el tipo. `record` viaja solo con `include_record`. Un borrado definitivo deja solo una marca mínima.",
+             "children": [
+              {
+               "type": "string",
+               "description": "Key del objeto, en un evento de registro.",
+               "name": "object"
+              },
+              {
+               "type": "string",
+               "description": "Registro.",
+               "format": "uuid",
+               "name": "record_id"
+              },
+              {
+               "type": "object",
+               "description": "Solo lo que cambió, por slug.",
+               "children": [
+                {
+                 "type": "object",
+                 "truncated": true,
+                 "name": "{clave}",
+                 "mapKey": true
+                }
+               ],
+               "name": "changes"
+              },
+              {
+               "type": "object",
+               "ref": "Record",
+               "description": "Un registro de cualquier objeto. Un campo oculto para quien llama no viene, sin error.",
+               "children": [
+                {
+                 "type": "string",
+                 "description": "Id del registro.",
+                 "format": "uuid",
+                 "name": "id",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Key del objeto.",
+                 "name": "object",
+                 "required": true
+                },
+                {
+                 "type": "object",
+                 "ref": "RecordValues",
+                 "description": "Valores por `slug`, sin importar dónde se guarden. Una selección se escribe por el id de la opción o por su rótulo exacto; una relación, por el id del registro o por una propiedad única suya (`{ \"match\": { \"nit\": \"900123456\" } }`); un archivo, por su `file_id`. `null` borra el valor.",
+                 "open": true,
+                 "name": "values",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Cuándo se creó.",
+                 "format": "date-time",
+                 "name": "created_at",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Último cambio.",
+                 "format": "date-time",
+                 "name": "updated_at",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Cuándo se archivó, o `null`.",
+                 "format": "date-time",
+                 "nullable": true,
+                 "name": "archived_at",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Si se combinó en otro registro, el id del primario.",
+                 "format": "uuid",
+                 "nullable": true,
+                 "name": "merged_into"
+                },
+                {
+                 "type": "object",
+                 "ref": "RecordPermissions",
+                 "description": "Lo que quien llama puede hacer sobre el registro. Solo viaja con `include=permissions`. Es una ayuda para pintar: el servidor vuelve a validar.",
+                 "truncated": true,
+                 "name": "permissions"
+                },
+                {
+                 "type": "array de ErrorDetail",
+                 "description": "Avisos de una escritura que sí se aplicó (valores descartados, obligatorios suprimidos por una regla).",
+                 "truncated": true,
+                 "name": "warnings"
+                }
+               ],
+               "name": "record"
+              }
+             ],
+             "open": true,
+             "name": "data",
+             "required": true
+            }
+           ],
+           "name": "body",
+           "required": true
+          }
+         ],
+         "name": "request"
+        },
+        {
+         "type": "object",
+         "description": "`null` si la URL no respondió.",
+         "nullable": true,
+         "children": [
+          {
+           "type": "integer",
+           "description": "Estado HTTP.",
+           "nullable": true,
+           "name": "status"
+          },
+          {
+           "type": "object",
+           "description": "Cabeceras de la respuesta.",
+           "children": [
+            {
+             "type": "string",
+             "name": "{clave}",
+             "mapKey": true
+            }
+           ],
+           "name": "headers"
+          },
+          {
+           "type": "string",
+           "description": "Un extracto del cuerpo de la respuesta.",
+           "name": "body"
+          },
+          {
+           "type": "integer",
+           "description": "Cuánto tardó.",
+           "nullable": true,
+           "name": "duration_ms"
+          }
+         ],
+         "name": "response"
+        },
+        {
+         "type": "array de WebhookDeliveryAttempt",
+         "description": "Cada intento, del primero al último. Viene en el detalle de una entrega.",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Número de intento, desde 1.",
+           "name": "attempt",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Cuándo se intentó.",
+           "format": "date-time",
+           "name": "attempted_at",
+           "required": true
+          },
+          {
+           "type": "integer",
+           "description": "Estado HTTP que respondió la URL, o `null` si no respondió.",
+           "nullable": true,
+           "name": "response_status"
+          },
+          {
+           "type": "integer",
+           "description": "Cuánto tardó.",
+           "nullable": true,
+           "name": "duration_ms"
+          },
+          {
+           "type": "string",
+           "description": "Por qué falló: sin respuesta, tiempo agotado o un estado que no es `2xx`.",
+           "nullable": true,
+           "name": "error"
+          }
+         ],
+         "name": "attempts"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      },
+      {
+       "type": "object",
+       "ref": "Pagination",
+       "description": "Paginación por cursor, sin tope de profundidad.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Cursor opaco de la página siguiente. `null` cuando no hay más.",
+         "nullable": true,
+         "name": "next_cursor",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si quedan resultados después de esta página.",
+         "name": "has_more",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Total de resultados. Solo viaja si pides `include_total=true`.",
+         "name": "total"
+        }
+       ],
+       "name": "pagination",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "redeliverWebhookDelivery",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/webhooks/{id}/deliveries/{delivery_id}/redeliver",
+   "summary": "Reenvía una entrega",
+   "description": "Reenvía una entrega. Lleva el mismo `id` de evento y un id de entrega nuevo.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "webhooks:write"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     },
+     {
+      "name": "delivery_id",
+      "type": "string",
+      "required": true,
+      "description": "Id de la entrega."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/webhooks/{id}/deliveries/{delivery_id}/redeliver' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607'"
+     }
+    ],
+    "response": [
+     {
+      "label": "202",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"dlv_01JE6Z9A3F6D1X7M\",\n    \"webhook_id\": \"b2e4c6a8-9f01-4d35-a7b9-0c5e3d1f8a53\",\n    \"event_id\": \"evt_01JE6YV3N8Q2M4T7\",\n    \"event_type\": \"record.updated\",\n    \"attempt\": 1,\n    \"status\": \"retrying\",\n    \"response_status\": null,\n    \"duration_ms\": null,\n    \"attempted_at\": \"2026-12-03T15:05:07Z\",\n    \"next_attempt_at\": null,\n    \"trigger\": \"redelivery\",\n    \"redelivery_of\": \"dlv_01JE6YV4R1H8P3K6\"\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "202",
+    "description": "Aceptado: la entrega nueva salió.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "WebhookDelivery",
+       "description": "Una entrega de un evento a una suscripción. El detalle de una entrega trae además el pedido, la respuesta y cada intento.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la entrega, como `dlv_...`.",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "La suscripción.",
+         "format": "uuid",
+         "name": "webhook_id"
+        },
+        {
+         "type": "string",
+         "description": "Evento entregado.",
+         "name": "event_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "ref": "EventType",
+         "description": "Tipo de evento. Se pueden agregar tipos sin cambiar de versión: ignora los que no conozcas.",
+         "enum": [
+          "record.created",
+          "record.updated",
+          "record.archived",
+          "record.restored",
+          "record.merged",
+          "record.purged",
+          "record.stage_changed",
+          "relation.linked",
+          "relation.unlinked",
+          "note.created",
+          "note.updated",
+          "note.deleted",
+          "task.created",
+          "task.updated",
+          "task.completed",
+          "task.deleted",
+          "comment.created",
+          "email.sent",
+          "email.received",
+          "call.logged",
+          "meeting.created",
+          "meeting.updated",
+          "whatsapp.message.sent",
+          "whatsapp.message.received",
+          "form.submitted",
+          "workflow.run.completed",
+          "workflow.run.failed",
+          "action.run.completed",
+          "object.created",
+          "object.updated",
+          "attribute.created",
+          "attribute.updated",
+          "attribute.archived",
+          "member.added",
+          "member.removed",
+          "app.published",
+          "app.installed",
+          "app.uninstalled",
+          "import.completed",
+          "export.completed"
+         ],
+         "name": "event_type"
+        },
+        {
+         "type": "integer",
+         "description": "Número del último intento.",
+         "name": "attempt"
+        },
+        {
+         "type": "string",
+         "description": "Resultado: entregada, fallida o en reintento.",
+         "enum": [
+          "delivered",
+          "failed",
+          "retrying"
+         ],
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Estado HTTP que respondió la URL en el último intento.",
+         "nullable": true,
+         "name": "response_status"
+        },
+        {
+         "type": "integer",
+         "description": "Cuánto tardó el último intento. El tope es de 5 segundos.",
+         "nullable": true,
+         "name": "duration_ms"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo fue el último intento.",
+         "format": "date-time",
+         "name": "attempted_at",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Próximo reintento.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "next_attempt_at"
+        },
+        {
+         "type": "string",
+         "description": "Qué la causó: un evento del espacio, una prueba o un reenvío.",
+         "enum": [
+          "event",
+          "test",
+          "redelivery"
+         ],
+         "name": "trigger"
+        },
+        {
+         "type": "string",
+         "description": "En un reenvío: la entrega que se reenvió.",
+         "nullable": true,
+         "name": "redelivery_of"
+        },
+        {
+         "type": "object",
+         "description": "El pedido que Olibia mandó a la URL. Viene en el detalle de una entrega.",
+         "children": [
+          {
+           "type": "object",
+           "description": "Las cabeceras que se mandaron, con `X-Olibia-Signature` (la firma y su marca de tiempo), `X-Olibia-Event-Id` y `X-Olibia-Delivery-Id`.",
+           "children": [
+            {
+             "type": "string",
+             "name": "{clave}",
+             "mapKey": true
+            }
+           ],
+           "name": "headers",
+           "required": true
+          },
+          {
+           "type": "object",
+           "ref": "Event",
+           "description": "Un evento. Es la misma forma en un webhook y en el diario de eventos.",
+           "children": [
+            {
+             "type": "string",
+             "description": "Id del evento, como `evt_...`. Es el mismo en cada intento de entrega y en el diario.",
+             "name": "id",
+             "required": true
+            },
+            {
+             "type": "string",
+             "ref": "EventType",
+             "description": "Tipo de evento. Se pueden agregar tipos sin cambiar de versión: ignora los que no conozcas.",
+             "enum": [
+              "record.created",
+              "record.updated",
+              "record.archived",
+              "record.restored",
+              "record.merged",
+              "record.purged",
+              "record.stage_changed",
+              "relation.linked",
+              "relation.unlinked",
+              "note.created",
+              "note.updated",
+              "note.deleted",
+              "task.created",
+              "task.updated",
+              "task.completed",
+              "task.deleted",
+              "comment.created",
+              "email.sent",
+              "email.received",
+              "call.logged",
+              "meeting.created",
+              "meeting.updated",
+              "whatsapp.message.sent",
+              "whatsapp.message.received",
+              "form.submitted",
+              "workflow.run.completed",
+              "workflow.run.failed",
+              "action.run.completed",
+              "object.created",
+              "object.updated",
+              "attribute.created",
+              "attribute.updated",
+              "attribute.archived",
+              "member.added",
+              "member.removed",
+              "app.published",
+              "app.installed",
+              "app.uninstalled",
+              "import.completed",
+              "export.completed"
+             ],
+             "name": "type",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Cuándo pasó.",
+             "format": "date-time",
+             "name": "occurred_at",
+             "required": true
+            },
+            {
+             "type": "integer",
+             "description": "Crece por espacio. Sirve para ordenar y detectar huecos.",
+             "name": "sequence",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "El espacio.",
+             "format": "uuid",
+             "name": "workspace_id",
+             "required": true
+            },
+            {
+             "type": "object",
+             "ref": "Actor",
+             "description": "Autor y origen de una escritura o de un evento.",
+             "children": [
+              {
+               "type": "string",
+               "description": "Quién actuó. Oli y un workflow actúan en nombre de una persona; una app, en nombre de quien la mira.",
+               "enum": [
+                "person",
+                "api_key",
+                "app",
+                "oli",
+                "workflow"
+               ],
+               "name": "kind",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "Id de la persona, de la llave o de la app.",
+               "name": "id",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "Por dónde entró el pedido. `ui` es un pedido hecho desde las pantallas de Olibia, como ejecutar una acción desde la ficha.",
+               "enum": [
+                "api",
+                "app",
+                "oli",
+                "workflow",
+                "mcp",
+                "ui"
+               ],
+               "name": "via",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "La app, cuando `via` es `app`.",
+               "format": "uuid",
+               "name": "app_id"
+              },
+              {
+               "type": "uno de",
+               "description": "La versión de la app, cuando `via` es `app`: un entero en una app nativa y `{ major, minor }` en una del SDK.",
+               "variants": [
+                {
+                 "label": "Opción 1",
+                 "node": {
+                  "type": "integer"
+                 }
+                },
+                {
+                 "label": "SdkVersionNumber",
+                 "node": {
+                  "type": "object",
+                  "ref": "SdkVersionNumber",
+                  "description": "El número de una versión de una app del SDK. Se muestra como `1.4`, y esa es la forma que va en la ruta.",
+                  "truncated": true
+                 }
+                }
+               ],
+               "name": "app_version"
+              }
+             ],
+             "name": "actor"
+            },
+            {
+             "type": "object",
+             "description": "La carga, según el tipo. `record` viaja solo con `include_record`. Un borrado definitivo deja solo una marca mínima.",
+             "children": [
+              {
+               "type": "string",
+               "description": "Key del objeto, en un evento de registro.",
+               "name": "object"
+              },
+              {
+               "type": "string",
+               "description": "Registro.",
+               "format": "uuid",
+               "name": "record_id"
+              },
+              {
+               "type": "object",
+               "description": "Solo lo que cambió, por slug.",
+               "children": [
+                {
+                 "type": "object",
+                 "truncated": true,
+                 "name": "{clave}",
+                 "mapKey": true
+                }
+               ],
+               "name": "changes"
+              },
+              {
+               "type": "object",
+               "ref": "Record",
+               "description": "Un registro de cualquier objeto. Un campo oculto para quien llama no viene, sin error.",
+               "children": [
+                {
+                 "type": "string",
+                 "description": "Id del registro.",
+                 "format": "uuid",
+                 "name": "id",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Key del objeto.",
+                 "name": "object",
+                 "required": true
+                },
+                {
+                 "type": "object",
+                 "ref": "RecordValues",
+                 "description": "Valores por `slug`, sin importar dónde se guarden. Una selección se escribe por el id de la opción o por su rótulo exacto; una relación, por el id del registro o por una propiedad única suya (`{ \"match\": { \"nit\": \"900123456\" } }`); un archivo, por su `file_id`. `null` borra el valor.",
+                 "open": true,
+                 "name": "values",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Cuándo se creó.",
+                 "format": "date-time",
+                 "name": "created_at",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Último cambio.",
+                 "format": "date-time",
+                 "name": "updated_at",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Cuándo se archivó, o `null`.",
+                 "format": "date-time",
+                 "nullable": true,
+                 "name": "archived_at",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Si se combinó en otro registro, el id del primario.",
+                 "format": "uuid",
+                 "nullable": true,
+                 "name": "merged_into"
+                },
+                {
+                 "type": "object",
+                 "ref": "RecordPermissions",
+                 "description": "Lo que quien llama puede hacer sobre el registro. Solo viaja con `include=permissions`. Es una ayuda para pintar: el servidor vuelve a validar.",
+                 "truncated": true,
+                 "name": "permissions"
+                },
+                {
+                 "type": "array de ErrorDetail",
+                 "description": "Avisos de una escritura que sí se aplicó (valores descartados, obligatorios suprimidos por una regla).",
+                 "truncated": true,
+                 "name": "warnings"
+                }
+               ],
+               "name": "record"
+              }
+             ],
+             "open": true,
+             "name": "data",
+             "required": true
+            }
+           ],
+           "name": "body",
+           "required": true
+          }
+         ],
+         "name": "request"
+        },
+        {
+         "type": "object",
+         "description": "`null` si la URL no respondió.",
+         "nullable": true,
+         "children": [
+          {
+           "type": "integer",
+           "description": "Estado HTTP.",
+           "nullable": true,
+           "name": "status"
+          },
+          {
+           "type": "object",
+           "description": "Cabeceras de la respuesta.",
+           "children": [
+            {
+             "type": "string",
+             "name": "{clave}",
+             "mapKey": true
+            }
+           ],
+           "name": "headers"
+          },
+          {
+           "type": "string",
+           "description": "Un extracto del cuerpo de la respuesta.",
+           "name": "body"
+          },
+          {
+           "type": "integer",
+           "description": "Cuánto tardó.",
+           "nullable": true,
+           "name": "duration_ms"
+          }
+         ],
+         "name": "response"
+        },
+        {
+         "type": "array de WebhookDeliveryAttempt",
+         "description": "Cada intento, del primero al último. Viene en el detalle de una entrega.",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Número de intento, desde 1.",
+           "name": "attempt",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Cuándo se intentó.",
+           "format": "date-time",
+           "name": "attempted_at",
+           "required": true
+          },
+          {
+           "type": "integer",
+           "description": "Estado HTTP que respondió la URL, o `null` si no respondió.",
+           "nullable": true,
+           "name": "response_status"
+          },
+          {
+           "type": "integer",
+           "description": "Cuánto tardó.",
+           "nullable": true,
+           "name": "duration_ms"
+          },
+          {
+           "type": "string",
+           "description": "Por qué falló: sin respuesta, tiempo agotado o un estado que no es `2xx`.",
+           "nullable": true,
+           "name": "error"
+          }
+         ],
+         "name": "attempts"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getWebhookDelivery",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/webhooks/{id}/deliveries/{delivery_id}",
+   "summary": "Trae el detalle de una entrega",
+   "description": "Devuelve el detalle de una entrega: el pedido que se mandó, con sus cabeceras de firma y su cuerpo, la respuesta de la URL, cada intento y qué la causó (un evento, una prueba o un reenvío).",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "webhooks:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     },
+     {
+      "name": "delivery_id",
+      "type": "string",
+      "required": true,
+      "description": "Id de la entrega."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/webhooks/{id}/deliveries/{delivery_id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"id\": \"dlv_01JE6YV4R1H8P3K6\",\n    \"webhook_id\": \"b2e4c6a8-9f01-4d35-a7b9-0c5e3d1f8a53\",\n    \"event_id\": \"evt_01JE6YV3N8Q2M4T7\",\n    \"event_type\": \"record.updated\",\n    \"attempt\": 2,\n    \"status\": \"delivered\",\n    \"response_status\": 200,\n    \"duration_ms\": 184,\n    \"attempted_at\": \"2026-12-03T15:05:07Z\",\n    \"next_attempt_at\": null,\n    \"trigger\": \"event\",\n    \"redelivery_of\": null,\n    \"request\": {\n      \"headers\": {\n        \"Content-Type\": \"application/json\",\n        \"X-Olibia-Signature\": \"t=1764778000,v1=5f2c9a1e7b3d4c6f8a0e2b4d6f8a1c3e5b7d9f0a2c4e6b8d0f1a3c5e7b9d1f3a\",\n        \"X-Olibia-Event-Id\": \"evt_01JE6YV3N8Q2M4T7\",\n        \"X-Olibia-Delivery-Id\": \"dlv_01JE6YV4R1H8P3K6\"\n      },\n      \"body\": {\n        \"id\": \"evt_01JE6YV3N8Q2M4T7\",\n        \"type\": \"record.updated\",\n        \"occurred_at\": \"2026-12-03T15:04:05Z\",\n        \"sequence\": 48211,\n        \"workspace_id\": \"48388132-9e18-4d4c-a9de-36de6344d76d\",\n        \"actor\": {\n          \"kind\": \"person\",\n          \"id\": \"u_8f2k1\",\n          \"via\": \"app\",\n          \"app_id\": \"6f1d3b59-a2c4-4e87-b5d0-8c3e7a9f1b42\"\n        },\n        \"data\": {\n          \"object\": \"deal\",\n          \"record_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n          \"changes\": {\n            \"amount\": {\n              \"before\": 100000000,\n              \"after\": 125000000\n            }\n          }\n        }\n      }\n    },\n    \"response\": {\n      \"status\": 200,\n      \"headers\": {\n        \"content-type\": \"application/json\"\n      },\n      \"body\": \"{\\\"recibido\\\":true}\",\n      \"duration_ms\": 184\n    },\n    \"attempts\": [\n      {\n        \"attempt\": 1,\n        \"attempted_at\": \"2026-12-03T15:04:06Z\",\n        \"response_status\": 503,\n        \"duration_ms\": 5000,\n        \"error\": \"La URL respondió 503.\"\n      },\n      {\n        \"attempt\": 2,\n        \"attempted_at\": \"2026-12-03T15:05:07Z\",\n        \"response_status\": 200,\n        \"duration_ms\": 184,\n        \"error\": null\n      }\n    ]\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "WebhookDelivery",
+       "description": "Una entrega de un evento a una suscripción. El detalle de una entrega trae además el pedido, la respuesta y cada intento.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Id de la entrega, como `dlv_...`.",
+         "name": "id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "La suscripción.",
+         "format": "uuid",
+         "name": "webhook_id"
+        },
+        {
+         "type": "string",
+         "description": "Evento entregado.",
+         "name": "event_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "ref": "EventType",
+         "description": "Tipo de evento. Se pueden agregar tipos sin cambiar de versión: ignora los que no conozcas.",
+         "enum": [
+          "record.created",
+          "record.updated",
+          "record.archived",
+          "record.restored",
+          "record.merged",
+          "record.purged",
+          "record.stage_changed",
+          "relation.linked",
+          "relation.unlinked",
+          "note.created",
+          "note.updated",
+          "note.deleted",
+          "task.created",
+          "task.updated",
+          "task.completed",
+          "task.deleted",
+          "comment.created",
+          "email.sent",
+          "email.received",
+          "call.logged",
+          "meeting.created",
+          "meeting.updated",
+          "whatsapp.message.sent",
+          "whatsapp.message.received",
+          "form.submitted",
+          "workflow.run.completed",
+          "workflow.run.failed",
+          "action.run.completed",
+          "object.created",
+          "object.updated",
+          "attribute.created",
+          "attribute.updated",
+          "attribute.archived",
+          "member.added",
+          "member.removed",
+          "app.published",
+          "app.installed",
+          "app.uninstalled",
+          "import.completed",
+          "export.completed"
+         ],
+         "name": "event_type"
+        },
+        {
+         "type": "integer",
+         "description": "Número del último intento.",
+         "name": "attempt"
+        },
+        {
+         "type": "string",
+         "description": "Resultado: entregada, fallida o en reintento.",
+         "enum": [
+          "delivered",
+          "failed",
+          "retrying"
+         ],
+         "name": "status",
+         "required": true
+        },
+        {
+         "type": "integer",
+         "description": "Estado HTTP que respondió la URL en el último intento.",
+         "nullable": true,
+         "name": "response_status"
+        },
+        {
+         "type": "integer",
+         "description": "Cuánto tardó el último intento. El tope es de 5 segundos.",
+         "nullable": true,
+         "name": "duration_ms"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo fue el último intento.",
+         "format": "date-time",
+         "name": "attempted_at",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Próximo reintento.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "next_attempt_at"
+        },
+        {
+         "type": "string",
+         "description": "Qué la causó: un evento del espacio, una prueba o un reenvío.",
+         "enum": [
+          "event",
+          "test",
+          "redelivery"
+         ],
+         "name": "trigger"
+        },
+        {
+         "type": "string",
+         "description": "En un reenvío: la entrega que se reenvió.",
+         "nullable": true,
+         "name": "redelivery_of"
+        },
+        {
+         "type": "object",
+         "description": "El pedido que Olibia mandó a la URL. Viene en el detalle de una entrega.",
+         "children": [
+          {
+           "type": "object",
+           "description": "Las cabeceras que se mandaron, con `X-Olibia-Signature` (la firma y su marca de tiempo), `X-Olibia-Event-Id` y `X-Olibia-Delivery-Id`.",
+           "children": [
+            {
+             "type": "string",
+             "name": "{clave}",
+             "mapKey": true
+            }
+           ],
+           "name": "headers",
+           "required": true
+          },
+          {
+           "type": "object",
+           "ref": "Event",
+           "description": "Un evento. Es la misma forma en un webhook y en el diario de eventos.",
+           "children": [
+            {
+             "type": "string",
+             "description": "Id del evento, como `evt_...`. Es el mismo en cada intento de entrega y en el diario.",
+             "name": "id",
+             "required": true
+            },
+            {
+             "type": "string",
+             "ref": "EventType",
+             "description": "Tipo de evento. Se pueden agregar tipos sin cambiar de versión: ignora los que no conozcas.",
+             "enum": [
+              "record.created",
+              "record.updated",
+              "record.archived",
+              "record.restored",
+              "record.merged",
+              "record.purged",
+              "record.stage_changed",
+              "relation.linked",
+              "relation.unlinked",
+              "note.created",
+              "note.updated",
+              "note.deleted",
+              "task.created",
+              "task.updated",
+              "task.completed",
+              "task.deleted",
+              "comment.created",
+              "email.sent",
+              "email.received",
+              "call.logged",
+              "meeting.created",
+              "meeting.updated",
+              "whatsapp.message.sent",
+              "whatsapp.message.received",
+              "form.submitted",
+              "workflow.run.completed",
+              "workflow.run.failed",
+              "action.run.completed",
+              "object.created",
+              "object.updated",
+              "attribute.created",
+              "attribute.updated",
+              "attribute.archived",
+              "member.added",
+              "member.removed",
+              "app.published",
+              "app.installed",
+              "app.uninstalled",
+              "import.completed",
+              "export.completed"
+             ],
+             "name": "type",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "Cuándo pasó.",
+             "format": "date-time",
+             "name": "occurred_at",
+             "required": true
+            },
+            {
+             "type": "integer",
+             "description": "Crece por espacio. Sirve para ordenar y detectar huecos.",
+             "name": "sequence",
+             "required": true
+            },
+            {
+             "type": "string",
+             "description": "El espacio.",
+             "format": "uuid",
+             "name": "workspace_id",
+             "required": true
+            },
+            {
+             "type": "object",
+             "ref": "Actor",
+             "description": "Autor y origen de una escritura o de un evento.",
+             "children": [
+              {
+               "type": "string",
+               "description": "Quién actuó. Oli y un workflow actúan en nombre de una persona; una app, en nombre de quien la mira.",
+               "enum": [
+                "person",
+                "api_key",
+                "app",
+                "oli",
+                "workflow"
+               ],
+               "name": "kind",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "Id de la persona, de la llave o de la app.",
+               "name": "id",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "Por dónde entró el pedido. `ui` es un pedido hecho desde las pantallas de Olibia, como ejecutar una acción desde la ficha.",
+               "enum": [
+                "api",
+                "app",
+                "oli",
+                "workflow",
+                "mcp",
+                "ui"
+               ],
+               "name": "via",
+               "required": true
+              },
+              {
+               "type": "string",
+               "description": "La app, cuando `via` es `app`.",
+               "format": "uuid",
+               "name": "app_id"
+              },
+              {
+               "type": "uno de",
+               "description": "La versión de la app, cuando `via` es `app`: un entero en una app nativa y `{ major, minor }` en una del SDK.",
+               "variants": [
+                {
+                 "label": "Opción 1",
+                 "node": {
+                  "type": "integer"
+                 }
+                },
+                {
+                 "label": "SdkVersionNumber",
+                 "node": {
+                  "type": "object",
+                  "ref": "SdkVersionNumber",
+                  "description": "El número de una versión de una app del SDK. Se muestra como `1.4`, y esa es la forma que va en la ruta.",
+                  "truncated": true
+                 }
+                }
+               ],
+               "name": "app_version"
+              }
+             ],
+             "name": "actor"
+            },
+            {
+             "type": "object",
+             "description": "La carga, según el tipo. `record` viaja solo con `include_record`. Un borrado definitivo deja solo una marca mínima.",
+             "children": [
+              {
+               "type": "string",
+               "description": "Key del objeto, en un evento de registro.",
+               "name": "object"
+              },
+              {
+               "type": "string",
+               "description": "Registro.",
+               "format": "uuid",
+               "name": "record_id"
+              },
+              {
+               "type": "object",
+               "description": "Solo lo que cambió, por slug.",
+               "children": [
+                {
+                 "type": "object",
+                 "truncated": true,
+                 "name": "{clave}",
+                 "mapKey": true
+                }
+               ],
+               "name": "changes"
+              },
+              {
+               "type": "object",
+               "ref": "Record",
+               "description": "Un registro de cualquier objeto. Un campo oculto para quien llama no viene, sin error.",
+               "children": [
+                {
+                 "type": "string",
+                 "description": "Id del registro.",
+                 "format": "uuid",
+                 "name": "id",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Key del objeto.",
+                 "name": "object",
+                 "required": true
+                },
+                {
+                 "type": "object",
+                 "ref": "RecordValues",
+                 "description": "Valores por `slug`, sin importar dónde se guarden. Una selección se escribe por el id de la opción o por su rótulo exacto; una relación, por el id del registro o por una propiedad única suya (`{ \"match\": { \"nit\": \"900123456\" } }`); un archivo, por su `file_id`. `null` borra el valor.",
+                 "open": true,
+                 "name": "values",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Cuándo se creó.",
+                 "format": "date-time",
+                 "name": "created_at",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Último cambio.",
+                 "format": "date-time",
+                 "name": "updated_at",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Cuándo se archivó, o `null`.",
+                 "format": "date-time",
+                 "nullable": true,
+                 "name": "archived_at",
+                 "required": true
+                },
+                {
+                 "type": "string",
+                 "description": "Si se combinó en otro registro, el id del primario.",
+                 "format": "uuid",
+                 "nullable": true,
+                 "name": "merged_into"
+                },
+                {
+                 "type": "object",
+                 "ref": "RecordPermissions",
+                 "description": "Lo que quien llama puede hacer sobre el registro. Solo viaja con `include=permissions`. Es una ayuda para pintar: el servidor vuelve a validar.",
+                 "truncated": true,
+                 "name": "permissions"
+                },
+                {
+                 "type": "array de ErrorDetail",
+                 "description": "Avisos de una escritura que sí se aplicó (valores descartados, obligatorios suprimidos por una regla).",
+                 "truncated": true,
+                 "name": "warnings"
+                }
+               ],
+               "name": "record"
+              }
+             ],
+             "open": true,
+             "name": "data",
+             "required": true
+            }
+           ],
+           "name": "body",
+           "required": true
+          }
+         ],
+         "name": "request"
+        },
+        {
+         "type": "object",
+         "description": "`null` si la URL no respondió.",
+         "nullable": true,
+         "children": [
+          {
+           "type": "integer",
+           "description": "Estado HTTP.",
+           "nullable": true,
+           "name": "status"
+          },
+          {
+           "type": "object",
+           "description": "Cabeceras de la respuesta.",
+           "children": [
+            {
+             "type": "string",
+             "name": "{clave}",
+             "mapKey": true
+            }
+           ],
+           "name": "headers"
+          },
+          {
+           "type": "string",
+           "description": "Un extracto del cuerpo de la respuesta.",
+           "name": "body"
+          },
+          {
+           "type": "integer",
+           "description": "Cuánto tardó.",
+           "nullable": true,
+           "name": "duration_ms"
+          }
+         ],
+         "name": "response"
+        },
+        {
+         "type": "array de WebhookDeliveryAttempt",
+         "description": "Cada intento, del primero al último. Viene en el detalle de una entrega.",
+         "children": [
+          {
+           "type": "integer",
+           "description": "Número de intento, desde 1.",
+           "name": "attempt",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Cuándo se intentó.",
+           "format": "date-time",
+           "name": "attempted_at",
+           "required": true
+          },
+          {
+           "type": "integer",
+           "description": "Estado HTTP que respondió la URL, o `null` si no respondió.",
+           "nullable": true,
+           "name": "response_status"
+          },
+          {
+           "type": "integer",
+           "description": "Cuánto tardó.",
+           "nullable": true,
+           "name": "duration_ms"
+          },
+          {
+           "type": "string",
+           "description": "Por qué falló: sin respuesta, tiempo agotado o un estado que no es `2xx`.",
+           "nullable": true,
+           "name": "error"
+          }
+         ],
+         "name": "attempts"
+        }
+       ],
+       "open": true,
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "listWebhookEventTypes",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/webhook-events",
+   "summary": "Lista el catálogo de tipos de evento",
+   "description": "Devuelve el catálogo de tipos de evento, cada uno con el esquema de su carga.",
+   "beta": false,
+   "auth": {
+    "mode": "token",
+    "alternatives": [
+     [
+      "webhooks:read"
+     ]
+    ]
+   },
+   "parameters": {
+    "path": [],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/webhook-events' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": [\n    {\n      \"type\": \"record.updated\",\n      \"family\": \"records\",\n      \"description\": \"Cambió alguna propiedad de un registro.\",\n      \"payload_schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"object\": {\n            \"type\": \"string\"\n          },\n          \"record_id\": {\n            \"type\": \"string\"\n          },\n          \"changes\": {\n            \"type\": \"object\"\n          }\n        }\n      }\n    }\n  ]\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "array de WebhookEventType",
+       "children": [
+        {
+         "type": "string",
+         "description": "Tipo de evento, como `record.updated`.",
+         "name": "type",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Familia: registros, relaciones, actividad, comunicaciones, formularios, automatización, esquema, espacio o trabajos.",
+         "name": "family"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo sale.",
+         "name": "description"
+        },
+        {
+         "type": "object",
+         "description": "JSON Schema de su carga.",
+         "open": true,
+         "name": "payload_schema",
+         "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

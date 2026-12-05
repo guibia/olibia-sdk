@@ -1,0 +1,112 @@
+---
+title: Acción masiva
+description: Una acción masiva corre una función de la app sobre los registros seleccionados de un listado.
+short: Una acción sobre los registros seleccionados
+---
+
+## Resumen
+
+Una acción masiva es el lugar para hacer lo mismo con muchos registros a la vez: moverlos de etapa, asignarlos, enviarlos a otro sistema. La persona marca filas en un listado, elige la acción y la app recibe la selección.
+
+## Dónde aparece
+
+En la barra de selección del listado de los objetos que declara. La barra aparece cuando hay al menos un registro marcado.
+
+## Definición
+
+Una acción masiva es una extensión con `type: 'bulk-record-action'`.
+
+| Campo | Qué es |
+| --- | --- |
+| `id` | Identifica la acción |
+| `label` | El nombre de la acción. Dice qué hace |
+| `icon` | Un ícono, por su nombre. Opcional |
+| `objects` | Los objetos en cuyo listado aparece. Sin `objects`, en todos |
+| `onTrigger` | La función que corre al elegir la acción |
+
+`onTrigger` recibe un objeto con:
+
+| Dato | Qué es |
+| --- | --- |
+| `recordIds` | Los `id` de los registros seleccionados |
+| `object` | El nombre interno de su objeto |
+| `context` | Quién mira y dónde. La selección también está en `context.selection` |
+
+Para agregar una:
+
+```bash
+npx olibia add bulk-record-action mover-de-etapa --label "Mover de etapa" --objects deal
+```
+
+## Muestra completa
+
+La acción masiva de Cobranza: pide la etapa de destino, confirma y mueve los negocios de a tandas.
+
+```tsx title="src/app/extensions/mover-de-etapa/extension.tsx"
+import { Extensions } from 'olibia';
+import { Forms, confirm, runRecordBatches, showDialog, showToast, updateRecord, useForm, type DialogProps } from 'olibia/client';
+
+// Una acción sobre los negocios seleccionados en un listado.
+
+const schema = {
+  stage: Forms.property('stage_id')
+};
+
+const dealsOf = (count: number): string => (count === 1 ? '1 negocio' : `${count} negocios`);
+
+const MoveDialog = ({ recordIds, hideDialog }: DialogProps & { recordIds: string[] }) => {
+  const { Form, PropertyInput, SubmitButton } = useForm(schema);
+  return (
+    <Form
+      onSubmit={async ({ stage }) => {
+        const accepted = await confirm({
+          title: `Mover ${dealsOf(recordIds.length)}`,
+          text: 'Todos quedan en la etapa elegida.',
+          confirmLabel: 'Mover negocios'
+        });
+        if (!accepted) return;
+        // Las selecciones grandes se procesan de a tandas. Una tanda que falla no corta las demás.
+        const summary = await runRecordBatches(recordIds, async batch => {
+          for (const id of batch) await updateRecord({ object: 'deal', id, values: { stage_id: stage } });
+        });
+        await showToast({
+          title: summary.failed === 0 ? 'Negocios movidos' : 'Algunos negocios no se movieron',
+          text: `${summary.succeeded} de ${dealsOf(summary.total)}.`,
+          variant: summary.failed === 0 ? 'success' : 'warning'
+        });
+        hideDialog();
+      }}
+    >
+      <PropertyInput name="stage" label="Etapa de destino" />
+      <SubmitButton label="Mover negocios" />
+    </Form>
+  );
+};
+
+export default Extensions.defineExtension({
+  type: 'bulk-record-action',
+  id: 'mover-de-etapa',
+  label: 'Mover de etapa',
+  icon: 'swap',
+  objects: ['deal'],
+  onTrigger: async ({ recordIds }) => {
+    await showDialog({
+      title: 'Mover de etapa',
+      size: 'small',
+      Dialog: ({ hideDialog }) => <MoveDialog recordIds={recordIds} hideDialog={hideDialog} />
+    });
+  }
+});
+```
+
+## Procesar de a tandas
+
+Una selección puede tener miles de registros. `runRecordBatches` la parte en tandas de hasta 250 y las corre una tras otra:
+
+- Una tanda que falla no corta las demás.
+- Al terminar devuelve un resumen con `total`, `succeeded`, `failed` y `errors`.
+- El tamaño de la tanda se cambia con la opción `batchSize`.
+
+Di siempre cuántos registros salieron bien y cuántos no. Una acción que falla a medias sin avisar deja a la persona sin saber qué revisar.
+
+Lee más en [Datos](/sdk/data).
