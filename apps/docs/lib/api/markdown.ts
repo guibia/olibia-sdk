@@ -17,7 +17,7 @@ function accessLine(auth: ApiAuth): string[] {
   if (auth.mode === 'token' && auth.alternatives.length === 0) lines.push('**Alcances:** cualquier llave o token válido.');
   if (auth.mode === 'session') lines.push('**Acceso:** solo con la sesión de una persona en Olibia. No acepta una llave de API ni un token de OAuth.');
   if (auth.mode === 'public') lines.push('**Acceso:** no lleva llave ni token.');
-  if (auth.role) lines.push(`**Permiso del rol:** ${auth.role}`);
+  if (auth.role) lines.push(`**Permiso:** ${auth.role}`);
   return lines;
 }
 

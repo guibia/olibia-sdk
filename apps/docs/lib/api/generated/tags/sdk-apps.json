@@ -20,7 +20,7 @@
       "apps:deploy"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder desarrollar apps del SDK."
+    "role": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [
@@ -1589,7 +1589,7 @@
       "apps:deploy"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder desarrollar apps del SDK."
+    "role": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [
@@ -2303,7 +2303,7 @@
       "apps:deploy"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder desarrollar apps del SDK."
+    "role": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [
@@ -10044,7 +10044,7 @@
       "apps:develop"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder desarrollar apps del SDK."
+    "role": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [
@@ -10651,7 +10651,7 @@
       "apps:develop"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder desarrollar apps del SDK."
+    "role": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [
@@ -12073,7 +12073,7 @@
    "auth": {
     "mode": "session",
     "alternatives": [],
-    "role": "El rol de quien llama tiene que poder desarrollar apps del SDK."
+    "role": "El rol de quien llama tiene que poder administrar las apps del espacio."
    },
    "parameters": {
     "path": [
@@ -12264,7 +12264,7 @@
    "auth": {
     "mode": "session",
     "alternatives": [],
-    "role": "El rol de quien llama tiene que poder desarrollar apps del SDK."
+    "role": "El rol de quien llama tiene que poder administrar las apps del espacio."
    },
    "parameters": {
     "path": [
@@ -12470,7 +12470,7 @@
    "auth": {
     "mode": "session",
     "alternatives": [],
-    "role": "El rol de quien llama tiene que poder desarrollar apps del SDK."
+    "role": "El rol de quien llama tiene que poder administrar las apps del espacio."
    },
    "parameters": {
     "path": [

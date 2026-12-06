@@ -83,7 +83,7 @@ function Access({ auth }: { auth: ApiAuth }) {
       ) : null}
       {auth.role ? (
         <div>
-          <dt>Permiso del rol</dt>
+          <dt>Permiso</dt>
           <dd>{auth.role}</dd>
         </div>
       ) : null}

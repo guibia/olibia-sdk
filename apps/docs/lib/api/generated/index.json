@@ -1,7 +1,7 @@
 {
  "source": {
   "file": "openapi/olibia-v1.openapi.yaml",
-  "sha256": "18b2aabc67bab369e40cbe3bbaf9d79035d3b1909ac8c24ff8f769206e1490ea"
+  "sha256": "6f36b6ac3a1c1971d75f89df5dd46ae9f6ff2cbb9dcad86659f0089b163d2192"
  },
  "info": {
   "title": "API de Olibia",

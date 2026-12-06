@@ -54,14 +54,21 @@ Además de los permisos del CRM, un rol tiene estos permisos:
 | Permiso | Qué deja hacer | Quién lo tiene por defecto |
 | --- | --- | --- |
 | Abrir apps | Abrir las apps publicadas a las que tiene acceso | Todos los roles |
-| Crear apps | Crear apps y editar sus propios borradores con Oli | Todos los roles |
-| Publicar apps | Publicar una app de pantalla completa, restaurar versiones y responder a quien pide una publicación | Administradores |
-| Administrar apps | Instalar, desinstalar y administrar las apps de cualquiera | Administradores |
-| Desarrollar apps | Crear apps del SDK, subirles versiones y usar el modo desarrollador | Administradores |
+| Administrar apps | Instalar, desinstalar y administrar las apps de cualquiera, y crear y revocar los tokens de despliegue | Administradores |
 | Ver los registros de una app | Leer lo que una app registra al correr en el espacio | Administradores |
 | Administrar llaves de API | Crear, rotar y revocar llaves, administrar las apps OAuth y el nivel del MCP Olibia, y ver el uso de la API | Administradores |
 | Administrar webhooks | Crear y pausar suscripciones | Administradores |
 | Administrar conexiones | Crear, rotar y borrar las conexiones del espacio | Administradores |
+
+Crear, publicar y aprobar apps no son permisos del rol. Los decide **Quién construye apps**, en **Configuración > Developers > Apps**, y valen igual para las apps con Oli y las del SDK:
+
+| Pregunta | Qué deja hacer | Por defecto |
+| --- | --- | --- |
+| **Quién crea apps** | Armar una app con Oli o subir una del SDK, subirle versiones y usar el modo desarrollador | Todas las personas del espacio |
+| **Quién publica sin aprobación** | Publicar las versiones de sus propias apps sin esperar a nadie | Solo quien administra |
+| **Quién aprueba** | Aprobar, rechazar y publicar las versiones que esperan, de cualquier app | Solo quien administra |
+
+Quien administra el espacio siempre crea, publica y aprueba. Una app del SDK que pide usar la API sin una persona o llegar a sitios nuevos espera siempre a quien administra. Lee más en [La aprobación](/sdk/publish/checks-and-approval#aprobacion).
 
 Publicar una app de registro, sea una pestaña o un widget, no tiene un permiso propio. Lo hace quien gestiona la configuración de ese objeto, igual que su **Apariencia**.
 

@@ -10228,7 +10228,7 @@ paths:
       summary: Crea una app
       description: Crea una app, que queda en borrador a nombre de quien la crea. Una app nativa pide `placement` y `definition`; una webview, `source`; una del SDK, un `slug` único en el espacio, que si se repite responde `409` con `slug_conflict`.
       tags: [ Apps ]
-      x-permissions: El rol de quien llama tiene que poder crear apps.
+      x-permissions: "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:write ]
         - oauth2: [ apps:write ]
@@ -10593,7 +10593,7 @@ paths:
       summary: Publica una app nativa
       description: 'Crea una versión inmutable desde el borrador, corre sus chequeos automáticos (los mismos de cada turno del constructor) y, si pasan, la publica en el mismo paso: es el atajo de quien puede aprobar. Un chequeo que bloquea responde `422` con sus problemas (`code`, `path`, `node_id`). Puede llevar el acceso en el mismo pedido.'
       tags: [ Apps ]
-      x-permissions: El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.
+      x-permissions: "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:write ]
         - oauth2: [ apps:write ]
@@ -10878,7 +10878,7 @@ paths:
       summary: Abre una versión de una app del SDK
       description: Abre una versión de una app del SDK a partir de su manifiesto. Lo valida, asigna el número de versión y responde a dónde subir el paquete. Un alcance desconocido responde `422` con `unknown_scope`.
       tags: [ SDK apps ]
-      x-permissions: El rol de quien llama tiene que poder desarrollar apps del SDK.
+      x-permissions: "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:develop ]
         - oauth2: [ apps:develop ]
@@ -10985,7 +10985,7 @@ paths:
       summary: Copia una versión publicada al borrador
       description: Copia una versión publicada al borrador de una app nativa. La versión publicada no cambia hasta que vuelvas a publicar.
       tags: [ Apps ]
-      x-permissions: El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.
+      x-permissions: "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:write ]
         - oauth2: [ apps:write ]
@@ -11117,7 +11117,7 @@ paths:
           example: |
             event: error
             data: {"type":"error","code":"RATE_LIMITED","message":"Llegaste al límite de turnos. Intenta en unos minutos."}
-      x-permissions: El rol de quien llama tiene que poder crear apps.
+      x-permissions: "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:write ]
         - oauth2: [ apps:write ]
@@ -11401,7 +11401,7 @@ paths:
       summary: Cierra una versión después de subir sus paquetes
       description: Cierra una versión después de subir su paquete. Compara el tamaño y la huella con el manifiesto y arranca los chequeos automáticos. Si lo subido no coincide responde `422` con `bundle_mismatch` y la versión se descarta.
       tags: [ SDK apps ]
-      x-permissions: El rol de quien llama tiene que poder desarrollar apps del SDK.
+      x-permissions: "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:develop ]
         - oauth2: [ apps:develop ]
@@ -11557,7 +11557,7 @@ paths:
       summary: Aprueba una versión
       description: Aprueba una versión, que queda lista para probar o publicar. Aprobar acepta también los alcances y los destinos nuevos que la versión pide, así que quien aprueba no puede conceder un alcance que su propio rol no tiene.
       tags: [ Apps ]
-      x-permissions: El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera.
+      x-permissions: "Quien llama tiene que poder aprobar y publicar las apps de cualquiera: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:write ]
         - oauth2: [ apps:write ]
@@ -11626,7 +11626,7 @@ paths:
       summary: Rechaza una versión
       description: 'Rechaza una versión con un motivo. Una versión rechazada no se puede publicar: hay que subir otra.'
       tags: [ Apps ]
-      x-permissions: El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera.
+      x-permissions: "Quien llama tiene que poder aprobar y publicar las apps de cualquiera: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:write ]
         - oauth2: [ apps:write ]
@@ -11703,7 +11703,7 @@ paths:
       summary: Abre una versión aprobada solo para unas personas o equipos
       description: Abre una versión aprobada solo para las personas o los equipos que indiques, sin cambiar la versión activa del resto. Cada lugar de la app se muestra con una insignia de prueba.
       tags: [ Apps ]
-      x-permissions: El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.
+      x-permissions: "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:write ]
         - oauth2: [ apps:write ]
@@ -11783,7 +11783,7 @@ paths:
       summary: Cierra la prueba de una versión
       description: 'Cierra la prueba de una versión: quienes la veían vuelven a la versión activa. La versión sigue aprobada.'
       tags: [ Apps ]
-      x-permissions: El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.
+      x-permissions: "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:write ]
         - oauth2: [ apps:write ]
@@ -11850,7 +11850,7 @@ paths:
       summary: Pide la aprobación de una versión
       description: Pide la aprobación de una versión a quien puede aprobarla. La versión queda en `pending_approval`, con `approval_requested_at`, y se avisa a quien puede aprobar. Sirve a quien subió la versión y no tiene permiso para aprobar; una versión que no espera aprobación responde `409`.
       tags: [ SDK apps ]
-      x-permissions: El rol de quien llama tiene que poder desarrollar apps del SDK.
+      x-permissions: "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:develop ]
         - oauth2: [ apps:develop ]
@@ -11921,7 +11921,7 @@ paths:
       summary: Vuelve activa una versión aprobada
       description: 'Vuelve activa una versión aprobada, de cualquier clase de app. En una app nativa puede llevar el acceso en el mismo pedido. Si una versión del SDK pide alcances, destinos u objetos que todavía no se aceptaron, o actuar sin una persona, responde `409` con `consent_required` y lo que falta en `context.missing`, salvo que mandes `accept_grants: true` y puedas aprobar.'
       tags: [ Apps ]
-      x-permissions: El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.
+      x-permissions: "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:write ]
         - oauth2: [ apps:write ]
@@ -12000,7 +12000,7 @@ paths:
       summary: Activa una versión anterior de una app
       description: 'Vuelve a activar una versión que ya fue la activa, de cualquier clase de app. No crea una versión nueva. Si una versión del SDK pide algo que ya no está aceptado responde `409` con `consent_required`, salvo que mandes `accept_grants: true` y puedas aprobar.'
       tags: [ Apps ]
-      x-permissions: El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.
+      x-permissions: "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:write ]
         - oauth2: [ apps:write ]
@@ -12490,7 +12490,7 @@ paths:
       summary: Empuja la versión de desarrollo de quien programa
       description: Empuja al espacio la versión de desarrollo de quien programa y responde a dónde subir el paquete. Hay una por app y por persona, y cada pedido reemplaza la anterior. Por defecto solo la ve quien la empuja, y deja de servirse a las 2 horas sin actividad.
       tags: [ SDK apps ]
-      x-permissions: El rol de quien llama tiene que poder desarrollar apps del SDK.
+      x-permissions: "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:develop ]
         - oauth2: [ apps:develop ]
@@ -12591,7 +12591,7 @@ paths:
       summary: Borra la versión de desarrollo
       description: Borra la versión de desarrollo de quien llama. Sus lugares vuelven a mostrar la versión activa.
       tags: [ SDK apps ]
-      x-permissions: El rol de quien llama tiene que poder desarrollar apps del SDK.
+      x-permissions: "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:develop ]
         - oauth2: [ apps:develop ]
@@ -13142,7 +13142,7 @@ paths:
       summary: Lista los tokens de despliegue de una app
       description: 'Devuelve los tokens de despliegue de una app, sin su secreto: su comienzo (`prefix`), sus alcances, su vencimiento y su último uso. Un token de despliegue sirve para subir versiones desde integración continua. Un token revocado sigue en la lista con `revoked_at`, sin poder usarse. Solo con la sesión de una persona: no acepta una llave de API ni un token de OAuth.'
       tags: [ SDK apps ]
-      x-permissions: El rol de quien llama tiene que poder desarrollar apps del SDK.
+      x-permissions: El rol de quien llama tiene que poder administrar las apps del espacio.
       security:
         - userSession: []
       parameters:
@@ -13203,7 +13203,7 @@ paths:
       summary: Crea un token de despliegue para una app
       description: 'Crea un token de despliegue para una app. El secreto se muestra una sola vez. Lleva el alcance `apps:deploy` y, si se pide y quien lo crea puede publicar, `apps:publish_safe`. Solo con la sesión de una persona: no acepta una llave de API ni un token de OAuth.'
       tags: [ SDK apps ]
-      x-permissions: El rol de quien llama tiene que poder desarrollar apps del SDK.
+      x-permissions: El rol de quien llama tiene que poder administrar las apps del espacio.
       security:
         - userSession: []
       parameters: [ { $ref: '#/components/parameters/ResourceId' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
@@ -13258,7 +13258,7 @@ paths:
       summary: Revoca un token de despliegue
       description: 'Revoca un token de despliegue. Deja de servir desde el siguiente pedido y sigue en la lista de la app con `revoked_at`. Solo con la sesión de una persona: no acepta una llave de API ni un token de OAuth.'
       tags: [ SDK apps ]
-      x-permissions: El rol de quien llama tiene que poder desarrollar apps del SDK.
+      x-permissions: El rol de quien llama tiene que poder administrar las apps del espacio.
       security:
         - userSession: []
       parameters:
@@ -13832,7 +13832,7 @@ paths:
       description: Devuelve los nombres de los secretos de una app y cuándo cambiaron. El valor nunca vuelve.
       tags: [ App server code ]
       x-beta: true
-      x-permissions: El rol de quien llama tiene que poder desarrollar apps del SDK.
+      x-permissions: "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:develop ]
         - oauth2: [ apps:develop ]
@@ -13869,7 +13869,7 @@ paths:
       description: Define o reemplaza un secreto de una app. Vale desde la siguiente ejecución, sin publicar otra versión.
       tags: [ App server code ]
       x-beta: true
-      x-permissions: El rol de quien llama tiene que poder desarrollar apps del SDK.
+      x-permissions: "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:develop ]
         - oauth2: [ apps:develop ]
@@ -13916,7 +13916,7 @@ paths:
       description: Borra un secreto de una app. Las funciones dejan de recibirlo desde la siguiente ejecución.
       tags: [ App server code ]
       x-beta: true
-      x-permissions: El rol de quien llama tiene que poder desarrollar apps del SDK.
+      x-permissions: "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:develop ]
         - oauth2: [ apps:develop ]
@@ -15679,7 +15679,7 @@ paths:
       summary: Lista los espacios de pruebas
       description: Devuelve los espacios de pruebas del espacio.
       tags: [ Test workspaces ]
-      x-permissions: El rol de quien llama tiene que poder desarrollar apps del SDK.
+      x-permissions: "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:develop ]
         - oauth2: [ apps:develop ]
@@ -15716,7 +15716,7 @@ paths:
       summary: Crea un espacio de pruebas
       description: Crea un espacio de pruebas desechable, con el esquema del espacio real y datos de ejemplo, sin sus registros. Sus llaves llevan el prefijo `olb_test_` y nunca tocan los datos reales.
       tags: [ Test workspaces ]
-      x-permissions: El rol de quien llama tiene que poder desarrollar apps del SDK.
+      x-permissions: "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:develop ]
         - oauth2: [ apps:develop ]
@@ -15755,7 +15755,7 @@ paths:
       summary: Borra un espacio de pruebas
       description: Borra un espacio de pruebas con sus datos y revoca sus llaves.
       tags: [ Test workspaces ]
-      x-permissions: El rol de quien llama tiene que poder desarrollar apps del SDK.
+      x-permissions: "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
       security:
         - apiKey: [ apps:develop ]
         - oauth2: [ apps:develop ]

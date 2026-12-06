@@ -23830,7 +23830,7 @@
         "tags": [
           "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder crear apps.",
+        "x-permissions": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -24545,7 +24545,7 @@
         "tags": [
           "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.",
+        "x-permissions": "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -25100,7 +25100,7 @@
         "tags": [
           "SDK apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder desarrollar apps del SDK.",
+        "x-permissions": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -25318,7 +25318,7 @@
         "tags": [
           "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.",
+        "x-permissions": "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -25520,7 +25520,7 @@
             "example": "event: error\ndata: {\"type\":\"error\",\"code\":\"RATE_LIMITED\",\"message\":\"Llegaste al límite de turnos. Intenta en unos minutos.\"}\n"
           }
         },
-        "x-permissions": "El rol de quien llama tiene que poder crear apps.",
+        "x-permissions": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -26091,7 +26091,7 @@
         "tags": [
           "SDK apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder desarrollar apps del SDK.",
+        "x-permissions": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -26412,7 +26412,7 @@
         "tags": [
           "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera.",
+        "x-permissions": "Quien llama tiene que poder aprobar y publicar las apps de cualquiera: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -26543,7 +26543,7 @@
         "tags": [
           "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera.",
+        "x-permissions": "Quien llama tiene que poder aprobar y publicar las apps de cualquiera: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -26690,7 +26690,7 @@
         "tags": [
           "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.",
+        "x-permissions": "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -26845,7 +26845,7 @@
         "tags": [
           "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.",
+        "x-permissions": "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -26970,7 +26970,7 @@
         "tags": [
           "SDK apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder desarrollar apps del SDK.",
+        "x-permissions": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -27111,7 +27111,7 @@
         "tags": [
           "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.",
+        "x-permissions": "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -27268,7 +27268,7 @@
         "tags": [
           "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.",
+        "x-permissions": "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -28318,7 +28318,7 @@
         "tags": [
           "SDK apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder desarrollar apps del SDK.",
+        "x-permissions": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -28515,7 +28515,7 @@
         "tags": [
           "SDK apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder desarrollar apps del SDK.",
+        "x-permissions": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -29722,7 +29722,7 @@
         "tags": [
           "SDK apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder desarrollar apps del SDK.",
+        "x-permissions": "El rol de quien llama tiene que poder administrar las apps del espacio.",
         "security": [
           {
             "userSession": []
@@ -29847,7 +29847,7 @@
         "tags": [
           "SDK apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder desarrollar apps del SDK.",
+        "x-permissions": "El rol de quien llama tiene que poder administrar las apps del espacio.",
         "security": [
           {
             "userSession": []
@@ -29965,7 +29965,7 @@
         "tags": [
           "SDK apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder desarrollar apps del SDK.",
+        "x-permissions": "El rol de quien llama tiene que poder administrar las apps del espacio.",
         "security": [
           {
             "userSession": []
@@ -31363,7 +31363,7 @@
           "App server code"
         ],
         "x-beta": true,
-        "x-permissions": "El rol de quien llama tiene que poder desarrollar apps del SDK.",
+        "x-permissions": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -31453,7 +31453,7 @@
           "App server code"
         ],
         "x-beta": true,
-        "x-permissions": "El rol de quien llama tiene que poder desarrollar apps del SDK.",
+        "x-permissions": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -31560,7 +31560,7 @@
           "App server code"
         ],
         "x-beta": true,
-        "x-permissions": "El rol de quien llama tiene que poder desarrollar apps del SDK.",
+        "x-permissions": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -35241,7 +35241,7 @@
         "tags": [
           "Test workspaces"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder desarrollar apps del SDK.",
+        "x-permissions": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -35332,7 +35332,7 @@
         "tags": [
           "Test workspaces"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder desarrollar apps del SDK.",
+        "x-permissions": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [
@@ -35428,7 +35428,7 @@
         "tags": [
           "Test workspaces"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder desarrollar apps del SDK.",
+        "x-permissions": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.",
         "security": [
           {
             "apiKey": [

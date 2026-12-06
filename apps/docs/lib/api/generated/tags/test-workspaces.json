@@ -17,7 +17,7 @@
       "apps:develop"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder desarrollar apps del SDK."
+    "role": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [],
@@ -189,7 +189,7 @@
       "apps:develop"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder desarrollar apps del SDK."
+    "role": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [],
@@ -348,7 +348,7 @@
       "apps:develop"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder desarrollar apps del SDK."
+    "role": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [

@@ -7,19 +7,21 @@ import { createResolver, createSampler, createTreeBuilder } from './schema.mjs';
 
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 
-/** Lo que el rol tiene que poder, dicho en palabras. Las claves son las de `x-permissions`. */
+/** Lo que quien llama tiene que poder, dicho en palabras. Las claves son las de `x-permissions`. */
 const ROLE_PERMISSIONS = {
   'apps:use': 'abrir apps publicadas',
   'apps:create': 'crear apps',
   'apps:publish': 'publicar sus propias apps sin aprobación',
   'apps:approve': 'aprobar y publicar las apps de cualquiera',
   'apps:manage': 'administrar las apps del espacio',
-  'apps:develop': 'desarrollar apps del SDK',
   'apps:logs': 'ver los registros de una app',
   'api_keys:manage': 'administrar las llaves de API',
   'webhooks:manage': 'administrar webhooks',
   'connections:manage': 'administrar las conexiones del espacio',
 };
+
+/** Claves que no se marcan en el rol: las decide «Quién construye apps» del espacio. */
+const POLICY_PERMISSIONS = new Set(['apps:create', 'apps:publish', 'apps:approve']);
 
 export const slugOf = (name) =>
   name
@@ -43,7 +45,14 @@ export function roleSentenceOf(permissions) {
   const missing = permissions.filter((_key, index) => phrases[index] === undefined);
   if (missing.length > 0) return { sentence: 'El rol de quien llama tiene que tener el permiso que esta operación exige.', missing };
   const list = phrases.length > 1 ? `${phrases.slice(0, -1).join(', ')} o ${phrases.at(-1)}` : phrases[0];
-  return { sentence: `El rol de quien llama tiene que poder ${list}${phrases.length > 1 ? ', según el caso' : ''}.`, missing: [] };
+  const byCase = phrases.length > 1 ? ', según el caso' : '';
+  if (permissions.every((key) => POLICY_PERMISSIONS.has(key))) {
+    return {
+      sentence: `Quien llama tiene que poder ${list}${byCase}: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede.`,
+      missing: [],
+    };
+  }
+  return { sentence: `El rol de quien llama tiene que poder ${list}${byCase}.`, missing: [] };
 }
 
 export function buildModel(document) {

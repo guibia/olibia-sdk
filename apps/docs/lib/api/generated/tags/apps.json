@@ -1691,7 +1691,7 @@
       "apps:write"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder crear apps."
+    "role": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [],
@@ -8900,7 +8900,7 @@
       "apps:write"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso."
+    "role": "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [
@@ -13223,7 +13223,7 @@
       "apps:write"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso."
+    "role": "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [
@@ -14868,7 +14868,7 @@
       "apps:write"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder crear apps."
+    "role": "Quien llama tiene que poder crear apps: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [
@@ -15429,7 +15429,7 @@
       "apps:write"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera."
+    "role": "Quien llama tiene que poder aprobar y publicar las apps de cualquiera: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [
@@ -16414,7 +16414,7 @@
       "apps:write"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera."
+    "role": "Quien llama tiene que poder aprobar y publicar las apps de cualquiera: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [
@@ -17420,7 +17420,7 @@
       "apps:write"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso."
+    "role": "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [
@@ -18448,7 +18448,7 @@
       "apps:write"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso."
+    "role": "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [
@@ -19424,7 +19424,7 @@
       "apps:publish_safe"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso."
+    "role": "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [
@@ -20472,7 +20472,7 @@
       "apps:write"
      ]
     ],
-    "role": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso."
+    "role": "Quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso: lo decide «Quién construye apps» del espacio, y quien administra el espacio siempre puede."
    },
    "parameters": {
     "path": [
