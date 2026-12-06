@@ -87,9 +87,22 @@ El parámetro `token_level` decide en nombre de quién actúa el token:
 - Reusar un token de refresco que ya rotó revoca toda la cadena.
 - Un token de refresco sin uso por 90 días vence.
 
-### Token de app
+### Token de app [#token-de-app]
 
 El servidor de una app pide su token con credenciales de cliente, sin una persona. Ese token lleva solo los alcances que se aprobaron al instalar la app.
+
+Las credenciales son las de la app: su identificador y un secreto que quien administra genera en Configuración › Developers › SDK, en la pestaña «Credenciales» de la app. Existen cuando la app declara `appToken` en su configuración. Lee [Una app sin interfaz](/sdk/project-structure#sin-interfaz).
+
+```bash
+curl -X POST 'https://api.olibia.example/oauth/token' \
+  -d grant_type=client_credentials \
+  -d client_id=olb_app_9a1c3e57b4d648f0 \
+  -d client_secret=$OLIBIA_CLIENT_SECRET
+```
+
+- El token dura 1 hora y no trae token de refresco: al vencer, el servidor pide otro.
+- Lo que escribe queda con la app como autor.
+- Deja de servir cuando la app se suspende o se desinstala.
 
 Si una versión nueva de la app pide más alcances, quien administra vuelve a aprobar. Si pide menos, el cambio aplica de inmediato.
 

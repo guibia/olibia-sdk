@@ -21,6 +21,7 @@ export interface CompileOptions {
 
 export interface Compilation {
   project: Project;
+  /** `null` si falló o si la app no tiene interfaz (`manifest.bundle` es `null`). */
   client: ClientBundle | null;
   manifest: AppManifest | null;
   /** El texto de `manifest.json`. */
@@ -60,12 +61,25 @@ export const writeRegisterTypes = (project: Project): void => {
   }
 };
 
+/** Si la app tiene algo que pintar: un lugar o su página de ajustes. */
+export const hasClientCode = (project: Project): boolean =>
+  project.discovery.extensions.length > 0 ||
+  project.discovery.pages.length > 0 ||
+  (project.discovery.settings?.pageFile ?? null) !== null;
+
 export const compileProject = async (root: string, options: CompileOptions = {}): Promise<Compilation> => {
   const project = await loadProject(root);
   const issues = [...project.issues];
   if (!isReady(project)) return { project, client: null, manifest: null, manifestJson: null, issues };
 
   writeRegisterTypes(project);
+
+  // Una app sin interfaz no tiene código del cliente: el paquete lleva solo el manifiesto.
+  if (!hasClientCode(project)) {
+    const { manifest, json, issues: manifestIssues } = createManifest(project, null);
+    issues.push(...manifestIssues);
+    return { project, client: null, manifest, manifestJson: manifest ? json : null, issues };
+  }
 
   const { bundle, issues: bundleIssues } = await bundleClient({
     root: project.root,
@@ -90,10 +104,10 @@ export const packageCompilation = (
 ): BuildResult => {
   const { project, client, manifest, manifestJson } = compilation;
   const issues = [...(options.issues ?? compilation.issues)];
-  if (hasErrors(issues) || !client || !manifest || manifestJson === null) {
+  if (hasErrors(issues) || !manifest || manifestJson === null || (manifest.bundle !== null && !client)) {
     return { ...compilation, issues, ok: false, packageBytes: null, packagePath: null };
   }
-  const { bytes, issues: packageIssues } = createPackage(manifestJson, client.code);
+  const { bytes, issues: packageIssues } = createPackage(manifestJson, client?.code ?? null);
   issues.push(...packageIssues);
   if (!bytes) return { ...compilation, issues, ok: false, packageBytes: null, packagePath: null };
   const packagePath = options.write === false ? null : writePackage(project.root, manifest.slug, manifest.version, bytes);

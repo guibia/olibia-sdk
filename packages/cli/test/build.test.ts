@@ -307,8 +307,35 @@ describe('package', () => {
     const parsed = parseManifest(JSON.parse(text(files['manifest.json'])));
     if (!parsed.ok) throw new Error('The packaged manifest does not parse.');
     const client = files['client.js'] ?? new Uint8Array();
-    expect(parsed.manifest.bundle.bytes).toBe(client.byteLength);
-    expect(parsed.manifest.bundle.sha256).toBe(createHash('sha256').update(client).digest('hex'));
+    expect(parsed.manifest.bundle?.bytes).toBe(client.byteLength);
+    expect(parsed.manifest.bundle?.sha256).toBe(createHash('sha256').update(client).digest('hex'));
+  });
+
+  it('packages an app with no interface as the manifest alone', async () => {
+    const root = createProject();
+    remove(root, 'src/app');
+    replaceIn(root, 'olibia.config.ts', 'connections:', 'appToken: true,\n  connections:');
+
+    const result = await buildProject(root);
+
+    expect(result.issues.filter(issue => issue.severity === 'error')).toEqual([]);
+    expect(result.ok).toBe(true);
+    expect(result.client).toBeNull();
+    const files = readPackage(readFileSync(result.packagePath ?? ''));
+    expect(Object.keys(files)).toEqual(['manifest.json']);
+    const parsed = parseManifest(JSON.parse(text(files['manifest.json'])));
+    if (!parsed.ok) throw new Error('The packaged manifest does not parse.');
+    expect(parsed.manifest).toMatchObject({ appToken: true, bundle: null, extensions: [], pages: [] });
+  });
+
+  it('does not package an app with no interface that does not use the API on its own', async () => {
+    const root = createProject();
+    remove(root, 'src/app');
+
+    const result = await buildProject(root);
+
+    expect(result.ok).toBe(false);
+    expect(result.issues).toMatchObject([{ code: 'app_has_no_surfaces' }]);
   });
 
   it('gives the same bytes for the same code', async () => {

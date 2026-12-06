@@ -25,7 +25,8 @@ export interface BundleFingerprint {
 }
 
 /** El manifiesto como objeto, en el orden de su esquema. Todavía sin validar. */
-export const assembleManifest = (project: ReadyProject, bundle: BundleFingerprint): AppManifest => {
+/** `bundle` es `null` en una app sin interfaz: no tiene código del cliente. */
+export const assembleManifest = (project: ReadyProject, bundle: BundleFingerprint | null): AppManifest => {
   const { config, discovery, sdk } = project;
   return {
     manifestVersion: MANIFEST_VERSION,
@@ -41,6 +42,7 @@ export const assembleManifest = (project: ReadyProject, bundle: BundleFingerprin
       catalog: sdk.catalog
     },
     scopes: [...config.scopes],
+    ...(config.appToken ? { appToken: true } : {}),
     permittedHosts: {
       fetch: [...config.permittedHosts.fetch],
       images: [...config.permittedHosts.images],
@@ -66,7 +68,7 @@ export const assembleManifest = (project: ReadyProject, bundle: BundleFingerprin
       : null,
     server:
       discovery.serverFunctions.length > 0 ? { functions: discovery.serverFunctions.map(fn => fn.name) } : null,
-    bundle: { file: PACKAGE_FILES.client, sha256: bundle.sha256, bytes: bundle.bytes }
+    bundle: bundle ? { file: PACKAGE_FILES.client, sha256: bundle.sha256, bytes: bundle.bytes } : null
   };
 };
 
@@ -97,7 +99,7 @@ const sourceOf = (project: ReadyProject, path: string): { file: string | null; l
  */
 export const createManifest = (
   project: ReadyProject,
-  bundle: BundleFingerprint
+  bundle: BundleFingerprint | null
 ): { manifest: AppManifest | null; json: string; issues: Issue[] } => {
   const assembled = assembleManifest(project, bundle);
   const result = parseManifest(assembled);

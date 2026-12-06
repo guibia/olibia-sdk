@@ -116,7 +116,7 @@
    "method": "POST",
    "path": "/oauth/token",
    "summary": "Canjea un código, un refresco o unas credenciales por un token",
-   "description": "Canjea un código de autorización, un token de refresco, unas credenciales de cliente o un código de dispositivo por un token de acceso. El token de refresco cambia en cada uso; reusar uno ya usado revoca toda la cadena.",
+   "description": "Canjea un código de autorización, un token de refresco, unas credenciales de cliente o un código de dispositivo por un token de acceso. El token de refresco cambia en cada uso; reusar uno ya usado revoca toda la cadena. Con `client_credentials` y las credenciales de una app del SDK (`getAppCredentials`) entrega un token de app, que lleva solo los alcances aceptados al instalarla.",
    "beta": false,
    "auth": {
     "mode": "public",

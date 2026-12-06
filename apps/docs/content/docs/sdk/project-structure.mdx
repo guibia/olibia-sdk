@@ -91,14 +91,61 @@ export default defineConfig({
 | `permittedHosts.images` | De dónde puede mostrar imágenes |
 | `permittedHosts.links` | A dónde pueden llevar sus enlaces |
 | `connections` | Las credenciales que necesita. Se declaran aquí; el valor se carga en Olibia |
+| `appToken` | `true` si la app usa la API sin que una persona la esté usando, desde su propio servidor. Opcional. Lee [Una app sin interfaz](#sin-interfaz) |
 
 Cada host va como `https://host` o `https://host/prefijo`, sin comodines y sin `localhost`. Una opción que no existe se ignora, y `olibia validate` lo avisa.
 
 Los alcances son los mismos de la API. Lee más en [Autenticación](/api/authentication) y en [Conexiones](/sdk/connections).
 
 <Note>
-Agregar un alcance, un host o una conexión cambia lo que la app le pide a quien la instala. Una versión que pide más espera la aprobación de quien administra.
+Agregar un alcance, un host o una conexión, o empezar a usar la API sin una persona, cambia lo que la app le pide a quien la instala. Una versión que pide más espera la aprobación de quien administra.
 </Note>
+
+## Una app sin interfaz [#sin-interfaz]
+
+Una app no está obligada a aparecer dentro de Olibia. Si lo que hace es leer y escribir datos desde su propio servidor, por ejemplo para sincronizar un sistema externo, puede no tener ninguna página ni extensión.
+
+Para eso declara dos cosas en la configuración: los alcances que necesita y `appToken: true`.
+
+```ts title="olibia.config.ts"
+import { defineConfig } from 'olibia';
+
+export default defineConfig({
+  slug: 'sincronizador-erp',
+  name: 'Sincronizador del ERP',
+  description: 'Mantiene las empresas de Olibia al día con el ERP',
+  icon: { name: 'refresh', color: 'feature' },
+
+  // Lo que la app puede hacer con la API. Aquí no hay una persona que recortar:
+  // la app puede exactamente esto, en todo el espacio.
+  scopes: ['records:read', 'records:write'],
+
+  // La app usa la API por su cuenta, desde su servidor.
+  appToken: true
+});
+```
+
+| Qué cambia | En una app sin interfaz |
+| --- | --- |
+| Las carpetas | No hace falta `src/app`. El proyecto puede ser solo `olibia.config.ts` y `package.json` |
+| `olibia validate` | Revisa la configuración. Sin `appToken`, una app sin lugares no es válida |
+| `olibia build` | Genera el paquete solo con la descripción de la app, sin código del cliente |
+| `olibia dev` | No abre una sesión: no hay nada que ver dentro de Olibia |
+| Subirla | Igual que cualquier app: en Olibia o con `olibia version create` |
+| Instalarla | Quien administra acepta los alcances y que la app actúe sin que una persona la esté usando |
+| Dónde aparece | En ningún lugar del producto. Se administra en Configuración › Developers |
+
+### Las credenciales de la app [#credenciales]
+
+El servidor de la app se identifica con las credenciales de la app. Aparecen cuando la versión que declara `appToken` queda publicada:
+
+1. Quien administra abre la app en Configuración › Developers › SDK y entra a la pestaña «Credenciales».
+2. Copia el identificador de la app y genera el secreto. El secreto se muestra una sola vez: va a una variable del servidor de la app, nunca al código.
+3. El servidor de la app cambia esas credenciales por un token de app y llama a la API con él. El pedido está en [Autenticación](/api/authentication#token-de-app).
+
+El secreto se puede rotar sin cortar nada: el anterior sigue valiendo el plazo que se elija, y la rotación se puede deshacer mientras tanto. Al desinstalar la app, sus credenciales y sus tokens dejan de servir.
+
+Una app con páginas o extensiones también puede declarar `appToken`: los lugares corren como quien los mira, y su servidor, como la app.
 
 ## Los imports
 

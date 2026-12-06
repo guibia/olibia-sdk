@@ -7,6 +7,7 @@ import {
   SLOT_NODE_TYPE,
   applyTreeOps,
   diffManifests,
+  isHeadlessApp,
   errorResponse,
   eventOf,
   extensionAppliesTo,
@@ -299,6 +300,48 @@ describe('manifest', () => {
     expect(first.addedScopes).toEqual(['records:read']);
     expect(first.addedSurfaces).toEqual(['record-tab:collections']);
     expect(needsApproval(first)).toBe(true);
+  });
+
+  it('accepts an app with no surfaces when it uses the API on its own', () => {
+    const headless = manifestOf({ extensions: [], pages: [], appToken: true, bundle: null });
+    const parsed = parseManifest(headless);
+    expect(parsed).toMatchObject({ ok: true });
+    if (parsed.ok) expect(isHeadlessApp(parsed.manifest)).toBe(true);
+
+    // Without the app token there is nothing the app can do.
+    expect(parseManifest(manifestOf({ extensions: [], pages: [], bundle: null }))).toMatchObject({
+      ok: false,
+      issues: [{ code: 'app_has_no_surfaces' }]
+    });
+    expect(
+      parseManifest(manifestOf({ extensions: [], pages: [], appToken: false, bundle: null }))
+    ).toMatchObject({ ok: false, issues: [{ code: 'app_has_no_surfaces' }] });
+  });
+
+  it('rejects an app token without scopes and a surface without client code', () => {
+    const noScopes = manifestOf({ extensions: [], pages: [], appToken: true, scopes: [], bundle: null });
+    expect(parseManifest(noScopes)).toEqual({
+      ok: false,
+      issues: [{ path: 'scopes', code: 'app_token_without_scopes' }]
+    });
+    expect(parseManifest(manifestOf({ bundle: null }))).toEqual({
+      ok: false,
+      issues: [{ path: 'bundle', code: 'bundle_missing' }]
+    });
+    // An app with surfaces can also use the API on its own.
+    const both = parseManifest(manifestOf({ appToken: true }));
+    expect(both).toMatchObject({ ok: true });
+    if (both.ok) expect(isHeadlessApp(both.manifest)).toBe(false);
+  });
+
+  it('asks for approval when a version starts using the API without a person', () => {
+    const before = manifestOf();
+    const after = diffManifests(before, manifestOf({ appToken: true }));
+    expect(after.addedAppToken).toBe(true);
+    expect(needsApproval(after)).toBe(true);
+    const kept = diffManifests(manifestOf({ appToken: true }), manifestOf({ appToken: true }));
+    expect(kept.addedAppToken).toBe(false);
+    expect(needsApproval(kept)).toBe(false);
   });
 });
 

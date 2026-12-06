@@ -32,6 +32,8 @@ export interface AppConfig {
   scopes: string[];
   permittedHosts: { fetch: string[]; images: string[]; links: string[] };
   connections: ConfigConnection[];
+  /** La app usa la API sin una persona, desde su propio servidor. */
+  appToken: boolean;
 }
 
 export interface ConfigOptions {
@@ -39,7 +41,7 @@ export interface ConfigOptions {
   iconColors?: ReadonlySet<string> | null;
 }
 
-const KNOWN_KEYS = ['slug', 'name', 'description', 'icon', 'scopes', 'permittedHosts', 'connections'];
+const KNOWN_KEYS = ['slug', 'name', 'description', 'icon', 'scopes', 'permittedHosts', 'connections', 'appToken'];
 const HOST_LISTS = ['fetch', 'images', 'links'] as const;
 const SCOPE = /^[a-z_]+:[a-z_]+$/;
 const MAX_NAME = 60;
@@ -303,9 +305,21 @@ const validateConfig = (value: unknown, lineOf: LineLookup, options: ConfigOptio
     }
   }
 
+  let appToken = false;
+  if (value.appToken !== undefined) {
+    if (typeof value.appToken !== 'boolean') {
+      fail('invalid_app_token', '`appToken` es `true` o `false`: dice si la app usa la API sin que una persona la esté usando.', ['appToken']);
+    } else {
+      appToken = value.appToken;
+    }
+  }
+  if (appToken && scopes.length === 0 && !issues.some(issue => issue.code === 'invalid_scopes' || issue.code === 'invalid_scope')) {
+    fail('app_token_without_scopes', 'La app declara `appToken` pero no pide ningún alcance en `scopes`: sin alcances no puede usar la API.', ['scopes']);
+  }
+
   const failed = issues.some(issue => issue.severity === 'error');
   return {
-    config: failed ? null : { slug, name, description, icon, scopes, permittedHosts, connections },
+    config: failed ? null : { slug, name, description, icon, scopes, permittedHosts, connections, appToken },
     issues
   };
 };

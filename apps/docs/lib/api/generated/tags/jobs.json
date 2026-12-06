@@ -2280,6 +2280,11 @@
                   "type": "array de string",
                   "description": "Objetos que faltan aceptar.",
                   "name": "objects"
+                 },
+                 {
+                  "type": "boolean",
+                  "description": "Falta aceptar que la app use la API sin una persona. Solo viaja en `true`.",
+                  "name": "app_token"
                  }
                 ],
                 "open": true,
@@ -2758,6 +2763,11 @@
                   "type": "array de string",
                   "description": "Objetos que faltan aceptar.",
                   "name": "objects"
+                 },
+                 {
+                  "type": "boolean",
+                  "description": "Falta aceptar que la app use la API sin una persona. Solo viaja en `true`.",
+                  "name": "app_token"
                  }
                 ],
                 "open": true,
@@ -3098,6 +3108,11 @@
                   "type": "array de string",
                   "description": "Objetos que faltan aceptar.",
                   "name": "objects"
+                 },
+                 {
+                  "type": "boolean",
+                  "description": "Falta aceptar que la app use la API sin una persona. Solo viaja en `true`.",
+                  "name": "app_token"
                  }
                 ],
                 "open": true,

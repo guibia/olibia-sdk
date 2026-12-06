@@ -1,5 +1,6 @@
 import { relative, resolve } from 'node:path';
 import { parseArgs, type ParseArgsConfig } from 'node:util';
+import { hasClientCode } from './build/build';
 import { formatBytes } from './build/bundle';
 import { DEFAULT_DEV_PORT } from './dev/server';
 import { startDev, type DevEvent } from './dev/session';
@@ -325,8 +326,9 @@ const buildCommand: Command = {
             pages: manifest.pages.length,
             serverFunctions: manifest.server?.functions.length ?? 0
           }),
-          `código ${formatBytes(manifest.bundle.bytes)}`,
-          `sha256 ${manifest.bundle.sha256.slice(0, 12)}`
+          ...(manifest.bundle
+            ? [`código ${formatBytes(manifest.bundle.bytes)}`, `sha256 ${manifest.bundle.sha256.slice(0, 12)}`]
+            : ['sin interfaz: usa la API con sus credenciales'])
         ].join(' · ')}`
       )
     );
@@ -435,6 +437,16 @@ const devCommand: Command = {
 
     const root = rootOf(context);
     const port = parsePort(text(values.port));
+    // Una app sin interfaz no tiene nada que mostrar dentro de Olibia: no hay sesión que abrir.
+    const preview = await loadProject(root);
+    if (isReady(preview) && !hasClientCode(preview)) {
+      output.line();
+      output.line(`  ${bold(preview.config.name)} no tiene interfaz: usa la API desde su propio servidor.`);
+      output.line(dim('  No hay nada que ver dentro de Olibia en desarrollo.'));
+      output.line(dim('  Revisa la app con `olibia validate` y empaquétala con `olibia build`.'));
+      output.line();
+      return EXIT.ok;
+    }
     // La primera compilación se cuenta después del encabezado, con el estado de la sesión.
     let started = false;
     const session = await startDev({
@@ -504,7 +516,7 @@ const versionCreate = async (context: Context, values: Parsed['values']): Promis
   const timeoutMs = parseTimeout(text(values.timeout));
 
   const build = await buildApp(rootOf(context), { typecheck: !flag(values['no-typecheck']) });
-  if (!build.ok || !build.manifest || !build.client) {
+  if (!build.ok || !build.manifest || (build.manifest.bundle !== null && !build.client)) {
     if (json) printJson(output, { ok: false, issues: build.issues, version: null, checks: null });
     else {
       reportIssues(context, build.issues);
@@ -516,7 +528,7 @@ const versionCreate = async (context: Context, values: Parsed['values']): Promis
   const app = await findOrCreateApp(client, { slug: manifest.slug, name: manifest.name });
   const version = await uploadVersion(
     client,
-    { appId: app.id, manifest, client: build.client.code, bump },
+    { appId: app.id, manifest, client: build.client?.code ?? null, bump },
     context.fetchImpl
   );
   const label = versionLabel(version);

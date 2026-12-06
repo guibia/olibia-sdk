@@ -66,7 +66,11 @@ const FIXES: Readonly<Record<string, string>> = {
   too_many_pages: 'Junta o quita páginas hasta quedar dentro del tope.',
   too_many_surfaces: 'Junta o quita lugares hasta quedar dentro del tope.',
   too_many_server_functions: 'Junta funciones de servidor hasta quedar dentro del tope.',
-  app_has_no_surfaces: 'Agrega por lo menos un lugar con `add_extension`: una página o una extensión.',
+  app_has_no_surfaces:
+    'Agrega por lo menos un lugar con `add_extension`: una página o una extensión. Si la app solo usa la API desde su propio servidor, declara `appToken: true` en `olibia.config.ts`.',
+  app_token_without_scopes: 'Agrega en `scopes` los alcances que la app necesita para usar la API, o quita `appToken`.',
+  invalid_app_token: 'Deja `appToken` en `true` o en `false`, escrito como literal.',
+  bundle_missing: 'Vuelve a empaquetar con `build_app`: el paquete no trae el código del cliente.',
 
   // El código del cliente
   html_element: 'Reemplaza la etiqueta HTML por componentes de `olibia/client`. Búscalos con `list_components` y confirma sus propiedades con `get_component`.',

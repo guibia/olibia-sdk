@@ -42,6 +42,13 @@ export interface OlibiaConfig {
     links?: readonly string[];
   };
   connections?: readonly ConnectionConfig[];
+  /**
+   * La app usa la API sin que una persona la esté usando: desde su propio
+   * servidor, con las credenciales de la app y los alcances de `scopes`.
+   * Quien administra lo acepta al instalar. Con esto la app puede no tener
+   * ninguna página ni extensión.
+   */
+  appToken?: boolean;
 }
 
 /** Declara la configuración de la app. Va como exportación por defecto de `olibia.config.ts`. */

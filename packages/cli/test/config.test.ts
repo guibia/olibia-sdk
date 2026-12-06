@@ -25,7 +25,8 @@ describe('loadProject', () => {
         images: ['https://cdn.example.com'],
         links: ['https://erp.example.com']
       },
-      connections: [{ key: 'erp', label: 'ERP', kind: 'secret', scope: 'workspace' }]
+      connections: [{ key: 'erp', label: 'ERP', kind: 'secret', scope: 'workspace' }],
+      appToken: false
     });
     expect(project.sdk).toMatchObject({ version: '9.9.9', catalog: 'c0ffee00'.repeat(8), installed: true });
   });
@@ -103,5 +104,27 @@ describe('loadProject', () => {
     replaceIn(root, CONFIG, "name: 'Cobros',", "slug: 'ab',\n  name: 'Cobros',");
 
     expect((await loadProject(root)).issues).toMatchObject([{ code: 'invalid_slug', file: CONFIG }]);
+  });
+
+  it('lets an app with no interface declare that it uses the API on its own', async () => {
+    const root = createProject();
+    remove(root, 'src/app');
+    replaceIn(root, CONFIG, 'connections:', 'appToken: true,\n  connections:');
+
+    const project = await loadProject(root);
+
+    expect(project.issues).toEqual([]);
+    expect(isReady(project)).toBe(true);
+    expect(project.config?.appToken).toBe(true);
+  });
+
+  it('reports an app token that is not a boolean and one without scopes', async () => {
+    const root = createProject();
+    replaceIn(root, CONFIG, 'connections:', "appToken: 'yes',\n  connections:");
+    expect((await loadProject(root)).issues).toMatchObject([{ code: 'invalid_app_token', file: CONFIG }]);
+
+    const empty = createProject();
+    replaceIn(empty, CONFIG, "scopes: ['records:read', 'records:write'],", 'scopes: [],\n  appToken: true,');
+    expect((await loadProject(empty)).issues).toMatchObject([{ code: 'app_token_without_scopes', file: CONFIG }]);
   });
 });

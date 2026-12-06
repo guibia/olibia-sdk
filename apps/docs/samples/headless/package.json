@@ -1,0 +1,7 @@
+{
+  "name": "docs-samples-headless",
+  "version": "1.0.0",
+  "private": true,
+  "description": "La muestra de una app sin interfaz: solo su configuración. Se revisa con el mismo comando que cualquier app",
+  "type": "module"
+}

@@ -11929,7 +11929,7 @@ paths:
     post:
       operationId: publishAppVersion
       summary: Vuelve activa una versión de una app del SDK
-      description: 'Vuelve activa una versión aprobada. Si la versión pide alcances, destinos u objetos que todavía no se aceptaron responde `409` con `consent_required` y lo que falta en `context.missing`, salvo que mandes `accept_grants: true` y puedas aprobar.'
+      description: 'Vuelve activa una versión aprobada. Si la versión pide alcances, destinos u objetos que todavía no se aceptaron, o actuar sin una persona, responde `409` con `consent_required` y lo que falta en `context.missing`, salvo que mandes `accept_grants: true` y puedas aprobar.'
       tags: [ SDK apps ]
       x-permissions: [ apps:publish ]
       security:
@@ -12739,6 +12739,103 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '412': { $ref: '#/components/responses/PreconditionFailed' }
         '422': { $ref: '#/components/responses/UnprocessableEntity' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /v1/apps/{id}/credentials:
+    get:
+      operationId: getAppCredentials
+      summary: Trae las credenciales de una app del SDK
+      description: 'Devuelve las credenciales con que el servidor de una app pide su token de app: el identificador del cliente y el comienzo del secreto vigente. Con ellas la app llama a `POST /oauth/token` con `grant_type=client_credentials` y recibe un token que lleva solo los alcances aceptados al instalarla. Existen cuando la versión activa declara `appToken`; si no, responde `404`. El secreto nunca viaja acá. Solo con la sesión de una persona: no acepta una llave de API ni un token de OAuth.'
+      tags: [ SDK apps ]
+      x-permissions: [ api_keys:manage ]
+      security:
+        - userSession: []
+      parameters: [ { $ref: '#/components/parameters/ResourceId' } ]
+      responses:
+        '200':
+          description: Correcto.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/X-RateLimit-Reset' }
+            X-RateLimit-Policy: { $ref: '#/components/headers/X-RateLimit-Policy' }
+            Deprecation: { $ref: '#/components/headers/Deprecation' }
+            Sunset: { $ref: '#/components/headers/Sunset' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ data ]
+                properties:
+                  data: { $ref: '#/components/schemas/AppCredentials' }
+              example:
+                data:
+                  app_id: 6f1d3b59-a2c4-4e87-b5d0-8c3e7a9f1b42
+                  client_id: olb_app_9a1c3e57b4d648f0
+                  secret_prefix: olb_sec_4f2a
+                  previous_secret_expires_at: null
+                  rotated_at: '2026-12-03T15:04:05Z'
+                  last_used_at: '2026-12-05T09:12:44Z'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /v1/apps/{id}/credentials/secret:
+    post:
+      operationId: rotateAppSecret
+      summary: Genera o rota el secreto de una app del SDK
+      description: 'Genera el secreto con que el servidor de una app pide su token de app. Se muestra una sola vez. La primera vez lo crea; después lo rota. Los tokens ya emitidos siguen sirviendo hasta vencer. El secreto anterior sigue valiendo el plazo que se elija (`expire_previous_in`; por defecto 24 horas) y con `cancel` se deshace una rotación en curso. Solo con la sesión de una persona: no acepta una llave de API ni un token de OAuth.'
+      tags: [ SDK apps ]
+      x-permissions: [ api_keys:manage ]
+      security:
+        - userSession: []
+      parameters: [ { $ref: '#/components/parameters/ResourceId' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                expire_previous_in:
+                  type: string
+                  description: 'Cuánto sigue valiendo el secreto anterior: `now` lo corta de inmediato, `24h` (por defecto) o `7d`.'
+                  enum: [ now, 24h, 7d ]
+                  default: 24h
+                cancel:
+                  type: boolean
+                  description: Deshace una rotación en curso. El secreto nuevo deja de valer y el anterior sigue vigente.
+                  default: false
+            example:
+              expire_previous_in: 24h
+      responses:
+        '200':
+          description: 'Correcto. Al generar o rotar responde el secreto nuevo, que se muestra una sola vez. Con `cancel: true` responde las credenciales, sin secreto.'
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/X-RateLimit-Reset' }
+            X-RateLimit-Policy: { $ref: '#/components/headers/X-RateLimit-Policy' }
+            Deprecation: { $ref: '#/components/headers/Deprecation' }
+            Sunset: { $ref: '#/components/headers/Sunset' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ data ]
+                properties:
+                  data:
+                    anyOf:
+                      - { $ref: '#/components/schemas/OAuthClientSecret' }
+                      - { $ref: '#/components/schemas/AppCredentials' }
+              example:
+                data:
+                  client_secret: olb_sec_4f2a8c1e9b7d4a6f8e2c1b9d7a5f3e1c
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
         '429': { $ref: '#/components/responses/RateLimited' }
   /v1/apps/{id}/logs:
     get:
@@ -17003,7 +17100,7 @@ paths:
     post:
       operationId: createOAuthToken
       summary: Canjea un código, un refresco o unas credenciales por un token
-      description: Canjea un código de autorización, un token de refresco, unas credenciales de cliente o un código de dispositivo por un token de acceso. El token de refresco cambia en cada uso; reusar uno ya usado revoca toda la cadena.
+      description: Canjea un código de autorización, un token de refresco, unas credenciales de cliente o un código de dispositivo por un token de acceso. El token de refresco cambia en cada uso; reusar uno ya usado revoca toda la cadena. Con `client_credentials` y las credenciales de una app del SDK (`getAppCredentials`) entrega un token de app, que lleva solo los alcances aceptados al instalarla.
       tags: [ OAuth ]
       security: []
       requestBody:
@@ -18620,6 +18717,9 @@ components:
                   description: Objetos que faltan aceptar.
                   items:
                     type: string
+                app_token:
+                  type: boolean
+                  description: Falta aceptar que la app use la API sin una persona. Solo viaja en `true`.
               additionalProperties: true
           additionalProperties: true
         request_id:
@@ -22633,12 +22733,42 @@ components:
           items:
             type: string
         egress: { $ref: '#/components/schemas/AppEgress' }
+        app_token:
+          type: boolean
+          description: Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.
         accepted_by:
           type: string
           description: Quién aceptó.
         accepted_at:
           type: string
           description: Cuándo.
+          format: date-time
+    AppCredentials:
+      type: object
+      description: 'Las credenciales con que el servidor de una app pide su token de app. Existen cuando la versión activa de la app declara `appToken`. El secreto nunca viaja acá: se muestra una sola vez al generarlo (`rotateAppSecret`).'
+      required: [ app_id, client_id, secret_prefix, previous_secret_expires_at ]
+      properties:
+        app_id:
+          type: string
+          description: La app.
+          format: uuid
+        client_id:
+          type: string
+          description: El identificador del cliente. Es público.
+        secret_prefix:
+          type: [ string, 'null' ]
+          description: El comienzo del secreto, para reconocerlo. `null` mientras no se haya generado ninguno.
+        previous_secret_expires_at:
+          type: [ string, 'null' ]
+          description: 'Después de rotar el secreto: hasta cuándo sigue valiendo el anterior.'
+          format: date-time
+        rotated_at:
+          type: [ string, 'null' ]
+          description: Cuándo se generó el secreto vigente.
+          format: date-time
+        last_used_at:
+          type: [ string, 'null' ]
+          description: La última vez que la app pidió un token con estas credenciales.
           format: date-time
     AppInstallation:
       type: object
@@ -22913,11 +23043,15 @@ components:
               type: array
               items:
                 type: string
+            app_token:
+              type: boolean
+              description: La versión pide usar la API sin una persona y todavía nadie lo aceptó. Solo viaja en `true`.
         bundles:
           type: object
           properties:
             client:
-              type: object
+              type: [ object, 'null' ]
+              description: El código de la app. `null` en una app sin interfaz.
               required: [ sha256, bytes ]
               properties:
                 sha256:
@@ -23009,7 +23143,7 @@ components:
       additionalProperties: false
     AppManifest:
       type: object
-      description: El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos un lugar o una página.
+      description: 'El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos una pieza: un lugar (una extensión o una página) o, con `appToken`, que usa la API sin una persona. Una app sin lugares es una app sin interfaz: no aparece dentro de Olibia y su paquete no trae código (`bundle` es `null`).'
       required:
         - manifestVersion
         - slug
@@ -23079,10 +23213,14 @@ components:
           additionalProperties: false
         scopes:
           type: array
-          description: Los alcances que pide. Recortan lo que la persona puede; nunca lo amplían. Uno desconocido rechaza la versión.
+          description: Los alcances que pide. En un lugar de la app recortan lo que la persona puede y nunca lo amplían. Con `appToken`, son lo que el token de app puede hacer en el espacio. Uno desconocido rechaza la versión.
           items:
             type: string
           maxItems: 40
+        appToken:
+          type: boolean
+          description: 'La app usa la API sin que una persona la esté usando: desde su propio servidor, con las credenciales de la app (`getAppCredentials`) y un token de app. Exige al menos un alcance en `scopes`. Quien administra lo acepta al instalar. Con esto la app puede no tener ningún lugar.'
+          default: false
         permittedHosts:
           type: object
           description: A dónde puede salir la app. Cada destino es `https://host` o `https://host/prefijo`, sin comodines, sin credenciales y sin `localhost`. Olibia lo hace cumplir.
@@ -23168,8 +23306,8 @@ components:
           additionalProperties: false
           description: Su código de servidor, o `null` si no tiene.
         bundle:
-          type: object
-          description: El código de la app. El servidor compara la huella y el tamaño con lo que se sube.
+          type: [ object, 'null' ]
+          description: El código de la app. El servidor compara la huella y el tamaño con lo que se sube. Es `null` en una app sin interfaz, que no tiene lugares ni página de ajustes.
           required: [ file, sha256, bytes ]
           properties:
             file:
@@ -23301,7 +23439,7 @@ components:
         version: { $ref: '#/components/schemas/SdkVersionNumber' }
         uploads:
           type: object
-          description: Una URL por paquete.
+          description: Una URL por paquete. Sin `client` en una app sin interfaz, que no tiene código que subir.
           properties:
             client: { $ref: '#/components/schemas/AppUploadTarget' }
             server: { $ref: '#/components/schemas/AppUploadTarget' }
@@ -23389,6 +23527,9 @@ components:
               type: array
               items:
                 type: string
+            added_app_token:
+              type: boolean
+              description: La versión empieza a usar la API sin una persona. Solo viaja en `true`.
     AppVersionRejection:
       type: object
       description: Rechazo de una versión.
@@ -23504,6 +23645,9 @@ components:
           items:
             type: string
         egress: { $ref: '#/components/schemas/AppEgress' }
+        app_token:
+          type: boolean
+          description: Se acepta que la app use la API sin que una persona la esté usando. Obligatorio en `true` si la versión declara `appToken`.
     AppInstall:
       type: object
       description: Instala una app en el espacio.
@@ -24770,7 +24914,7 @@ components:
           description: Para qué sirve, si se escribió.
         places:
           type: array
-          description: Dónde aparece. Una app del SDK puede aparecer en varios lugares.
+          description: Dónde aparece. Una app del SDK puede aparecer en varios lugares, o en ninguno si es una app sin interfaz, que usa solo la API.
           items: { $ref: '#/components/schemas/ExtensionPlace' }
         status:
           type: string

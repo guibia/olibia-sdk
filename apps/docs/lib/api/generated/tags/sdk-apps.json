@@ -100,7 +100,7 @@
       {
        "type": "object",
        "ref": "AppManifest",
-       "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos un lugar o una página.",
+       "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos una pieza: un lugar (una extensión o una página) o, con `appToken`, que usa la API sin una persona. Una app sin lugares es una app sin interfaz: no aparece dentro de Olibia y su paquete no trae código (`bundle` es `null`).",
        "children": [
         {
          "type": "integer",
@@ -202,12 +202,18 @@
         },
         {
          "type": "array de string",
-         "description": "Los alcances que pide. Recortan lo que la persona puede; nunca lo amplían. Uno desconocido rechaza la versión.",
+         "description": "Los alcances que pide. En un lugar de la app recortan lo que la persona puede y nunca lo amplían. Con `appToken`, son lo que el token de app puede hacer en el espacio. Uno desconocido rechaza la versión.",
          "constraints": [
           "hasta 40 elementos"
          ],
          "name": "scopes",
          "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "La app usa la API sin que una persona la esté usando: desde su propio servidor, con las credenciales de la app (`getAppCredentials`) y un token de app. Exige al menos un alcance en `scopes`. Quien administra lo acepta al instalar. Con esto la app puede no tener ningún lugar.",
+         "default": "false",
+         "name": "appToken"
         },
         {
          "type": "object",
@@ -451,7 +457,8 @@
         },
         {
          "type": "object",
-         "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube.",
+         "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube. Es `null` en una app sin interfaz, que no tiene lugares ni página de ajustes.",
+         "nullable": true,
          "children": [
           {
            "type": "string",
@@ -533,7 +540,7 @@
         },
         {
          "type": "object",
-         "description": "Una URL por paquete.",
+         "description": "Una URL por paquete. Sin `client` en una app sin interfaz, que no tiene código que subir.",
          "children": [
           {
            "type": "object",
@@ -1100,6 +1107,11 @@
           {
            "type": "array de string",
            "name": "connections"
+          },
+          {
+           "type": "boolean",
+           "description": "La versión pide usar la API sin una persona y todavía nadie lo aceptó. Solo viaja en `true`.",
+           "name": "app_token"
           }
          ],
          "name": "adds"
@@ -1109,6 +1121,8 @@
          "children": [
           {
            "type": "object",
+           "description": "El código de la app. `null` en una app sin interfaz.",
+           "nullable": true,
            "children": [
             {
              "type": "string",
@@ -1156,7 +1170,7 @@
         {
          "type": "object",
          "ref": "AppManifest",
-         "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos un lugar o una página.",
+         "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos una pieza: un lugar (una extensión o una página) o, con `appToken`, que usa la API sin una persona. Una app sin lugares es una app sin interfaz: no aparece dentro de Olibia y su paquete no trae código (`bundle` es `null`).",
          "children": [
           {
            "type": "integer",
@@ -1258,12 +1272,18 @@
           },
           {
            "type": "array de string",
-           "description": "Los alcances que pide. Recortan lo que la persona puede; nunca lo amplían. Uno desconocido rechaza la versión.",
+           "description": "Los alcances que pide. En un lugar de la app recortan lo que la persona puede y nunca lo amplían. Con `appToken`, son lo que el token de app puede hacer en el espacio. Uno desconocido rechaza la versión.",
            "constraints": [
             "hasta 40 elementos"
            ],
            "name": "scopes",
            "required": true
+          },
+          {
+           "type": "boolean",
+           "description": "La app usa la API sin que una persona la esté usando: desde su propio servidor, con las credenciales de la app (`getAppCredentials`) y un token de app. Exige al menos un alcance en `scopes`. Quien administra lo acepta al instalar. Con esto la app puede no tener ningún lugar.",
+           "default": "false",
+           "name": "appToken"
           },
           {
            "type": "object",
@@ -1507,7 +1527,8 @@
           },
           {
            "type": "object",
-           "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube.",
+           "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube. Es `null` en una app sin interfaz, que no tiene lugares ni página de ajustes.",
+           "nullable": true,
            "children": [
             {
              "type": "string",
@@ -1800,6 +1821,11 @@
           {
            "type": "array de string",
            "name": "connections"
+          },
+          {
+           "type": "boolean",
+           "description": "La versión pide usar la API sin una persona y todavía nadie lo aceptó. Solo viaja en `true`.",
+           "name": "app_token"
           }
          ],
          "name": "adds"
@@ -1809,6 +1835,8 @@
          "children": [
           {
            "type": "object",
+           "description": "El código de la app. `null` en una app sin interfaz.",
+           "nullable": true,
            "children": [
             {
              "type": "string",
@@ -1856,7 +1884,7 @@
         {
          "type": "object",
          "ref": "AppManifest",
-         "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos un lugar o una página.",
+         "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos una pieza: un lugar (una extensión o una página) o, con `appToken`, que usa la API sin una persona. Una app sin lugares es una app sin interfaz: no aparece dentro de Olibia y su paquete no trae código (`bundle` es `null`).",
          "children": [
           {
            "type": "integer",
@@ -1958,12 +1986,18 @@
           },
           {
            "type": "array de string",
-           "description": "Los alcances que pide. Recortan lo que la persona puede; nunca lo amplían. Uno desconocido rechaza la versión.",
+           "description": "Los alcances que pide. En un lugar de la app recortan lo que la persona puede y nunca lo amplían. Con `appToken`, son lo que el token de app puede hacer en el espacio. Uno desconocido rechaza la versión.",
            "constraints": [
             "hasta 40 elementos"
            ],
            "name": "scopes",
            "required": true
+          },
+          {
+           "type": "boolean",
+           "description": "La app usa la API sin que una persona la esté usando: desde su propio servidor, con las credenciales de la app (`getAppCredentials`) y un token de app. Exige al menos un alcance en `scopes`. Quien administra lo acepta al instalar. Con esto la app puede no tener ningún lugar.",
+           "default": "false",
+           "name": "appToken"
           },
           {
            "type": "object",
@@ -2207,7 +2241,8 @@
           },
           {
            "type": "object",
-           "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube.",
+           "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube. Es `null` en una app sin interfaz, que no tiene lugares ni página de ajustes.",
+           "nullable": true,
            "children": [
             {
              "type": "string",
@@ -2440,6 +2475,11 @@
           {
            "type": "array de string",
            "name": "removed_surfaces"
+          },
+          {
+           "type": "boolean",
+           "description": "La versión empieza a usar la API sin una persona. Solo viaja en `true`.",
+           "name": "added_app_token"
           }
          ],
          "name": "changes"
@@ -2695,6 +2735,11 @@
           {
            "type": "array de string",
            "name": "connections"
+          },
+          {
+           "type": "boolean",
+           "description": "La versión pide usar la API sin una persona y todavía nadie lo aceptó. Solo viaja en `true`.",
+           "name": "app_token"
           }
          ],
          "name": "adds"
@@ -2704,6 +2749,8 @@
          "children": [
           {
            "type": "object",
+           "description": "El código de la app. `null` en una app sin interfaz.",
+           "nullable": true,
            "children": [
             {
              "type": "string",
@@ -2751,7 +2798,7 @@
         {
          "type": "object",
          "ref": "AppManifest",
-         "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos un lugar o una página.",
+         "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos una pieza: un lugar (una extensión o una página) o, con `appToken`, que usa la API sin una persona. Una app sin lugares es una app sin interfaz: no aparece dentro de Olibia y su paquete no trae código (`bundle` es `null`).",
          "children": [
           {
            "type": "integer",
@@ -2853,12 +2900,18 @@
           },
           {
            "type": "array de string",
-           "description": "Los alcances que pide. Recortan lo que la persona puede; nunca lo amplían. Uno desconocido rechaza la versión.",
+           "description": "Los alcances que pide. En un lugar de la app recortan lo que la persona puede y nunca lo amplían. Con `appToken`, son lo que el token de app puede hacer en el espacio. Uno desconocido rechaza la versión.",
            "constraints": [
             "hasta 40 elementos"
            ],
            "name": "scopes",
            "required": true
+          },
+          {
+           "type": "boolean",
+           "description": "La app usa la API sin que una persona la esté usando: desde su propio servidor, con las credenciales de la app (`getAppCredentials`) y un token de app. Exige al menos un alcance en `scopes`. Quien administra lo acepta al instalar. Con esto la app puede no tener ningún lugar.",
+           "default": "false",
+           "name": "appToken"
           },
           {
            "type": "object",
@@ -3102,7 +3155,8 @@
           },
           {
            "type": "object",
-           "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube.",
+           "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube. Es `null` en una app sin interfaz, que no tiene lugares ni página de ajustes.",
+           "nullable": true,
            "children": [
             {
              "type": "string",
@@ -3409,6 +3463,11 @@
           {
            "type": "array de string",
            "name": "connections"
+          },
+          {
+           "type": "boolean",
+           "description": "La versión pide usar la API sin una persona y todavía nadie lo aceptó. Solo viaja en `true`.",
+           "name": "app_token"
           }
          ],
          "name": "adds"
@@ -3418,6 +3477,8 @@
          "children": [
           {
            "type": "object",
+           "description": "El código de la app. `null` en una app sin interfaz.",
+           "nullable": true,
            "children": [
             {
              "type": "string",
@@ -3465,7 +3526,7 @@
         {
          "type": "object",
          "ref": "AppManifest",
-         "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos un lugar o una página.",
+         "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos una pieza: un lugar (una extensión o una página) o, con `appToken`, que usa la API sin una persona. Una app sin lugares es una app sin interfaz: no aparece dentro de Olibia y su paquete no trae código (`bundle` es `null`).",
          "children": [
           {
            "type": "integer",
@@ -3567,12 +3628,18 @@
           },
           {
            "type": "array de string",
-           "description": "Los alcances que pide. Recortan lo que la persona puede; nunca lo amplían. Uno desconocido rechaza la versión.",
+           "description": "Los alcances que pide. En un lugar de la app recortan lo que la persona puede y nunca lo amplían. Con `appToken`, son lo que el token de app puede hacer en el espacio. Uno desconocido rechaza la versión.",
            "constraints": [
             "hasta 40 elementos"
            ],
            "name": "scopes",
            "required": true
+          },
+          {
+           "type": "boolean",
+           "description": "La app usa la API sin que una persona la esté usando: desde su propio servidor, con las credenciales de la app (`getAppCredentials`) y un token de app. Exige al menos un alcance en `scopes`. Quien administra lo acepta al instalar. Con esto la app puede no tener ningún lugar.",
+           "default": "false",
+           "name": "appToken"
           },
           {
            "type": "object",
@@ -3816,7 +3883,8 @@
           },
           {
            "type": "object",
-           "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube.",
+           "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube. Es `null` en una app sin interfaz, que no tiene lugares ni página de ajustes.",
+           "nullable": true,
            "children": [
             {
              "type": "string",
@@ -4145,6 +4213,11 @@
           {
            "type": "array de string",
            "name": "connections"
+          },
+          {
+           "type": "boolean",
+           "description": "La versión pide usar la API sin una persona y todavía nadie lo aceptó. Solo viaja en `true`.",
+           "name": "app_token"
           }
          ],
          "name": "adds"
@@ -4154,6 +4227,8 @@
          "children": [
           {
            "type": "object",
+           "description": "El código de la app. `null` en una app sin interfaz.",
+           "nullable": true,
            "children": [
             {
              "type": "string",
@@ -4201,7 +4276,7 @@
         {
          "type": "object",
          "ref": "AppManifest",
-         "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos un lugar o una página.",
+         "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos una pieza: un lugar (una extensión o una página) o, con `appToken`, que usa la API sin una persona. Una app sin lugares es una app sin interfaz: no aparece dentro de Olibia y su paquete no trae código (`bundle` es `null`).",
          "children": [
           {
            "type": "integer",
@@ -4303,12 +4378,18 @@
           },
           {
            "type": "array de string",
-           "description": "Los alcances que pide. Recortan lo que la persona puede; nunca lo amplían. Uno desconocido rechaza la versión.",
+           "description": "Los alcances que pide. En un lugar de la app recortan lo que la persona puede y nunca lo amplían. Con `appToken`, son lo que el token de app puede hacer en el espacio. Uno desconocido rechaza la versión.",
            "constraints": [
             "hasta 40 elementos"
            ],
            "name": "scopes",
            "required": true
+          },
+          {
+           "type": "boolean",
+           "description": "La app usa la API sin que una persona la esté usando: desde su propio servidor, con las credenciales de la app (`getAppCredentials`) y un token de app. Exige al menos un alcance en `scopes`. Quien administra lo acepta al instalar. Con esto la app puede no tener ningún lugar.",
+           "default": "false",
+           "name": "appToken"
           },
           {
            "type": "object",
@@ -4552,7 +4633,8 @@
           },
           {
            "type": "object",
-           "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube.",
+           "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube. Es `null` en una app sin interfaz, que no tiene lugares ni página de ajustes.",
+           "nullable": true,
            "children": [
             {
              "type": "string",
@@ -4826,6 +4908,11 @@
           {
            "type": "array de string",
            "name": "connections"
+          },
+          {
+           "type": "boolean",
+           "description": "La versión pide usar la API sin una persona y todavía nadie lo aceptó. Solo viaja en `true`.",
+           "name": "app_token"
           }
          ],
          "name": "adds"
@@ -4835,6 +4922,8 @@
          "children": [
           {
            "type": "object",
+           "description": "El código de la app. `null` en una app sin interfaz.",
+           "nullable": true,
            "children": [
             {
              "type": "string",
@@ -4882,7 +4971,7 @@
         {
          "type": "object",
          "ref": "AppManifest",
-         "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos un lugar o una página.",
+         "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos una pieza: un lugar (una extensión o una página) o, con `appToken`, que usa la API sin una persona. Una app sin lugares es una app sin interfaz: no aparece dentro de Olibia y su paquete no trae código (`bundle` es `null`).",
          "children": [
           {
            "type": "integer",
@@ -4984,12 +5073,18 @@
           },
           {
            "type": "array de string",
-           "description": "Los alcances que pide. Recortan lo que la persona puede; nunca lo amplían. Uno desconocido rechaza la versión.",
+           "description": "Los alcances que pide. En un lugar de la app recortan lo que la persona puede y nunca lo amplían. Con `appToken`, son lo que el token de app puede hacer en el espacio. Uno desconocido rechaza la versión.",
            "constraints": [
             "hasta 40 elementos"
            ],
            "name": "scopes",
            "required": true
+          },
+          {
+           "type": "boolean",
+           "description": "La app usa la API sin que una persona la esté usando: desde su propio servidor, con las credenciales de la app (`getAppCredentials`) y un token de app. Exige al menos un alcance en `scopes`. Quien administra lo acepta al instalar. Con esto la app puede no tener ningún lugar.",
+           "default": "false",
+           "name": "appToken"
           },
           {
            "type": "object",
@@ -5233,7 +5328,8 @@
           },
           {
            "type": "object",
-           "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube.",
+           "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube. Es `null` en una app sin interfaz, que no tiene lugares ni página de ajustes.",
+           "nullable": true,
            "children": [
             {
              "type": "string",
@@ -5522,6 +5618,11 @@
           {
            "type": "array de string",
            "name": "connections"
+          },
+          {
+           "type": "boolean",
+           "description": "La versión pide usar la API sin una persona y todavía nadie lo aceptó. Solo viaja en `true`.",
+           "name": "app_token"
           }
          ],
          "name": "adds"
@@ -5531,6 +5632,8 @@
          "children": [
           {
            "type": "object",
+           "description": "El código de la app. `null` en una app sin interfaz.",
+           "nullable": true,
            "children": [
             {
              "type": "string",
@@ -5578,7 +5681,7 @@
         {
          "type": "object",
          "ref": "AppManifest",
-         "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos un lugar o una página.",
+         "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos una pieza: un lugar (una extensión o una página) o, con `appToken`, que usa la API sin una persona. Una app sin lugares es una app sin interfaz: no aparece dentro de Olibia y su paquete no trae código (`bundle` es `null`).",
          "children": [
           {
            "type": "integer",
@@ -5680,12 +5783,18 @@
           },
           {
            "type": "array de string",
-           "description": "Los alcances que pide. Recortan lo que la persona puede; nunca lo amplían. Uno desconocido rechaza la versión.",
+           "description": "Los alcances que pide. En un lugar de la app recortan lo que la persona puede y nunca lo amplían. Con `appToken`, son lo que el token de app puede hacer en el espacio. Uno desconocido rechaza la versión.",
            "constraints": [
             "hasta 40 elementos"
            ],
            "name": "scopes",
            "required": true
+          },
+          {
+           "type": "boolean",
+           "description": "La app usa la API sin que una persona la esté usando: desde su propio servidor, con las credenciales de la app (`getAppCredentials`) y un token de app. Exige al menos un alcance en `scopes`. Quien administra lo acepta al instalar. Con esto la app puede no tener ningún lugar.",
+           "default": "false",
+           "name": "appToken"
           },
           {
            "type": "object",
@@ -5929,7 +6038,8 @@
           },
           {
            "type": "object",
-           "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube.",
+           "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube. Es `null` en una app sin interfaz, que no tiene lugares ni página de ajustes.",
+           "nullable": true,
            "children": [
             {
              "type": "string",
@@ -5978,7 +6088,7 @@
    "method": "POST",
    "path": "/v1/apps/{id}/versions/{version}/publish",
    "summary": "Vuelve activa una versión de una app del SDK",
-   "description": "Vuelve activa una versión aprobada. Si la versión pide alcances, destinos u objetos que todavía no se aceptaron responde `409` con `consent_required` y lo que falta en `context.missing`, salvo que mandes `accept_grants: true` y puedas aprobar.",
+   "description": "Vuelve activa una versión aprobada. Si la versión pide alcances, destinos u objetos que todavía no se aceptaron, o actuar sin una persona, responde `409` con `consent_required` y lo que falta en `context.missing`, salvo que mandes `accept_grants: true` y puedas aprobar.",
    "beta": false,
    "auth": {
     "mode": "token",
@@ -6239,6 +6349,11 @@
           {
            "type": "array de string",
            "name": "connections"
+          },
+          {
+           "type": "boolean",
+           "description": "La versión pide usar la API sin una persona y todavía nadie lo aceptó. Solo viaja en `true`.",
+           "name": "app_token"
           }
          ],
          "name": "adds"
@@ -6248,6 +6363,8 @@
          "children": [
           {
            "type": "object",
+           "description": "El código de la app. `null` en una app sin interfaz.",
+           "nullable": true,
            "children": [
             {
              "type": "string",
@@ -6295,7 +6412,7 @@
         {
          "type": "object",
          "ref": "AppManifest",
-         "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos un lugar o una página.",
+         "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos una pieza: un lugar (una extensión o una página) o, con `appToken`, que usa la API sin una persona. Una app sin lugares es una app sin interfaz: no aparece dentro de Olibia y su paquete no trae código (`bundle` es `null`).",
          "children": [
           {
            "type": "integer",
@@ -6397,12 +6514,18 @@
           },
           {
            "type": "array de string",
-           "description": "Los alcances que pide. Recortan lo que la persona puede; nunca lo amplían. Uno desconocido rechaza la versión.",
+           "description": "Los alcances que pide. En un lugar de la app recortan lo que la persona puede y nunca lo amplían. Con `appToken`, son lo que el token de app puede hacer en el espacio. Uno desconocido rechaza la versión.",
            "constraints": [
             "hasta 40 elementos"
            ],
            "name": "scopes",
            "required": true
+          },
+          {
+           "type": "boolean",
+           "description": "La app usa la API sin que una persona la esté usando: desde su propio servidor, con las credenciales de la app (`getAppCredentials`) y un token de app. Exige al menos un alcance en `scopes`. Quien administra lo acepta al instalar. Con esto la app puede no tener ningún lugar.",
+           "default": "false",
+           "name": "appToken"
           },
           {
            "type": "object",
@@ -6646,7 +6769,8 @@
           },
           {
            "type": "object",
-           "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube.",
+           "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube. Es `null` en una app sin interfaz, que no tiene lugares ni página de ajustes.",
+           "nullable": true,
            "children": [
             {
              "type": "string",
@@ -7817,6 +7941,11 @@
                    "name": "egress"
                   },
                   {
+                   "type": "boolean",
+                   "description": "Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.",
+                   "name": "app_token"
+                  },
+                  {
                    "type": "string",
                    "description": "Quién aceptó.",
                    "name": "accepted_by"
@@ -8063,6 +8192,11 @@
           }
          ],
          "name": "egress"
+        },
+        {
+         "type": "boolean",
+         "description": "Se acepta que la app use la API sin que una persona la esté usando. Obligatorio en `true` si la versión declara `appToken`.",
+         "name": "app_token"
         }
        ],
        "name": "accept",
@@ -9075,6 +9209,11 @@
                    "description": "Hosts de salida de una app. Solo `https`, por prefijo, sin comodines ni direcciones privadas.",
                    "truncated": true,
                    "name": "egress"
+                  },
+                  {
+                   "type": "boolean",
+                   "description": "Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.",
+                   "name": "app_token"
                   },
                   {
                    "type": "string",
@@ -10290,6 +10429,11 @@
                    "name": "egress"
                   },
                   {
+                   "type": "boolean",
+                   "description": "Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.",
+                   "name": "app_token"
+                  },
+                  {
                    "type": "string",
                    "description": "Quién aceptó.",
                    "name": "accepted_by"
@@ -11424,6 +11568,11 @@
                    "name": "egress"
                   },
                   {
+                   "type": "boolean",
+                   "description": "Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.",
+                   "name": "app_token"
+                  },
+                  {
                    "type": "string",
                    "description": "Quién aceptó.",
                    "name": "accepted_by"
@@ -11684,6 +11833,11 @@
           }
          ],
          "name": "egress"
+        },
+        {
+         "type": "boolean",
+         "description": "Se acepta que la app use la API sin que una persona la esté usando. Obligatorio en `true` si la versión declara `appToken`.",
+         "name": "app_token"
         }
        ],
        "name": "accept",
@@ -12698,6 +12852,11 @@
                    "name": "egress"
                   },
                   {
+                   "type": "boolean",
+                   "description": "Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.",
+                   "name": "app_token"
+                  },
+                  {
                    "type": "string",
                    "description": "Quién aceptó.",
                    "name": "accepted_by"
@@ -13000,7 +13159,7 @@
       {
        "type": "object",
        "ref": "AppManifest",
-       "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos un lugar o una página.",
+       "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos una pieza: un lugar (una extensión o una página) o, con `appToken`, que usa la API sin una persona. Una app sin lugares es una app sin interfaz: no aparece dentro de Olibia y su paquete no trae código (`bundle` es `null`).",
        "children": [
         {
          "type": "integer",
@@ -13102,12 +13261,18 @@
         },
         {
          "type": "array de string",
-         "description": "Los alcances que pide. Recortan lo que la persona puede; nunca lo amplían. Uno desconocido rechaza la versión.",
+         "description": "Los alcances que pide. En un lugar de la app recortan lo que la persona puede y nunca lo amplían. Con `appToken`, son lo que el token de app puede hacer en el espacio. Uno desconocido rechaza la versión.",
          "constraints": [
           "hasta 40 elementos"
          ],
          "name": "scopes",
          "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "La app usa la API sin que una persona la esté usando: desde su propio servidor, con las credenciales de la app (`getAppCredentials`) y un token de app. Exige al menos un alcance en `scopes`. Quien administra lo acepta al instalar. Con esto la app puede no tener ningún lugar.",
+         "default": "false",
+         "name": "appToken"
         },
         {
          "type": "object",
@@ -13351,7 +13516,8 @@
         },
         {
          "type": "object",
-         "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube.",
+         "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube. Es `null` en una app sin interfaz, que no tiene lugares ni página de ajustes.",
+         "nullable": true,
          "children": [
           {
            "type": "string",
@@ -13439,7 +13605,7 @@
         },
         {
          "type": "object",
-         "description": "Una URL por paquete.",
+         "description": "Una URL por paquete. Sin `client` en una app sin interfaz, que no tiene código que subir.",
          "children": [
           {
            "type": "object",
@@ -13888,6 +14054,319 @@
          "open": true,
          "name": "values",
          "required": true
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "getAppCredentials",
+   "kind": "operation",
+   "method": "GET",
+   "path": "/v1/apps/{id}/credentials",
+   "summary": "Trae las credenciales de una app del SDK",
+   "description": "Devuelve las credenciales con que el servidor de una app pide su token de app: el identificador del cliente y el comienzo del secreto vigente. Con ellas la app llama a `POST /oauth/token` con `grant_type=client_credentials` y recibe un token que lleva solo los alcances aceptados al instalarla. Existen cuando la versión activa declara `appToken`; si no, responde `404`. El secreto nunca viaja acá.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": [],
+    "role": "El rol de quien llama tiene que poder administrar las llaves de API."
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": []
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl 'https://api.olibia.example/v1/apps/{id}/credentials' \\\n  -H 'Authorization: Bearer <sesión de la persona>'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"app_id\": \"6f1d3b59-a2c4-4e87-b5d0-8c3e7a9f1b42\",\n    \"client_id\": \"olb_app_9a1c3e57b4d648f0\",\n    \"secret_prefix\": \"olb_sec_4f2a\",\n    \"previous_secret_expires_at\": null,\n    \"rotated_at\": \"2026-12-03T15:04:05Z\",\n    \"last_used_at\": \"2026-12-05T09:12:44Z\"\n  }\n}"
+     }
+    ]
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "object",
+       "ref": "AppCredentials",
+       "description": "Las credenciales con que el servidor de una app pide su token de app. Existen cuando la versión activa de la app declara `appToken`. El secreto nunca viaja acá: se muestra una sola vez al generarlo (`rotateAppSecret`).",
+       "children": [
+        {
+         "type": "string",
+         "description": "La app.",
+         "format": "uuid",
+         "name": "app_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "El identificador del cliente. Es público.",
+         "name": "client_id",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "El comienzo del secreto, para reconocerlo. `null` mientras no se haya generado ninguno.",
+         "nullable": true,
+         "name": "secret_prefix",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Después de rotar el secreto: hasta cuándo sigue valiendo el anterior.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "previous_secret_expires_at",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se generó el secreto vigente.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "rotated_at"
+        },
+        {
+         "type": "string",
+         "description": "La última vez que la app pidió un token con estas credenciales.",
+         "format": "date-time",
+         "nullable": true,
+         "name": "last_used_at"
+        }
+       ],
+       "name": "data",
+       "required": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "rotateAppSecret",
+   "kind": "operation",
+   "method": "POST",
+   "path": "/v1/apps/{id}/credentials/secret",
+   "summary": "Genera o rota el secreto de una app del SDK",
+   "description": "Genera el secreto con que el servidor de una app pide su token de app. Se muestra una sola vez. La primera vez lo crea; después lo rota. Los tokens ya emitidos siguen sirviendo hasta vencer. El secreto anterior sigue valiendo el plazo que se elija (`expire_previous_in`; por defecto 24 horas) y con `cancel` se deshace una rotación en curso.",
+   "beta": false,
+   "auth": {
+    "mode": "session",
+    "alternatives": [],
+    "role": "El rol de quien llama tiene que poder administrar las llaves de API."
+   },
+   "parameters": {
+    "path": [
+     {
+      "name": "id",
+      "type": "string",
+      "required": true,
+      "description": "Id del recurso."
+     }
+    ],
+    "query": [],
+    "header": [
+     {
+      "name": "Idempotency-Key",
+      "type": "string",
+      "required": false,
+      "description": "Llave de idempotencia. Con el mismo cuerpo, la respuesta se repite por 24 horas sin volver a ejecutar; con otro cuerpo, responde `409 idempotency_conflict`.",
+      "example": "a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+     }
+    ]
+   },
+   "otherResponses": [],
+   "errors": [
+    {
+     "status": "401",
+     "code": "unauthorized",
+     "description": "Sin token, vencido o revocado."
+    },
+    {
+     "status": "403",
+     "code": "forbidden",
+     "description": "Sin permiso del rol o sin el alcance."
+    },
+    {
+     "status": "404",
+     "code": "not_found",
+     "description": "No existe, o existe fuera del alcance de quien llama."
+    },
+    {
+     "status": "409",
+     "description": "Choca con el estado actual: un `slug` repetido, un upsert con varias coincidencias, una etapa con registros (`stage_in_use`) o la misma `Idempotency-Key` con otro cuerpo (`idempotency_conflict`)."
+    },
+    {
+     "status": "429",
+     "code": "rate_limited",
+     "description": "Se pasó el límite."
+    }
+   ],
+   "examples": {
+    "request": [
+     {
+      "label": "curl",
+      "lang": "bash",
+      "code": "curl -X POST 'https://api.olibia.example/v1/apps/{id}/credentials/secret' \\\n  -H 'Authorization: Bearer <sesión de la persona>' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"expire_previous_in\": \"24h\"\n}'"
+     }
+    ],
+    "response": [
+     {
+      "label": "200",
+      "lang": "json",
+      "code": "{\n  \"data\": {\n    \"client_secret\": \"olb_sec_4f2a8c1e9b7d4a6f8e2c1b9d7a5f3e1c\"\n  }\n}"
+     }
+    ]
+   },
+   "requestBody": {
+    "required": false,
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "string",
+       "description": "Cuánto sigue valiendo el secreto anterior: `now` lo corta de inmediato, `24h` (por defecto) o `7d`.",
+       "enum": [
+        "now",
+        "24h",
+        "7d"
+       ],
+       "default": "24h",
+       "name": "expire_previous_in"
+      },
+      {
+       "type": "boolean",
+       "description": "Deshace una rotación en curso. El secreto nuevo deja de valer y el anterior sigue vigente.",
+       "default": "false",
+       "name": "cancel"
+      }
+     ]
+    }
+   },
+   "response": {
+    "status": "200",
+    "description": "Correcto. Al generar o rotar responde el secreto nuevo, que se muestra una sola vez. Con `cancel: true` responde las credenciales, sin secreto.",
+    "contentType": "application/json",
+    "schema": {
+     "type": "object",
+     "children": [
+      {
+       "type": "uno de",
+       "variants": [
+        {
+         "label": "OAuthClientSecret",
+         "node": {
+          "type": "object",
+          "ref": "OAuthClientSecret",
+          "children": [
+           {
+            "type": "string",
+            "description": "El secreto nuevo. Se muestra una sola vez.",
+            "name": "client_secret",
+            "required": true
+           }
+          ]
+         }
+        },
+        {
+         "label": "AppCredentials",
+         "node": {
+          "type": "object",
+          "ref": "AppCredentials",
+          "description": "Las credenciales con que el servidor de una app pide su token de app. Existen cuando la versión activa de la app declara `appToken`. El secreto nunca viaja acá: se muestra una sola vez al generarlo (`rotateAppSecret`).",
+          "children": [
+           {
+            "type": "string",
+            "description": "La app.",
+            "format": "uuid",
+            "name": "app_id",
+            "required": true
+           },
+           {
+            "type": "string",
+            "description": "El identificador del cliente. Es público.",
+            "name": "client_id",
+            "required": true
+           },
+           {
+            "type": "string",
+            "description": "El comienzo del secreto, para reconocerlo. `null` mientras no se haya generado ninguno.",
+            "nullable": true,
+            "name": "secret_prefix",
+            "required": true
+           },
+           {
+            "type": "string",
+            "description": "Después de rotar el secreto: hasta cuándo sigue valiendo el anterior.",
+            "format": "date-time",
+            "nullable": true,
+            "name": "previous_secret_expires_at",
+            "required": true
+           },
+           {
+            "type": "string",
+            "description": "Cuándo se generó el secreto vigente.",
+            "format": "date-time",
+            "nullable": true,
+            "name": "rotated_at"
+           },
+           {
+            "type": "string",
+            "description": "La última vez que la app pidió un token con estas credenciales.",
+            "format": "date-time",
+            "nullable": true,
+            "name": "last_used_at"
+           }
+          ]
+         }
         }
        ],
        "name": "data",

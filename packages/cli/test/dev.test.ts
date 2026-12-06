@@ -108,8 +108,8 @@ describe('dev server', () => {
     const clientResponse = await fetch(`${session.url}/client.js`);
     const client = new Uint8Array(await clientResponse.arrayBuffer());
     expect(clientResponse.headers.get('content-type')).toContain('text/javascript');
-    expect(createHash('sha256').update(client).digest('hex')).toBe(parsed.manifest.bundle.sha256);
-    expect(client.byteLength).toBe(parsed.manifest.bundle.bytes);
+    expect(createHash('sha256').update(client).digest('hex')).toBe(parsed.manifest.bundle?.sha256);
+    expect(client.byteLength).toBe(parsed.manifest.bundle?.bytes);
 
     const status = (await (await fetch(`${session.url}/status`)).json()) as Record<string, unknown>;
     expect(status).toMatchObject({ name: 'olibia-dev', slug: 'cobros', version: '1.2.0', ok: true, buildId: session.state().buildId });

@@ -1,7 +1,7 @@
 {
  "source": {
   "file": "openapi/olibia-v1.openapi.yaml",
-  "sha256": "6eb432e164f71a7d7325cba075883191c372a87d1eaa54f57637859d85c87ae7"
+  "sha256": "380abebc1ba38267ea5cfad752e28e2a38f89baf85f07e46a74f914f481408ee"
  },
  "info": {
   "title": "API de Olibia",
@@ -1935,6 +1935,18 @@
      "method": "PATCH",
      "path": "/v1/apps/{id}/settings",
      "summary": "Cambia los ajustes de una app en el espacio"
+    },
+    {
+     "id": "getAppCredentials",
+     "method": "GET",
+     "path": "/v1/apps/{id}/credentials",
+     "summary": "Trae las credenciales de una app del SDK"
+    },
+    {
+     "id": "rotateAppSecret",
+     "method": "POST",
+     "path": "/v1/apps/{id}/credentials/secret",
+     "summary": "Genera o rota el secreto de una app del SDK"
     },
     {
      "id": "listAppLogs",

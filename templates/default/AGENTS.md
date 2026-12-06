@@ -93,6 +93,9 @@ Imports:
   `https://host` o `https://host/prefijo`. Sin comodines y sin `localhost`.
 - `connections`: se declaran acá; el valor se carga en Olibia. En desarrollo
   va en `.env.local`, que no se sube al repositorio.
+- `appToken`: `true` solo si la app usa la API desde su propio servidor, sin
+  que una persona la esté usando. Exige al menos un alcance en `scopes`. Una
+  app con `appToken` puede no tener ninguna página ni extensión.
 
 ## Reglas de los textos
 
@@ -135,6 +138,6 @@ de la persona: un agente no puede hacerlo por ella.
 - Subir o publicar una versión (`olibia version create`). `build_app` genera
   el archivo `.olibia` y nunca lo sube: lo sube la persona en Olibia, en
   Configuración > Developers > SDK, o su CI.
-- Agregar alcances, hosts permitidos o conexiones: cambian lo que la app pide
-  a quien la instala.
+- Agregar alcances, hosts permitidos, conexiones o `appToken`: cambian lo que
+  la app pide a quien la instala.
 - Cambiar el `slug` de la app o el `id` de una extensión que ya existe.

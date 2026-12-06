@@ -1111,6 +1111,11 @@
                    "name": "egress"
                   },
                   {
+                   "type": "boolean",
+                   "description": "Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.",
+                   "name": "app_token"
+                  },
+                  {
                    "type": "string",
                    "description": "Quién aceptó.",
                    "name": "accepted_by"
@@ -2495,6 +2500,11 @@
                    "name": "egress"
                   },
                   {
+                   "type": "boolean",
+                   "description": "Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.",
+                   "name": "app_token"
+                  },
+                  {
                    "type": "string",
                    "description": "Quién aceptó.",
                    "name": "accepted_by"
@@ -3625,6 +3635,11 @@
                    "name": "egress"
                   },
                   {
+                   "type": "boolean",
+                   "description": "Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.",
+                   "name": "app_token"
+                  },
+                  {
                    "type": "string",
                    "description": "Quién aceptó.",
                    "name": "accepted_by"
@@ -4746,6 +4761,11 @@
                    "name": "egress"
                   },
                   {
+                   "type": "boolean",
+                   "description": "Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.",
+                   "name": "app_token"
+                  },
+                  {
                    "type": "string",
                    "description": "Quién aceptó.",
                    "name": "accepted_by"
@@ -5237,6 +5257,11 @@
           }
          ],
          "name": "egress"
+        },
+        {
+         "type": "boolean",
+         "description": "Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.",
+         "name": "app_token"
         },
         {
          "type": "string",
@@ -6259,6 +6284,11 @@
                    "description": "Hosts de salida de una app. Solo `https`, por prefijo, sin comodines ni direcciones privadas.",
                    "truncated": true,
                    "name": "egress"
+                  },
+                  {
+                   "type": "boolean",
+                   "description": "Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.",
+                   "name": "app_token"
                   },
                   {
                    "type": "string",
@@ -7495,6 +7525,11 @@
                    "name": "egress"
                   },
                   {
+                   "type": "boolean",
+                   "description": "Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.",
+                   "name": "app_token"
+                  },
+                  {
                    "type": "string",
                    "description": "Quién aceptó.",
                    "name": "accepted_by"
@@ -8687,6 +8722,11 @@
                    "name": "egress"
                   },
                   {
+                   "type": "boolean",
+                   "description": "Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.",
+                   "name": "app_token"
+                  },
+                  {
                    "type": "string",
                    "description": "Quién aceptó.",
                    "name": "accepted_by"
@@ -9820,6 +9860,11 @@
                    "name": "egress"
                   },
                   {
+                   "type": "boolean",
+                   "description": "Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.",
+                   "name": "app_token"
+                  },
+                  {
                    "type": "string",
                    "description": "Quién aceptó.",
                    "name": "accepted_by"
@@ -10161,6 +10206,11 @@
              {
               "type": "array de string",
               "name": "connections"
+             },
+             {
+              "type": "boolean",
+              "description": "La versión pide usar la API sin una persona y todavía nadie lo aceptó. Solo viaja en `true`.",
+              "name": "app_token"
              }
             ],
             "name": "adds"
@@ -10170,6 +10220,8 @@
             "children": [
              {
               "type": "object",
+              "description": "El código de la app. `null` en una app sin interfaz.",
+              "nullable": true,
               "children": [
                {
                 "type": "string",
@@ -10217,7 +10269,7 @@
            {
             "type": "object",
             "ref": "AppManifest",
-            "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos un lugar o una página.",
+            "description": "El manifiesto de una app del SDK. Lo genera la herramienta de línea de comandos del SDK, viaja dentro del paquete de la app y se guarda tal como llega, en camelCase. Todos sus valores son fijos, para listar los lugares y los permisos de la app sin ejecutar su código. Una app tiene que declarar al menos una pieza: un lugar (una extensión o una página) o, con `appToken`, que usa la API sin una persona. Una app sin lugares es una app sin interfaz: no aparece dentro de Olibia y su paquete no trae código (`bundle` es `null`).",
             "children": [
              {
               "type": "integer",
@@ -10319,12 +10371,18 @@
              },
              {
               "type": "array de string",
-              "description": "Los alcances que pide. Recortan lo que la persona puede; nunca lo amplían. Uno desconocido rechaza la versión.",
+              "description": "Los alcances que pide. En un lugar de la app recortan lo que la persona puede y nunca lo amplían. Con `appToken`, son lo que el token de app puede hacer en el espacio. Uno desconocido rechaza la versión.",
               "constraints": [
                "hasta 40 elementos"
               ],
               "name": "scopes",
               "required": true
+             },
+             {
+              "type": "boolean",
+              "description": "La app usa la API sin que una persona la esté usando: desde su propio servidor, con las credenciales de la app (`getAppCredentials`) y un token de app. Exige al menos un alcance en `scopes`. Quien administra lo acepta al instalar. Con esto la app puede no tener ningún lugar.",
+              "default": "false",
+              "name": "appToken"
              },
              {
               "type": "object",
@@ -10568,7 +10626,8 @@
              },
              {
               "type": "object",
-              "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube.",
+              "description": "El código de la app. El servidor compara la huella y el tamaño con lo que se sube. Es `null` en una app sin interfaz, que no tiene lugares ni página de ajustes.",
+              "nullable": true,
               "children": [
                {
                 "type": "string",
@@ -11748,6 +11807,11 @@
                    "name": "egress"
                   },
                   {
+                   "type": "boolean",
+                   "description": "Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.",
+                   "name": "app_token"
+                  },
+                  {
                    "type": "string",
                    "description": "Quién aceptó.",
                    "name": "accepted_by"
@@ -12282,7 +12346,7 @@
         },
         {
          "type": "array de ExtensionPlace",
-         "description": "Dónde aparece. Una app del SDK puede aparecer en varios lugares.",
+         "description": "Dónde aparece. Una app del SDK puede aparecer en varios lugares, o en ninguno si es una app sin interfaz, que usa solo la API.",
          "children": [
           {
            "type": "string",

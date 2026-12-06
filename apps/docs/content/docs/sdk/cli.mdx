@@ -156,7 +156,9 @@ Los problemas más comunes:
 | `server_missing_default_export` | Un archivo de servidor no exporta por defecto una función |
 | `react_in_bundle` | Una dependencia metió su propia copia de React en el paquete |
 | `bundle_too_large`, `package_too_large` | El código o el paquete pasan de su tope |
-| `app_has_no_surfaces` | La app no declara ningún lugar |
+| `app_has_no_surfaces` | La app no declara ningún lugar ni `appToken` |
+| `app_token_without_scopes` | La app declara `appToken` y no pide ningún alcance |
+| `invalid_app_token` | `appToken` no es `true` ni `false` |
 
 Y los avisos de diseño:
 

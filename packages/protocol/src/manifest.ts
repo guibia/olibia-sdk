@@ -102,6 +102,20 @@ const settingsSchema = z.strictObject({
   hasPage: z.boolean()
 });
 
+interface SurfaceCounts {
+  extensions: readonly unknown[];
+  pages: readonly unknown[];
+  settings: { hasPage: boolean } | null;
+}
+
+/** Si la app aparece en algún lugar de Olibia: una página o una extensión. */
+const hasSurfaces = (manifest: SurfaceCounts): boolean =>
+  manifest.extensions.length > 0 || manifest.pages.length > 0;
+
+/** Si la app tiene algo que pintar: un lugar o su página de ajustes. */
+const hasClientCode = (manifest: SurfaceCounts): boolean =>
+  hasSurfaces(manifest) || manifest.settings?.hasPage === true;
+
 export const manifestSchema = z
   .strictObject({
     manifestVersion: z.literal(MANIFEST_VERSION),
@@ -121,6 +135,13 @@ export const manifestSchema = z
     }),
     /** Los permisos que pide. Recortan lo que la persona puede; nunca lo amplían. */
     scopes: z.array(z.string().max(60).regex(SCOPE)).max(40),
+    /**
+     * La app usa la API sin que una persona la esté usando: desde su propio
+     * servidor, con sus credenciales y los alcances de `scopes`. Quien
+     * administra lo acepta al instalar. Con esto una app puede no tener
+     * ningún lugar dentro de Olibia.
+     */
+    appToken: z.boolean().optional(),
     /** A dónde puede salir la app. Olibia lo hace cumplir. */
     permittedHosts: z.strictObject({
       fetch: hostListSchema,
@@ -132,11 +153,14 @@ export const manifestSchema = z
     pages: z.array(pageSchema).max(20),
     settings: settingsSchema.nullable(),
     server: z.strictObject({ functions: z.array(z.string().max(200)).max(100) }).nullable(),
-    bundle: z.strictObject({
-      file: z.literal('client.js'),
-      sha256: z.string().regex(SHA256),
-      bytes: z.number().int().positive().max(LIMITS.clientBundleBytes)
-    })
+    /** El código del cliente. `null` en una app sin interfaz: no tiene qué pintar. */
+    bundle: z
+      .strictObject({
+        file: z.literal('client.js'),
+        sha256: z.string().regex(SHA256),
+        bytes: z.number().int().positive().max(LIMITS.clientBundleBytes)
+      })
+      .nullable()
   })
   .superRefine((manifest, context) => {
     const seen = new Set<string>();
@@ -175,8 +199,15 @@ export const manifestSchema = z
       }
       pages.add(page.slug);
     });
-    if (manifest.extensions.length === 0 && manifest.pages.length === 0) {
+    // Una app sin lugares solo vale si usa la API por su cuenta (`appToken`).
+    if (!hasSurfaces(manifest) && manifest.appToken !== true) {
       context.addIssue({ code: 'custom', message: 'app_has_no_surfaces', path: ['extensions'] });
+    }
+    if (manifest.appToken === true && manifest.scopes.length === 0) {
+      context.addIssue({ code: 'custom', message: 'app_token_without_scopes', path: ['scopes'] });
+    }
+    if (hasClientCode(manifest) && manifest.bundle === null) {
+      context.addIssue({ code: 'custom', message: 'bundle_missing', path: ['bundle'] });
     }
   });
 
@@ -228,6 +259,8 @@ export interface ManifestDiff {
   addedObjects: string[];
   addedSurfaces: string[];
   removedSurfaces: string[];
+  /** La versión empieza a usar la API sin una persona. */
+  addedAppToken: boolean;
 }
 
 const added = (before: readonly string[], after: readonly string[]): string[] =>
@@ -253,9 +286,17 @@ export const diffManifests = (before: AppManifest | null, after: AppManifest): M
   addedHosts: added(before ? hostsOf(before) : [], hostsOf(after)),
   addedObjects: added(before ? objectsOf(before) : [], objectsOf(after)),
   addedSurfaces: added(before ? surfacesOf(before) : [], surfacesOf(after)),
-  removedSurfaces: before ? added(surfacesOf(after), surfacesOf(before)) : []
+  removedSurfaces: before ? added(surfacesOf(after), surfacesOf(before)) : [],
+  addedAppToken: after.appToken === true && before?.appToken !== true
 });
 
 /** Si una versión nueva necesita que quien administra la apruebe de nuevo. */
 export const needsApproval = (diff: ManifestDiff): boolean =>
-  diff.addedScopes.length > 0 || diff.addedHosts.length > 0 || diff.addedObjects.length > 0;
+  diff.addedScopes.length > 0 ||
+  diff.addedHosts.length > 0 ||
+  diff.addedObjects.length > 0 ||
+  diff.addedAppToken;
+
+/** Una app sin interfaz: no aparece en Olibia y solo usa la API. */
+export const isHeadlessApp = (manifest: AppManifest): boolean =>
+  manifest.extensions.length === 0 && manifest.pages.length === 0;

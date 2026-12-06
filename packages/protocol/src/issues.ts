@@ -108,7 +108,10 @@ export const ISSUE_CODES = {
   too_many_pages: error('manifest', 'La app tiene más de 20 páginas.'),
   too_many_surfaces: error('manifest', 'La app tiene más de 50 lugares entre extensiones y páginas.'),
   too_many_server_functions: error('manifest', 'La app tiene más de 100 funciones de servidor.'),
-  app_has_no_surfaces: error('manifest', 'La app no tiene ninguna página ni extensión.'),
+  app_has_no_surfaces: error('manifest', 'La app no tiene ninguna página ni extensión, y tampoco declara `appToken` para usar la API por su cuenta.'),
+  app_token_without_scopes: error('manifest', 'La app declara `appToken` pero no pide ningún alcance: sin alcances no puede usar la API.'),
+  invalid_app_token: error('manifest', '`appToken` no es `true` ni `false`.'),
+  bundle_missing: error('manifest', 'La app tiene lugares o página de ajustes, pero el paquete no trae el código del cliente.'),
   manifest_not_json: error('manifest', '`manifest.json` no es un JSON válido.'),
   manifest_invalid: error('manifest', 'El manifiesto no pasa su esquema.'),
 

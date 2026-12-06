@@ -79,6 +79,8 @@ export interface Discovery {
 export interface DiscoveryOptions {
   /** Los íconos del catálogo. Con esto, un ícono que no existe es un error. */
   icons?: ReadonlySet<string>;
+  /** La app usa la API por su cuenta (`appToken`): puede no tener ningún lugar. */
+  appToken?: boolean;
 }
 
 /** Ids que la ficha ya usa para sus propias pestañas. */
@@ -673,13 +675,14 @@ export const discoverProject = (tsApi: TypeScript, root: string, options: Discov
     );
   }
   // Solo se avisa que la app está vacía si no hay otro error que lo explique.
-  if (extensions.length === 0 && pages.length === 0 && issues.length === 0) {
+  // Una app que usa la API por su cuenta (`appToken`) puede no tener lugares.
+  if (extensions.length === 0 && pages.length === 0 && issues.length === 0 && options.appToken !== true) {
     issues.push(
       issueOf(
         'app_has_no_surfaces',
         existsSync(join(root, SOURCE_DIR))
-          ? 'La app no tiene ninguna página ni extensión. Agrega una con `olibia add page <slug>` o `olibia add record-action <id>`.'
-          : 'No se encontró la carpeta `src/`. ¿Estás en la raíz de una app de Olibia?'
+          ? 'La app no tiene ninguna página ni extensión. Agrega una con `olibia add page <slug>` o `olibia add record-action <id>`. Si la app solo usa la API desde su servidor, declara `appToken: true` en `olibia.config.ts`.'
+          : 'No se encontró la carpeta `src/`. ¿Estás en la raíz de una app de Olibia? Una app que solo usa la API declara `appToken: true` en `olibia.config.ts`.'
       )
     );
   }

@@ -55,7 +55,10 @@ export const loadProject = async (rootDir: string): Promise<Project> => {
   const { config, issues: configIssues } = await loadConfig(root, typescript, { icons: sdk.icons, iconColors: sdk.iconColors });
   issues.push(...configIssues);
 
-  const discovery = discoverProject(typescript, root, { ...(sdk.icons ? { icons: sdk.icons } : {}) });
+  const discovery = discoverProject(typescript, root, {
+    ...(sdk.icons ? { icons: sdk.icons } : {}),
+    ...(config?.appToken ? { appToken: true } : {})
+  });
   issues.push(...discovery.issues);
 
   let slug: string | null = null;

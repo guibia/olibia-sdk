@@ -147,10 +147,20 @@ interface OlibiaConfig {
   scopes?: readonly Scope[];                       // `${string}:${string}`
   permittedHosts?: { fetch?: readonly string[]; images?: readonly string[]; links?: readonly string[] };
   connections?: readonly ConnectionConfig[];       // { key, label, kind: 'secret' | 'oauth2', scope: 'workspace' | 'user' }
+  appToken?: boolean;                              // la app usa la API sin una persona, desde su servidor
 }
 ```
 
 La versión de la app no va acá: sale del `package.json` del proyecto.
+
+**Una app sin interfaz.** Una app no está obligada a tener páginas ni
+extensiones. Con `appToken: true` y al menos un alcance en `scopes`, la app
+usa la API desde su propio servidor, con las credenciales de la app, y no
+aparece en ningún lugar de Olibia. `olibia build` genera su paquete solo con
+el manifiesto, sin código del cliente, y se sube igual que cualquier otra.
+Quien administra acepta, al instalarla, que la app lea y escriba sin que una
+persona la esté usando. Una app con lugares también puede declarar
+`appToken`.
 
 ### Errores
 

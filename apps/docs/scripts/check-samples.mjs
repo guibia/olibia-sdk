@@ -9,6 +9,8 @@
 // 1. `samples/` es una app de Olibia con las muestras que no salen ni de la
 //    plantilla ni de la app de ejemplo. Pasa `olibia validate` sin errores ni
 //    avisos: carpetas, tipos contra el SDK compilado y reglas de diseño.
+//    `samples/headless` es la muestra de una app sin interfaz, un proyecto
+//    aparte: se empaqueta y tiene que salir sin código del cliente.
 // 2. La muestra del backend de quien programa (`samples/backend`) pasa los
 //    tipos de Node.
 // 3. La app de las muestras se empaqueta y se pinta en el mismo runtime que
@@ -52,6 +54,24 @@ if (report) {
     problem(`samples/${issue.file ?? ''}${issue.line ? `:${issue.line}` : ''}: ${issue.message} (${issue.code})`);
   }
   if (report.issues.length === 0) say('las muestras pasan `olibia validate` sin errores ni avisos');
+}
+
+// La muestra de una app sin interfaz (`samples/headless`) es otro proyecto:
+// solo su configuración. Tiene que validar y empaquetarse sin código.
+const headlessRoot = join(samplesRoot, 'headless');
+const headlessBuild = olibia(['build', '--json'], headlessRoot);
+let headless = null;
+try {
+  headless = JSON.parse(headlessBuild.stdout);
+} catch {
+  problem(`\`olibia build\` de samples/headless no respondió JSON:\n${headlessBuild.stdout}${headlessBuild.stderr}`);
+}
+if (headless) {
+  for (const issue of headless.issues) problem(`samples/headless: ${issue.message} (${issue.code})`);
+  const manifest = headless.manifest;
+  const isHeadless = manifest?.appToken === true && manifest.bundle === null && manifest.extensions.length === 0 && manifest.pages.length === 0;
+  if (headless.ok && isHeadless) say('la muestra sin interfaz se empaqueta sin código del cliente');
+  else if (headless.issues.length === 0) problem('samples/headless ya no es una app sin interfaz: declara `appToken` y ningún lugar');
 }
 
 // ── 2. La muestra del backend pasa los tipos de Node ────────────────────────

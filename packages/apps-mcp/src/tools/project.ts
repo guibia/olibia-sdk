@@ -317,8 +317,9 @@ export const buildAppTool = defineTool({
         hosts: z.object({ fetch: z.array(z.string()), images: z.array(z.string()), links: z.array(z.string()) }),
         connections: z.array(z.object({ key: z.string(), label: z.string(), kind: z.string(), scope: z.string() })),
         server_functions: z.array(z.string()),
+        app_token: z.boolean(),
         code_bytes: z.number().int(),
-        code_sha256: z.string()
+        code_sha256: z.string().nullable()
       })
       .nullable(),
     issues: z.array(issueShape),
@@ -367,8 +368,10 @@ export const buildAppTool = defineTool({
       hosts: manifest.permittedHosts,
       connections: manifest.connections,
       server_functions: manifest.server?.functions ?? [],
-      code_bytes: manifest.bundle.bytes,
-      code_sha256: manifest.bundle.sha256
+      // Una app sin interfaz usa la API por su cuenta y no trae código del cliente.
+      app_token: manifest.appToken === true,
+      code_bytes: manifest.bundle?.bytes ?? 0,
+      code_sha256: manifest.bundle?.sha256 ?? null
     };
     const allHosts = [...manifest.permittedHosts.fetch, ...manifest.permittedHosts.images, ...manifest.permittedHosts.links];
     const next = `Cuéntale a la persona que el paquete está en \`${result.packagePath}\` y qué pide la app (lugares, permisos y hosts). ${UPLOAD_NOTE}`;
@@ -376,7 +379,10 @@ export const buildAppTool = defineTool({
     const text = [
       `Paquete listo: \`${result.packagePath}\` (${formatBytes(bytes)}).`,
       `${manifest.name} ${manifest.version}, con olibia ${manifest.sdk.version}.`,
-      `**Lugares**\n${places.map(place => `- ${place.kind} \`${place.id}\`: ${place.label}${place.objects ? ` (en ${place.objects.join(', ')})` : ''}`).join('\n')}`,
+      places.length > 0
+        ? `**Lugares**\n${places.map(place => `- ${place.kind} \`${place.id}\`: ${place.label}${place.objects ? ` (en ${place.objects.join(', ')})` : ''}`).join('\n')}`
+        : '**Lugares:** ninguno. La app no aparece dentro de Olibia.',
+      ...(manifest.appToken === true ? ['**Sin una persona:** la app usa la API desde su propio servidor, con sus credenciales.'] : []),
       `**Permisos:** ${manifest.scopes.length > 0 ? manifest.scopes.map(scope => `\`${scope}\``).join(', ') : 'ninguno'}.`,
       `**Hosts:** ${allHosts.length > 0 ? allHosts.map(host => `\`${host}\``).join(', ') : 'ninguno'}.`,
       ...(manifest.connections.length > 0 ? [`**Conexiones:** ${manifest.connections.map(connection => `${connection.label} (\`${connection.key}\`)`).join(', ')}.`] : []),

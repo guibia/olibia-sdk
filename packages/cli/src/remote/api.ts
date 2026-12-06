@@ -202,7 +202,8 @@ export interface UploadTarget {
 
 export interface CreatedVersion {
   version: VersionNumber;
-  uploads: { client: UploadTarget };
+  /** Sin `client` en una app sin interfaz: no hay código que subir. */
+  uploads: { client?: UploadTarget };
 }
 
 export interface RemoteVersion {
@@ -242,22 +243,29 @@ export const findApp = async (client: ApiClient, slug: string): Promise<RemoteAp
 export const findOrCreateApp = async (client: ApiClient, app: { slug: string; name: string }): Promise<RemoteApp> =>
   (await findApp(client, app.slug)) ?? client.post<RemoteApp>('/v1/apps', { kind: 'sdk', slug: app.slug, name: app.name });
 
-/** Los tres pasos de subir una versión: abrirla, subir el código y cerrarla. */
+/**
+ * Los tres pasos de subir una versión: abrirla, subir el código y cerrarla.
+ * Una app sin interfaz no tiene código del cliente (`client: null`): se abre
+ * y se cierra, sin subir nada.
+ */
 export const uploadVersion = async (
   client: ApiClient,
-  input: { appId: string; manifest: AppManifest; client: Uint8Array; bump: 'minor' | 'major' },
+  input: { appId: string; manifest: AppManifest; client: Uint8Array | null; bump: 'minor' | 'major' },
   fetchImpl: typeof fetch = fetch
 ): Promise<VersionNumber> => {
   const base = `/v1/apps/${encodeURIComponent(input.appId)}/versions`;
   const created = await client.post<CreatedVersion>(base, { manifest: input.manifest, bump: input.bump });
-  const upload = created.uploads.client;
-  const response = await fetchImpl(upload.url, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'text/javascript', ...upload.headers },
-    body: input.client
-  });
-  if (!response.ok) {
-    throw new CliError('upload_failed', `No se pudo subir el código de la app (el almacenamiento respondió ${response.status}).`);
+  if (input.client !== null) {
+    const upload = created.uploads.client;
+    if (!upload) throw new CliError('upload_failed', 'Olibia no dijo a dónde subir el código de la app.');
+    const response = await fetchImpl(upload.url, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'text/javascript', ...upload.headers },
+      body: input.client
+    });
+    if (!response.ok) {
+      throw new CliError('upload_failed', `No se pudo subir el código de la app (el almacenamiento respondió ${response.status}).`);
+    }
   }
   await client.post(`${base}/${versionLabel(created.version)}/complete`);
   return created.version;

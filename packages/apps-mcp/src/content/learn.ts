@@ -18,7 +18,7 @@ const ARCHITECTURE: readonly string[] = [
   'Olibia pinta. El código describe la pantalla con los componentes de `olibia/client` y Olibia la dibuja con su design system: no hay clases, colores ni tamaños.',
   'La app corre como quien la mira: lee y escribe con los permisos de esa persona. Los `scopes` de la configuración solo recortan lo que esa persona puede; nunca lo amplían.',
   'Una app aparece en lugares: páginas en el menú Apps, pestañas y widgets en la ficha de un registro, acciones de registro, masivas y de objeto, comandos del buscador y una página de ajustes.',
-  '`olibia.config.ts` lleva valores fijos: `slug`, `name`, `description`, `icon`, `scopes`, `permittedHosts` y `connections`. La versión de la app sale de `package.json`.',
+  '`olibia.config.ts` lleva valores fijos: `slug`, `name`, `description`, `icon`, `scopes`, `permittedHosts`, `connections` y `appToken`. La versión de la app sale de `package.json`. Una app no está obligada a tener interfaz: si solo usa la API desde su propio servidor, declara `appToken: true` con sus `scopes` y puede no tener ninguna página ni extensión.',
   'Los datos se leen con hooks (`useRecord`, `useRecords`, `useAggregate`, `useAsyncCache`) o con una consulta que corre Olibia (`recordsQuery` en `Table` y `List`, `aggregateQuery` en `Chart`). Se escribe con `updateRecord`, `createRecord` y `runAction`.',
   'Para hablar con otro sistema hay dos caminos: `fetch` de `olibia/client`, que es un pedido firmado a un host de `permittedHosts.fetch`, o una función de servidor en un archivo `*.server.ts`.',
   "Una función de servidor exporta por defecto una función asíncrona y solo cruza JSON. Su red y su entorno se importan: `import { fetch, process } from 'olibia/server'`. En una app subida todavía no corre (responde `server_functions_unavailable`); con `olibia dev` corre en la máquina de quien programa.",
@@ -66,6 +66,7 @@ const CONFIG_RULES: readonly string[] = [
   '`scopes`: solo los permisos que la app usa, con la forma `recurso:permiso` (por ejemplo `records:read`).',
   '`permittedHosts`: cada destino de `fetch`, de imágenes y de enlaces, como `https://host` o `https://host/prefijo`. Sin comodines y sin `localhost`.',
   '`connections`: `{ key, label, kind: "secret" | "oauth2", scope: "workspace" | "user" }`.',
+  '`appToken`: `true` si la app usa la API sin que una persona la esté usando. Exige al menos un alcance en `scopes`. Agregarlo cambia lo que la app pide a quien la instala: no se agrega sin que la persona lo pida.',
   'Agregar un alcance, un host o una conexión cambia lo que la app le pide a quien la instala: no lo hagas sin que la persona lo pida.'
 ];
 
