@@ -2,7 +2,7 @@
   "name": "olibia",
   "version": "0.1.0",
   "description": "SDK para construir apps en Olibia con React y TypeScript",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "bin": {

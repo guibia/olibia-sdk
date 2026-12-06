@@ -1,7 +1,7 @@
 # Olibia SDK
 
 Construye apps para Olibia con React y TypeScript. Una app aparece donde tu
-equipo trabaja: en el menú Apps, en la ficha de un registro, en sus acciones
+equipo trabaja: en la pantalla Apps, en la ficha de un registro, en sus acciones
 y en el buscador.
 
 > En construcción. Todavía no hay una versión publicada.
@@ -37,3 +37,7 @@ pnpm install
 pnpm build
 pnpm check
 ```
+
+## Licencia
+
+MIT. El texto completo está en [LICENSE](./LICENSE).

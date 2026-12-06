@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "SDK, CLI, MCP Olibia: Creador de Apps y documentación para construir apps en Olibia",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "packageManager": "pnpm@10.30.3",
   "engines": {
     "node": ">=20.19.0"

@@ -73,7 +73,7 @@ describe('the built package', () => {
       './package.json'
     ]);
     expect(manifest.publishConfig).toEqual({ access: 'public', provenance: true });
-    expect(manifest.license).toBe('UNLICENSED');
+    expect(manifest.license).toBe('MIT');
   });
 
   it('does not name anything that is not published', () => {

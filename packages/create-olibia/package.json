@@ -2,7 +2,7 @@
   "name": "create-olibia",
   "version": "0.1.0",
   "description": "Crea una app de Olibia: `npm create olibia@latest <slug>`",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "create-olibia": "./bin/create-olibia.js"
