@@ -7947,6 +7947,11 @@
                   },
                   {
                    "type": "string",
+                   "description": "El rol con el que actúa el token de app: el de quien aceptó que la app use la API sin una persona. Lo fija el servidor al aceptar y solo viaja con `app_token`.",
+                   "name": "app_token_role"
+                  },
+                  {
+                   "type": "string",
                    "description": "Quién aceptó.",
                    "name": "accepted_by"
                   },
@@ -9217,6 +9222,11 @@
                   },
                   {
                    "type": "string",
+                   "description": "El rol con el que actúa el token de app: el de quien aceptó que la app use la API sin una persona. Lo fija el servidor al aceptar y solo viaja con `app_token`.",
+                   "name": "app_token_role"
+                  },
+                  {
+                   "type": "string",
                    "description": "Quién aceptó.",
                    "name": "accepted_by"
                   },
@@ -10435,6 +10445,11 @@
                   },
                   {
                    "type": "string",
+                   "description": "El rol con el que actúa el token de app: el de quien aceptó que la app use la API sin una persona. Lo fija el servidor al aceptar y solo viaja con `app_token`.",
+                   "name": "app_token_role"
+                  },
+                  {
+                   "type": "string",
                    "description": "Quién aceptó.",
                    "name": "accepted_by"
                   },
@@ -11571,6 +11586,11 @@
                    "type": "boolean",
                    "description": "Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.",
                    "name": "app_token"
+                  },
+                  {
+                   "type": "string",
+                   "description": "El rol con el que actúa el token de app: el de quien aceptó que la app use la API sin una persona. Lo fija el servidor al aceptar y solo viaja con `app_token`.",
+                   "name": "app_token_role"
                   },
                   {
                    "type": "string",
@@ -12855,6 +12875,11 @@
                    "type": "boolean",
                    "description": "Se aceptó que la app use la API sin que una persona la esté usando. Solo viaja en `true`.",
                    "name": "app_token"
+                  },
+                  {
+                   "type": "string",
+                   "description": "El rol con el que actúa el token de app: el de quien aceptó que la app use la API sin una persona. Lo fija el servidor al aceptar y solo viaja con `app_token`.",
+                   "name": "app_token_role"
                   },
                   {
                    "type": "string",

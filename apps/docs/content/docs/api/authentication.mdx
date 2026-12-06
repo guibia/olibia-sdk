@@ -89,7 +89,7 @@ El parámetro `token_level` decide en nombre de quién actúa el token:
 
 ### Token de app [#token-de-app]
 
-El servidor de una app pide su token con credenciales de cliente, sin una persona. Ese token lleva solo los alcances que se aprobaron al instalar la app.
+El servidor de una app pide su token con credenciales de cliente, sin una persona. Ese token actúa con el rol de quien aprobó la app y lleva solo los alcances que se aprobaron al instalarla. Los alcances recortan lo que ese rol permite, nunca lo amplían.
 
 Las credenciales son las de la app: su identificador y un secreto que quien administra genera en Configuración › Developers › SDK, en la pestaña «Credenciales» de la app. Existen cuando la app declara `appToken` en su configuración. Lee [Una app sin interfaz](/sdk/project-structure#sin-interfaz).
 
@@ -102,6 +102,7 @@ curl -X POST 'https://api.olibia.example/oauth/token' \
 
 - El token dura 1 hora y no trae token de refresco: al vencer, el servidor pide otro.
 - Lo que escribe queda con la app como autor.
+- Se guarda el rol, no la persona: si quien aprobó la app deja el espacio, el token sigue con ese rol. Si el rol se borra, la API responde `403` con `reason: role_missing` hasta que alguien que administra apruebe de nuevo.
 - Deja de servir cuando la app se suspende o se desinstala.
 
 Si una versión nueva de la app pide más alcances, quien administra vuelve a aprobar. Si pide menos, el cambio aplica de inmediato.
