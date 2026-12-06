@@ -1,7 +1,15 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
-import { PROTOCOL_VERSION, parseAppMessage, parseHostMessage } from '@olibia-internal/protocol';
+import {
+  PROTOCOL_VERSION,
+  ROOT_CONTAINER,
+  parseAppMessage,
+  parseHostMessage,
+  type NodeId,
+  type SnapshotNode,
+  type TreeOp
+} from '@olibia-internal/protocol';
 import { Badge, Button, Chart, Section, Stack, Table, Typography } from './client/components';
 import { aggregateQuery, recordsQuery } from './client/helpers';
 import type { DialogProps } from './client/ui';
@@ -95,6 +103,71 @@ const app = {
 
 const record = { object: 'company', recordId: 'rec_1' };
 
+interface Session {
+  messages: { from: 'app' | 'host'; message: unknown }[];
+}
+
+interface Envelope {
+  m?: string;
+  p?: { root?: string; ops?: TreeOp[]; nodes?: SnapshotNode[]; node?: NodeId };
+}
+
+/** Every node id of the session (commits, snapshots and dispatched events), passed through `idOf`. */
+const mapNodeIds = (session: Session, idOf: (root: string, id: NodeId) => NodeId): Session => {
+  const opOf = (root: string, op: TreeOp): TreeOp => {
+    switch (op[0]) {
+      case 'c':
+        return ['c', idOf(root, op[1]), op[2], op[3], op[4]];
+      case 'u':
+        return ['u', idOf(root, op[1]), op[2], op[3], op[4]];
+      case 'a':
+        return ['a', idOf(root, op[1]), idOf(root, op[2])];
+      case 'r':
+        return ['r', idOf(root, op[1]), idOf(root, op[2])];
+      case 'i':
+        return ['i', idOf(root, op[1]), idOf(root, op[2]), idOf(root, op[3])];
+    }
+  };
+  const nodeOf = (root: string, node: SnapshotNode): SnapshotNode => ({
+    ...node,
+    id: idOf(root, node.id),
+    children: node.children.map(child => nodeOf(root, child))
+  });
+  const messageOf = (message: unknown): unknown => {
+    const { m, p } = message as Envelope;
+    const root = p?.root;
+    if (!p || root === undefined) return message;
+    const withPayload = (changes: object): unknown => ({ ...(message as object), p: { ...p, ...changes } });
+    if (m === 'tree.commit' && p.ops) return withPayload({ ops: p.ops.map(op => opOf(root, op)) });
+    if (m === 'tree.snapshot' && p.nodes) return withPayload({ nodes: p.nodes.map(node => nodeOf(root, node)) });
+    if (m === 'event.dispatch' && p.node !== undefined) return withPayload({ node: idOf(root, p.node) });
+    return message;
+  };
+  return { ...session, messages: session.messages.map(entry => ({ ...entry, message: messageOf(entry.message) })) };
+};
+
+/**
+ * Node ids, renumbered per root in order of first appearance. React may throw
+ * away a render that already created nodes (a suspended tree is prerendered and
+ * a ping restarts it), so on a slower machine the same session can skip ids.
+ * Everything else, the tree included, still has to match exactly.
+ */
+const withCanonicalNodeIds = (session: Session): Session => {
+  const byRoot = new Map<string, Map<NodeId, NodeId>>();
+  return mapNodeIds(session, (root, id) => {
+    if (id === ROOT_CONTAINER) return id;
+    const ids = byRoot.get(root) ?? new Map<NodeId, NodeId>();
+    byRoot.set(root, ids);
+    const known = ids.get(id);
+    if (known !== undefined) return known;
+    const next = ids.size + 1;
+    ids.set(id, next);
+    return next;
+  });
+};
+
+const readFixture = (): Session => JSON.parse(readFileSync(FIXTURE, 'utf8')) as Session;
+
 describe('sample session', () => {
   it('matches the recorded messages, and every message is valid for the protocol', async () => {
     const host = await startHost({
@@ -166,6 +239,17 @@ describe('sample session', () => {
     const recorded = `${JSON.stringify(session, null, 2)}\n`;
     if (process.env.UPDATE_FIXTURES === '1' || !existsSync(FIXTURE)) writeFileSync(FIXTURE, recorded);
 
-    expect(JSON.parse(recorded)).toEqual(JSON.parse(readFileSync(FIXTURE, 'utf8')));
+    expect(withCanonicalNodeIds(JSON.parse(recorded) as Session)).toEqual(withCanonicalNodeIds(readFixture()));
+  });
+
+  it('ignores gaps in node ids, and nothing else', () => {
+    const fixture = readFixture();
+    // What CI once recorded: a discarded render took ids 2 to 4, so the same nodes came three ids later.
+    const shifted = mapNodeIds(fixture, (_root, id) => (id < 2 ? id : id + 3));
+    expect(shifted).not.toEqual(fixture);
+    expect(withCanonicalNodeIds(shifted)).toEqual(withCanonicalNodeIds(fixture));
+
+    const changed = JSON.parse(JSON.stringify(fixture).replace('Counted 1 times', 'Counted 9 times')) as Session;
+    expect(withCanonicalNodeIds(changed)).not.toEqual(withCanonicalNodeIds(fixture));
   });
 });
