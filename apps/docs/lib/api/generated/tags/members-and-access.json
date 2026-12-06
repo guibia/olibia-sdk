@@ -181,7 +181,7 @@
      {
       "label": "200",
       "lang": "json",
-      "code": "{\n  \"data\": {\n    \"actor\": {\n      \"kind\": \"person\",\n      \"user_id\": \"u_8f2k1\",\n      \"role\": \"Ventas\",\n      \"team_ids\": [\n        \"c8e2a6b4-7d19-4f30-9a5c-3b1e8d4f6a72\"\n      ]\n    },\n    \"token_level\": \"user\",\n    \"scopes\": [\n      \"records:read\",\n      \"records:write\"\n    ],\n    \"objects\": {\n      \"deal\": {\n        \"view\": \"team\",\n        \"create\": \"own\",\n        \"edit\": \"own\",\n        \"delete\": \"none\",\n        \"configure\": false\n      },\n      \"company\": {\n        \"view\": \"all\",\n        \"create\": \"all\",\n        \"edit\": \"team\",\n        \"delete\": \"none\",\n        \"configure\": false\n      }\n    },\n    \"apps\": {\n      \"use\": true,\n      \"create\": true,\n      \"publish\": false,\n      \"manage\": false\n    }\n  }\n}"
+      "code": "{\n  \"data\": {\n    \"actor\": {\n      \"kind\": \"person\",\n      \"user_id\": \"u_8f2k1\",\n      \"role\": \"Ventas\",\n      \"team_ids\": [\n        \"c8e2a6b4-7d19-4f30-9a5c-3b1e8d4f6a72\"\n      ]\n    },\n    \"token_level\": \"user\",\n    \"scopes\": [\n      \"records:read\",\n      \"records:write\"\n    ],\n    \"objects\": {\n      \"deal\": {\n        \"view\": \"team\",\n        \"create\": \"own\",\n        \"edit\": \"own\",\n        \"delete\": \"none\",\n        \"configure\": false\n      },\n      \"company\": {\n        \"view\": \"all\",\n        \"create\": \"all\",\n        \"edit\": \"team\",\n        \"delete\": \"none\",\n        \"configure\": false\n      }\n    },\n    \"apps\": {\n      \"use\": true,\n      \"create\": true,\n      \"publish\": false,\n      \"approve\": false,\n      \"manage\": false\n    }\n  }\n}"
      }
     ]
    },
@@ -330,19 +330,25 @@
           },
           {
            "type": "boolean",
-           "description": "`apps:create`.",
+           "description": "`apps:create`: crea apps con Oli y sube apps del SDK. Sale de `creators` en `GET /v1/workspace/app-permissions`.",
            "name": "create",
            "required": true
           },
           {
            "type": "boolean",
-           "description": "`apps:publish`.",
+           "description": "`apps:publish`: publica sus propias apps sin esperar aprobación. Sale de `publishers`.",
            "name": "publish",
            "required": true
           },
           {
            "type": "boolean",
-           "description": "`apps:manage`.",
+           "description": "`apps:approve`: aprueba, rechaza y publica las versiones de cualquiera. Sale de `approvers`.",
+           "name": "approve",
+           "required": true
+          },
+          {
+           "type": "boolean",
+           "description": "`apps:manage`: administra las apps. Con él, las otras cuatro son `true`.",
            "name": "manage",
            "required": true
           }

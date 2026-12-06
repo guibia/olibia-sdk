@@ -1,7 +1,7 @@
 # olibia
 
 El SDK para construir apps en Olibia con React y TypeScript. Una app aparece
-donde tu equipo trabaja: en el menú Apps, en la ficha de un registro, en sus
+donde tu equipo trabaja: en la pantalla Apps, en la ficha de un registro, en sus
 acciones y en el buscador.
 
 ## Empezar
@@ -22,7 +22,7 @@ Una app es una carpeta. Cada archivo dice dónde aparece:
 
 ```text
 olibia.config.ts                       permisos, destinos permitidos y conexiones
-src/app/pages/<slug>/page.tsx          una página en el menú Apps
+src/app/pages/<slug>/page.tsx          una página en la pantalla Apps
 src/app/extensions/<carpeta>/extension.tsx
                                        una pestaña, un widget o una acción
 src/app/settings/                      los ajustes de la app

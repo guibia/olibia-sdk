@@ -1,14 +1,14 @@
 {
   "source": {
-    "sha256": "f692202e4adc192e8927ca4592305b7e81636f6bf022bbc5652bd608a7b3f065"
+    "sha256": "55e7d38be3751755bc74eb1d450ffaaba9b5b8a2e106f44f9575e3666ffb3123"
   },
   "copy": {
     "file": "olibia-v1.openapi.yaml",
-    "sha256": "625bd4c202c820fdf22110f97fea41aefd3a95000ccab7681a25a04f6773f24b"
+    "sha256": "18b2aabc67bab369e40cbe3bbaf9d79035d3b1909ac8c24ff8f769206e1490ea"
   },
   "removed": {
-    "ticketKeys": 406,
-    "internalNoteKeys": 49,
+    "ticketKeys": 405,
+    "internalNoteKeys": 50,
     "comments": 1,
     "sentences": {
       "nota de migración": 1

@@ -11,7 +11,8 @@ const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 const ROLE_PERMISSIONS = {
   'apps:use': 'abrir apps publicadas',
   'apps:create': 'crear apps',
-  'apps:publish': 'publicar apps',
+  'apps:publish': 'publicar sus propias apps sin aprobación',
+  'apps:approve': 'aprobar y publicar las apps de cualquiera',
   'apps:manage': 'administrar las apps del espacio',
   'apps:develop': 'desarrollar apps del SDK',
   'apps:logs': 'ver los registros de una app',

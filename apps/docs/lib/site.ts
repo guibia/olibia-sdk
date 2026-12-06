@@ -198,11 +198,13 @@ export function getSpace(key: SpaceKey): Space {
 }
 
 /**
- * El último enlace del pie. La dirección se cambia sin tocar el código con
- * `NEXT_PUBLIC_SUPPORT_URL` (un formulario, una página o un `mailto:`).
+ * El último enlace del pie. Por defecto, los issues del repo del SDK: es un
+ * canal público y atendido para quien construye. La dirección se cambia sin
+ * tocar el código con `NEXT_PUBLIC_SUPPORT_URL` (un formulario, una página o
+ * un `mailto:`).
  */
 export const supportLink = {
-  title: 'Contactar a soporte',
-  href: process.env.NEXT_PUBLIC_SUPPORT_URL ?? 'mailto:soporte@bia.app',
+  title: 'Pedir ayuda',
+  href: process.env.NEXT_PUBLIC_SUPPORT_URL ?? 'https://github.com/guibia/olibia-sdk/issues',
   icon: 'support',
 } as const satisfies { title: string; href: string; icon: IconName };

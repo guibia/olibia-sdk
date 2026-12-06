@@ -1,7 +1,7 @@
 import { Extensions } from 'olibia';
 import { Destinations, Section, Stats, Table, navigate, recordsQuery, useAggregate } from 'olibia/client';
 
-// Una página de la app: aparece en el menú Apps. Su dirección termina con el
+// Una página de la app: aparece en la pantalla Apps. Su dirección termina con el
 // nombre de esta carpeta.
 const Page = () => {
   // Un conteo que pide la app. El lugar muestra la carga mientras llega.

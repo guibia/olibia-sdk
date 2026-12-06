@@ -108,11 +108,22 @@ Una app nunca lleva una dirección a la que llamar. Para hablar con un sistema t
 | Consultas | 8 en pantalla completa y en pestaña, 2 en un widget |
 | Filas por consulta | 100, y 20 en un widget |
 
+## Mientras la armas: la revisión
+
+Oli revisa la app en cada cambio con las mismas reglas que corren al publicar. En la barra del constructor ves el resultado: **Todo bien**, cuántas **observaciones** tiene o cuántos **problemas**. Al abrirla, cada chequeo dice qué encontró y en qué pieza, y **Arreglar con Oli** le pide que lo corrija.
+
+| Chequeo | Qué mira | Si falla |
+| --- | --- | --- |
+| La app está bien armada | Que la definición esté completa y cada parte apunte a algo que existe | No deja publicar |
+| Usa componentes de Olibia donde van | Componentes y propiedades del catálogo, y campos, relaciones y acciones del espacio | No deja publicar |
+| No lleva a sitios inseguros | Que todo enlace a otro sitio sea `https` | No deja publicar |
+| Sigue las reglas de diseño | Textos en mayúsculas, acciones que no dicen qué hacen, ayudas largas, nombres internos a la vista | Solo avisa |
+
 ## Publicar
 
-Mientras la armas, la app es un borrador tuyo. Publicar crea una versión que ya no cambia.
+Mientras la armas, la app es un borrador tuyo. Publicar crea una versión que ya no cambia, y antes de confirmar ves **qué cambia** frente a la versión publicada: qué objetos empieza a leer o a editar, qué acciones ejecuta y a qué sitios lleva.
 
-Para publicar necesitas poder gestionar la configuración del objeto, o del espacio si la app es de pantalla completa. Sin ese permiso, puedes pedir la publicación desde el constructor.
+Publica quien administra el espacio (o la configuración del objeto, en una pestaña o un widget), quien está en **Quién aprueba** y, con sus propias apps, quien está en **Quién publica sin aprobación**. Las dos listas se cambian en **Configuración > Developers > Apps**. Sin ese permiso, **pides la aprobación** desde el constructor: quien aprueba revisa la versión y la acepta o la rechaza con un motivo. Según cómo esté configurado el espacio, una versión que no hace nada nuevo frente a la publicada puede quedar aprobada sola. La primera versión de una app siempre espera aprobación.
 
 Al publicar eliges quién puede usar la app:
 
@@ -122,11 +133,21 @@ Al publicar eliges quién puede usar la app:
 
 En una app ya publicada, **Permisos** cambia ese acceso sin publicar otra versión.
 
-Antes de publicar, Olibia valida la app. Solo los errores impiden publicarla, como una columna que no existe. Las advertencias de diseño no.
-
 <Note>
 El acceso decide quién ve la app. Qué datos ve adentro lo decide el rol de cada persona.
 </Note>
+
+## Versiones
+
+**Versiones**, en la barra del constructor o en el menú de la app, muestra cada versión con su estado, quién hizo cada paso, qué cambia y su revisión. Es el mismo ciclo de una [app con código](/sdk/publish/versions):
+
+- **Aprobar o rechazar** una versión que espera, con un motivo si la rechazas.
+- **Probar con un grupo**: una versión aprobada la ven solo las personas, equipos o roles que elijas, con la insignia «Versión de prueba», en todos los lugares de la app. Los demás siguen viendo la publicada.
+- **Publicar** una versión aprobada.
+- **Volver atrás** a una versión anterior, al instante.
+- **Copiar al borrador** una versión, para seguir trabajando desde ella.
+
+Un borrador nunca llega a la ficha ni al menú de los demás.
 
 ## Preguntas frecuentes
 
@@ -146,7 +167,7 @@ No. La ubicación se elige al crearla y no cambia.
 
 <Question title="¿Cómo vuelvo a una versión anterior?">
 
-Restaura esa versión. Se copia al borrador, y la versión publicada sigue igual hasta que publiques de nuevo.
+Si administras la app, abre **Versiones** y usa **Volver a esta versión**: el cambio es inmediato para todo el espacio. Si solo quieres partir de ella, **Copiar al borrador** la trae al constructor y la versión publicada sigue igual hasta que publiques de nuevo.
 
 </Question>
 

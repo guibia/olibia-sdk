@@ -128,7 +128,7 @@ export type ActionExtension =
   | ObjectActionExtension
   | CommandExtension;
 
-/** Una página de la app: aparece en el menú Apps. Su slug es el nombre de su carpeta. */
+/** Una página de la app: aparece en la pantalla Apps. Su slug es el nombre de su carpeta. */
 export interface PageDefinition {
   /** El nombre que ve la persona en el menú y en el encabezado. */
   name: string;

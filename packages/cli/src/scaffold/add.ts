@@ -51,7 +51,7 @@ const KIND_SUMMARY: Readonly<Record<AddKind, string>> = {
   'record-tab': 'una pestaña en la ficha',
   'object-action': 'una acción sobre un objeto entero, en el buscador',
   command: 'un comando general del buscador',
-  page: 'una página en el menú Apps',
+  page: 'una página en la pantalla Apps',
   settings: 'los ajustes de la app, por espacio'
 };
 

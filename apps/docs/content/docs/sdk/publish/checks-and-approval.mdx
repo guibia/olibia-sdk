@@ -1,6 +1,6 @@
 ---
 title: Chequeos y aprobación
-description: Toda versión que se sube pasa por una revisión automática y, según la política del espacio, espera la aprobación de quien administra antes de publicarse.
+description: Toda versión que se sube pasa por una revisión automática y, según cómo esté configurado el espacio, espera una aprobación antes de publicarse.
 short: La revisión de cada versión y quién la aprueba
 ---
 
@@ -13,9 +13,9 @@ Las apps con código todavía no están abiertas para todos los espacios. Esta p
 Una app es código de alguien más corriendo dentro del CRM. Por eso una versión no llega al equipo apenas se sube: pasa por dos filtros.
 
 - **La revisión automática.** Olibia comprueba que el paquete esté completo, que la app inicie y que use solo lo que puede usar.
-- **La aprobación.** Quien administra el espacio mira qué pide la versión y la acepta o la rechaza.
+- **La aprobación.** Alguien que puede aprobar apps mira qué pide la versión y la acepta o la rechaza.
 
-Una corrección que no pide nada nuevo puede pasar sin esperar a nadie. Eso lo decide la política del espacio.
+Una corrección que no pide nada nuevo puede pasar sin esperar a nadie, y hay personas que publican sus apps sin aprobación. Eso lo decide quien administra el espacio.
 
 ## Los estados de una versión [#estados]
 
@@ -27,7 +27,7 @@ Una corrección que no pide nada nuevo puede pasar sin esperar a nadie. Eso lo d
 | **Espera aprobación** | Los chequeos pasaron y la política pide que alguien la mire | Se aprueba o se rechaza |
 | **Aprobada** | Lista para probar o publicar | Se publica |
 | **Publicada** | Es la versión que usa el espacio | Otra la reemplaza |
-| **Rechazada** | Quien administra la rechazó, con un motivo | Se sube otra versión |
+| **Rechazada** | Quien aprueba la rechazó, con un motivo | Se sube otra versión |
 | **Anterior** | Fue la publicada y otra la reemplazó | Se puede volver a ella |
 
 Una versión no se edita. Para cambiar algo se sube otra.
@@ -83,25 +83,33 @@ Si solo cambia el código, lo dice: no pide nada nuevo ni agrega lugares. Ese re
 
 ## La aprobación [#aprobacion]
 
-### La política del espacio
+### Quién construye apps
 
-En **Configuración > Developers > SDK**, **Aprobación de versiones** decide cuándo una versión nueva espera la mirada de quien administra:
+En **Configuración > Developers > Apps**, **Quién construye apps** decide, para las apps con código y para las que se arman con Oli:
 
-| Política | Qué hace |
-| --- | --- |
-| **Solo cuando pide más** | Una versión que agrega permisos, sitios u objetos espera aprobación. Las demás quedan aprobadas al subirlas. Es la recomendada, y la que viene por defecto |
-| **Siempre** | Toda versión espera aprobación, aunque no pida nada nuevo |
+| Pregunta | Opciones | Por defecto |
+| --- | --- | --- |
+| **Quién crea apps** | Solo quien administra, todas las personas o solo algunas (roles, equipos o personas) | Todas las personas |
+| **Quién publica sin aprobación** | Solo quien administra, todos los que crean apps o solo algunos | Solo quien administra |
+| **Quién aprueba** | Solo quien administra, o quien administra y algunos aprobadores | Solo quien administra |
+| **Cuándo se pide aprobación** | Solo cuando la versión pide algo nuevo, o siempre | Solo cuando pide algo nuevo |
+
+Quien administra el espacio siempre crea, publica y aprueba. Quien publica sin aprobación lo hace con sus propias apps: una versión de la app de otra persona espera igual.
+
+Con **Solo cuando pide más**, una versión que agrega permisos, sitios u objetos espera aprobación, y las demás quedan aprobadas al subirlas. Con **Siempre**, toda versión espera, aunque no pida nada nuevo.
+
+**Una excepción, siempre:** una versión que pide usar la API sin una persona, o llegar a sitios que nadie aceptó todavía, la aprueba solo quien administra el espacio, la suba quien la suba.
 
 ### Aprobar y rechazar
 
-Aprueba y rechaza quien administra el espacio.
+Aprueba y rechaza quien administra el espacio y quien está en **Quién aprueba**. Quien puede aprobar una versión la aprueba al subirla: no espera a nadie.
 
 - **Aprobar** es aceptar lo que la versión pide. No hay dos pantallas: aceptar los permisos nuevos y aprobar la versión son el mismo paso.
 - **Rechazar** exige un motivo, que lee quien subió la versión. Una versión rechazada no se puede publicar.
 
 Las dos quedan con su autor y su fecha.
 
-Si subes una versión y no puedes aprobarla, queda en **Espera aprobación**. Con **Pedir aprobación**, Olibia le avisa a quien administra.
+Si subes una versión y no puedes aprobarla, queda en **Espera aprobación**. Con **Pedir aprobación**, Olibia le avisa a quien puede aprobarla.
 
 ## Probar antes de publicar [#probar]
 

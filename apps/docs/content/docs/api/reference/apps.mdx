@@ -6,7 +6,7 @@ reference: "apps"
 
 {/* Generado por `pnpm --filter docs gen:api` a partir de openapi/olibia-v1.openapi.yaml. No lo edites a mano. */}
 
-Sus borradores, su publicación, sus versiones, el constructor con Oli y el token con el que una app actúa como quien la usa. Y el inventario de todo lo que el espacio agregó.
+Sus borradores, su ciclo de publicación (versiones, chequeos, aprobación, prueba con un grupo y volver atrás, el mismo para todas las clases), el constructor con Oli y el token con el que una app actúa como quien la usa. Y el inventario de todo lo que el espacio agregó.
 
 <ApiOperation id="listApps">
 
@@ -17,12 +17,6 @@ Sus borradores, su publicación, sus versiones, el constructor con Oli y el toke
 <ApiOperation id="createApp">
 
 ## Crea una app [#createApp]
-
-</ApiOperation>
-
-<ApiOperation id="reorderApps">
-
-## Reordena las apps del menú Apps [#reorderApps]
 
 </ApiOperation>
 
@@ -58,7 +52,7 @@ Sus borradores, su publicación, sus versiones, el constructor con Oli y el toke
 
 <ApiOperation id="requestAppPublish">
 
-## Pide la publicación de una app a quien administra [#requestAppPublish]
+## Manda el borrador de una app nativa como versión [#requestAppPublish]
 
 </ApiOperation>
 
@@ -83,6 +77,60 @@ Sus borradores, su publicación, sus versiones, el constructor con Oli y el toke
 <ApiOperation id="createAppSessionToken">
 
 ## Emite el token corto de la persona para una app [#createAppSessionToken]
+
+</ApiOperation>
+
+<ApiOperation id="getAppVersionChecks">
+
+## Trae los chequeos automáticos de una versión [#getAppVersionChecks]
+
+</ApiOperation>
+
+<ApiOperation id="approveAppVersion">
+
+## Aprueba una versión [#approveAppVersion]
+
+</ApiOperation>
+
+<ApiOperation id="rejectAppVersion">
+
+## Rechaza una versión [#rejectAppVersion]
+
+</ApiOperation>
+
+<ApiOperation id="previewAppVersion">
+
+## Abre una versión aprobada solo para unas personas o equipos [#previewAppVersion]
+
+</ApiOperation>
+
+<ApiOperation id="closeAppVersionPreview">
+
+## Cierra la prueba de una versión [#closeAppVersionPreview]
+
+</ApiOperation>
+
+<ApiOperation id="publishAppVersion">
+
+## Vuelve activa una versión aprobada [#publishAppVersion]
+
+</ApiOperation>
+
+<ApiOperation id="rollbackApp">
+
+## Activa una versión anterior de una app [#rollbackApp]
+
+</ApiOperation>
+
+<ApiOperation id="getAppPermissions">
+
+## Trae quién construye apps en el espacio [#getAppPermissions]
+
+</ApiOperation>
+
+<ApiOperation id="updateAppPermissions">
+
+## Cambia quién construye apps en el espacio [#updateAppPermissions]
 
 </ApiOperation>
 

@@ -13,7 +13,7 @@ import {
   useAsyncCache
 } from 'olibia/client';
 
-// La página de la app: aparece en el menú Apps. Se lee de arriba hacia abajo:
+// La página de la app: aparece en la pantalla Apps. Se lee de arriba hacia abajo:
 // las cifras, la gráfica que las explica y la tabla con el detalle.
 const Page = () => {
   // Tres cifras que pide la app. Con `useAsyncCache` cargan a la vez.

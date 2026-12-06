@@ -17,7 +17,7 @@ const ARCHITECTURE: readonly string[] = [
   'La app corre dentro de Olibia, en un Worker aislado: no tiene DOM, CSS, red ni almacenamiento del navegador.',
   'Olibia pinta. El código describe la pantalla con los componentes de `olibia/client` y Olibia la dibuja con su design system: no hay clases, colores ni tamaños.',
   'La app corre como quien la mira: lee y escribe con los permisos de esa persona. Los `scopes` de la configuración solo recortan lo que esa persona puede; nunca lo amplían.',
-  'Una app aparece en lugares: páginas en el menú Apps, pestañas y widgets en la ficha de un registro, acciones de registro, masivas y de objeto, comandos del buscador y una página de ajustes.',
+  'Una app aparece en lugares: páginas en la pantalla Apps, pestañas y widgets en la ficha de un registro, acciones de registro, masivas y de objeto, comandos del buscador y una página de ajustes.',
   '`olibia.config.ts` lleva valores fijos: `slug`, `name`, `description`, `icon`, `scopes`, `permittedHosts`, `connections` y `appToken`. La versión de la app sale de `package.json`. Una app no está obligada a tener interfaz: si solo usa la API desde su propio servidor, declara `appToken: true` con sus `scopes` y puede no tener ninguna página ni extensión.',
   'Los datos se leen con hooks (`useRecord`, `useRecords`, `useAggregate`, `useAsyncCache`) o con una consulta que corre Olibia (`recordsQuery` en `Table` y `List`, `aggregateQuery` en `Chart`). Se escribe con `updateRecord`, `createRecord` y `runAction`.',
   'Para hablar con otro sistema hay dos caminos: `fetch` de `olibia/client`, que es un pedido firmado a un host de `permittedHosts.fetch`, o una función de servidor en un archivo `*.server.ts`.',
@@ -28,7 +28,7 @@ const ARCHITECTURE: readonly string[] = [
 const FOLDERS: readonly (readonly [string, string])[] = [
   ['`olibia.config.ts`', 'La configuración: `export default defineConfig({ slug, name, ... })`. Solo valores fijos'],
   ['`src/app/extensions/<carpeta>/extension.tsx`', `Una extensión: \`export default Extensions.defineExtension({ type, id, label, ... })\`. Tipos: ${EXTENSION_TYPES.map(type => `\`${type}\``).join(', ')}`],
-  ['`src/app/pages/<slug>/page.tsx`', 'Una página del menú Apps: `export default Extensions.definePage({ name, Page })`. El slug es el nombre de la carpeta. No se anidan'],
+  ['`src/app/pages/<slug>/page.tsx`', 'Una página de la pantalla Apps: `export default Extensions.definePage({ name, Page })`. El slug es el nombre de la carpeta. No se anidan'],
   ['`src/app/settings/schema.ts` y `page.tsx`', 'Los ajustes de la app, por espacio: `Settings.defineWorkspaceSchema` y `Settings.defineWorkspacePage`'],
   ['`src/**/*.server.ts`', 'Una función de servidor: exporta por defecto una función asíncrona. El cliente la importa y la llama como a cualquier otra'],
   ['`package.json`', '`version` es la versión de la app'],

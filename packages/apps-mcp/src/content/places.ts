@@ -224,7 +224,7 @@ export const PLACES: readonly Place[] = [
   {
     kind: 'page',
     title: 'Página',
-    appears: 'En el menú Apps.',
+    appears: 'En la pantalla Apps.',
     file: 'src/app/pages/<slug>/page.tsx',
     define: 'Extensions.definePage',
     fields: [

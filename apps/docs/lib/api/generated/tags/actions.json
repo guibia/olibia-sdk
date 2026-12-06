@@ -2720,7 +2720,7 @@
      {
       "label": "200",
       "lang": "json",
-      "code": "{\n  \"data\": [\n    {\n      \"id\": \"6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n      \"object\": \"company\",\n      \"name\": \"Aprobar empresa\",\n      \"submit_label\": \"Aprobar\",\n      \"icon\": {\n        \"type\": \"ds\",\n        \"value\": \"flashlight\",\n        \"color\": \"orange\"\n      },\n      \"description\": \"Marca la empresa como aprobada\",\n      \"order_index\": 0,\n      \"fields\": [\n        {\n          \"kind\": \"property\",\n          \"attribute\": \"city\"\n        },\n        {\n          \"kind\": \"input\",\n          \"key\": \"motivo\",\n          \"label\": \"Motivo\",\n          \"type\": \"text\",\n          \"required\": true\n        }\n      ],\n      \"rules\": [],\n      \"update_record\": {\n        \"enabled\": true,\n        \"fixed_values\": [\n          {\n            \"attribute\": \"status\",\n            \"value\": \"approved\",\n            \"label\": \"Aprobado\"\n          }\n        ]\n      },\n      \"access\": {\n        \"mode\": \"restricted\",\n        \"subjects\": [\n          {\n            \"subject_type\": \"role\",\n            \"subject_id\": \"Ventas\"\n          }\n        ]\n      },\n      \"visibility\": null,\n      \"confirmation\": {\n        \"required\": true,\n        \"message\": \"\"\n      },\n      \"can_execute\": true\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": null,\n    \"has_more\": false\n  }\n}"
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n      \"object\": \"company\",\n      \"name\": \"Aprobar empresa\",\n      \"submit_label\": \"Aprobar\",\n      \"icon\": {\n        \"type\": \"ds\",\n        \"value\": \"flashlight\",\n        \"color\": \"orange\"\n      },\n      \"description\": \"Marca la empresa como aprobada\",\n      \"order_index\": 0,\n      \"placements\": [\n        \"overview\",\n        \"record_bar\"\n      ],\n      \"fields\": [\n        {\n          \"kind\": \"property\",\n          \"attribute\": \"city\"\n        },\n        {\n          \"kind\": \"input\",\n          \"key\": \"motivo\",\n          \"label\": \"Motivo\",\n          \"type\": \"text\",\n          \"required\": true\n        }\n      ],\n      \"rules\": [],\n      \"update_record\": {\n        \"enabled\": true,\n        \"fixed_values\": [\n          {\n            \"attribute\": \"status\",\n            \"value\": \"approved\",\n            \"label\": \"Aprobado\"\n          }\n        ]\n      },\n      \"access\": {\n        \"mode\": \"restricted\",\n        \"subjects\": [\n          {\n            \"subject_type\": \"role\",\n            \"subject_id\": \"Ventas\"\n          }\n        ]\n      },\n      \"visibility\": null,\n      \"confirmation\": {\n        \"required\": true,\n        \"message\": \"\"\n      },\n      \"can_execute\": true\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": null,\n    \"has_more\": false\n  }\n}"
      }
     ]
    },
@@ -2823,6 +2823,18 @@
          "type": "integer",
          "description": "Posición en el widget Acciones.",
          "name": "order_index"
+        },
+        {
+         "type": "array de RecordActionPlacement",
+         "description": "Dónde sale la acción en la ficha: en el Resumen (`overview`), en la barra bajo el nombre del registro (`record_bar`) o en los dos, en ese orden. Una acción guardada antes de este campo se lee como `[\"overview\"]`.",
+         "constraints": [
+          "al menos 1 elementos"
+         ],
+         "enum": [
+          "overview",
+          "record_bar"
+         ],
+         "name": "placements"
         },
         {
          "type": "array de CustomActionField",
@@ -3344,14 +3356,14 @@
      {
       "label": "curl",
       "lang": "bash",
-      "code": "curl -X POST 'https://api.olibia.example/v1/objects/deal/custom-actions' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"name\": \"Aprobar empresa\",\n  \"submit_label\": \"Aprobar\",\n  \"fields\": [\n    {\n      \"kind\": \"property\",\n      \"attribute\": \"city\"\n    },\n    {\n      \"kind\": \"input\",\n      \"key\": \"motivo\",\n      \"label\": \"Motivo\",\n      \"type\": \"text\",\n      \"required\": true\n    }\n  ],\n  \"update_record\": {\n    \"enabled\": true,\n    \"fixed_values\": [\n      {\n        \"attribute\": \"status\",\n        \"value\": \"approved\",\n        \"label\": \"Aprobado\"\n      }\n    ]\n  },\n  \"access\": {\n    \"mode\": \"restricted\",\n    \"subjects\": [\n      {\n        \"subject_type\": \"role\",\n        \"subject_id\": \"Ventas\"\n      }\n    ]\n  },\n  \"confirmation\": {\n    \"required\": true,\n    \"message\": \"\"\n  }\n}'"
+      "code": "curl -X POST 'https://api.olibia.example/v1/objects/deal/custom-actions' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Idempotency-Key: a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f607' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"name\": \"Aprobar empresa\",\n  \"submit_label\": \"Aprobar\",\n  \"fields\": [\n    {\n      \"kind\": \"property\",\n      \"attribute\": \"city\"\n    },\n    {\n      \"kind\": \"input\",\n      \"key\": \"motivo\",\n      \"label\": \"Motivo\",\n      \"type\": \"text\",\n      \"required\": true\n    }\n  ],\n  \"update_record\": {\n    \"enabled\": true,\n    \"fixed_values\": [\n      {\n        \"attribute\": \"status\",\n        \"value\": \"approved\",\n        \"label\": \"Aprobado\"\n      }\n    ]\n  },\n  \"access\": {\n    \"mode\": \"restricted\",\n    \"subjects\": [\n      {\n        \"subject_type\": \"role\",\n        \"subject_id\": \"Ventas\"\n      }\n    ]\n  },\n  \"confirmation\": {\n    \"required\": true,\n    \"message\": \"\"\n  },\n  \"placements\": [\n    \"overview\",\n    \"record_bar\"\n  ]\n}'"
      }
     ],
     "response": [
      {
       "label": "201",
       "lang": "json",
-      "code": "{\n  \"data\": {\n    \"id\": \"6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n    \"object\": \"company\",\n    \"name\": \"Aprobar empresa\",\n    \"submit_label\": \"Aprobar\",\n    \"icon\": {\n      \"type\": \"ds\",\n      \"value\": \"flashlight\",\n      \"color\": \"orange\"\n    },\n    \"description\": \"Marca la empresa como aprobada\",\n    \"order_index\": 0,\n    \"fields\": [\n      {\n        \"kind\": \"property\",\n        \"attribute\": \"city\"\n      },\n      {\n        \"kind\": \"input\",\n        \"key\": \"motivo\",\n        \"label\": \"Motivo\",\n        \"type\": \"text\",\n        \"required\": true\n      }\n    ],\n    \"rules\": [],\n    \"update_record\": {\n      \"enabled\": true,\n      \"fixed_values\": [\n        {\n          \"attribute\": \"status\",\n          \"value\": \"approved\",\n          \"label\": \"Aprobado\"\n        }\n      ]\n    },\n    \"access\": {\n      \"mode\": \"restricted\",\n      \"subjects\": [\n        {\n          \"subject_type\": \"role\",\n          \"subject_id\": \"Ventas\"\n        }\n      ]\n    },\n    \"visibility\": null,\n    \"confirmation\": {\n      \"required\": true,\n      \"message\": \"\"\n    },\n    \"can_execute\": true\n  }\n}"
+      "code": "{\n  \"data\": {\n    \"id\": \"6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n    \"object\": \"company\",\n    \"name\": \"Aprobar empresa\",\n    \"submit_label\": \"Aprobar\",\n    \"icon\": {\n      \"type\": \"ds\",\n      \"value\": \"flashlight\",\n      \"color\": \"orange\"\n    },\n    \"description\": \"Marca la empresa como aprobada\",\n    \"order_index\": 0,\n    \"placements\": [\n      \"overview\",\n      \"record_bar\"\n    ],\n    \"fields\": [\n      {\n        \"kind\": \"property\",\n        \"attribute\": \"city\"\n      },\n      {\n        \"kind\": \"input\",\n        \"key\": \"motivo\",\n        \"label\": \"Motivo\",\n        \"type\": \"text\",\n        \"required\": true\n      }\n    ],\n    \"rules\": [],\n    \"update_record\": {\n      \"enabled\": true,\n      \"fixed_values\": [\n        {\n          \"attribute\": \"status\",\n          \"value\": \"approved\",\n          \"label\": \"Aprobado\"\n        }\n      ]\n    },\n    \"access\": {\n      \"mode\": \"restricted\",\n      \"subjects\": [\n        {\n          \"subject_type\": \"role\",\n          \"subject_id\": \"Ventas\"\n        }\n      ]\n    },\n    \"visibility\": null,\n    \"confirmation\": {\n      \"required\": true,\n      \"message\": \"\"\n    },\n    \"can_execute\": true\n  }\n}"
      }
     ]
    },
@@ -3712,6 +3724,18 @@
        "description": "La confirmación.",
        "open": true,
        "name": "confirmation"
+      },
+      {
+       "type": "array de RecordActionPlacement",
+       "description": "Dónde sale la acción en la ficha: `overview`, `record_bar` o los dos. Al crear sin este campo queda `[\"overview\"]`. Vacío, con un lugar desconocido o con uno repetido responde `422`.",
+       "constraints": [
+        "al menos 1 elementos"
+       ],
+       "enum": [
+        "overview",
+        "record_bar"
+       ],
+       "name": "placements"
       }
      ],
      "open": true
@@ -3818,6 +3842,18 @@
          "type": "integer",
          "description": "Posición en el widget Acciones.",
          "name": "order_index"
+        },
+        {
+         "type": "array de RecordActionPlacement",
+         "description": "Dónde sale la acción en la ficha: en el Resumen (`overview`), en la barra bajo el nombre del registro (`record_bar`) o en los dos, en ese orden. Una acción guardada antes de este campo se lee como `[\"overview\"]`.",
+         "constraints": [
+          "al menos 1 elementos"
+         ],
+         "enum": [
+          "overview",
+          "record_bar"
+         ],
+         "name": "placements"
         },
         {
          "type": "array de CustomActionField",
@@ -4302,7 +4338,7 @@
      {
       "label": "200",
       "lang": "json",
-      "code": "{\n  \"data\": {\n    \"id\": \"6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n    \"object\": \"company\",\n    \"name\": \"Aprobar empresa\",\n    \"submit_label\": \"Aprobar\",\n    \"icon\": {\n      \"type\": \"ds\",\n      \"value\": \"flashlight\",\n      \"color\": \"orange\"\n    },\n    \"description\": \"Marca la empresa como aprobada\",\n    \"order_index\": 0,\n    \"fields\": [\n      {\n        \"kind\": \"property\",\n        \"attribute\": \"city\"\n      },\n      {\n        \"kind\": \"input\",\n        \"key\": \"motivo\",\n        \"label\": \"Motivo\",\n        \"type\": \"text\",\n        \"required\": false\n      },\n      {\n        \"kind\": \"input\",\n        \"key\": \"canal\",\n        \"label\": \"Canal\",\n        \"type\": \"select\",\n        \"required\": false,\n        \"options\": [\n          {\n            \"value\": \"telefono\",\n            \"label\": \"Teléfono\"\n          },\n          {\n            \"value\": \"correo\",\n            \"label\": \"Correo\"\n          }\n        ]\n      }\n    ],\n    \"rules\": [\n      {\n        \"id\": \"r_1\",\n        \"controller_attribute\": \"input:canal\",\n        \"operator\": \"is_equal_to\",\n        \"comparison_values\": [\n          \"telefono\"\n        ],\n        \"dependents\": [\n          {\n            \"attribute\": \"input:motivo\",\n            \"make_required\": true\n          }\n        ]\n      }\n    ],\n    \"update_record\": {\n      \"enabled\": true,\n      \"fixed_values\": [\n        {\n          \"attribute\": \"status\",\n          \"value\": \"approved\",\n          \"label\": \"Aprobado\"\n        }\n      ]\n    },\n    \"access\": {\n      \"mode\": \"restricted\",\n      \"subjects\": [\n        {\n          \"subject_type\": \"role\",\n          \"subject_id\": \"Ventas\"\n        }\n      ]\n    },\n    \"visibility\": {\n      \"action\": \"show\",\n      \"match\": \"all\",\n      \"conditions\": [\n        {\n          \"id\": \"c_1\",\n          \"attribute\": \"stage\",\n          \"operator\": \"is\",\n          \"value\": \"f4b8d2e6-1c37-4a95-8d0e-9a2c5b7e3f16\"\n        }\n      ]\n    },\n    \"confirmation\": {\n      \"required\": true,\n      \"message\": \"\"\n    },\n    \"can_execute\": true\n  }\n}"
+      "code": "{\n  \"data\": {\n    \"id\": \"6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n    \"object\": \"company\",\n    \"name\": \"Aprobar empresa\",\n    \"submit_label\": \"Aprobar\",\n    \"icon\": {\n      \"type\": \"ds\",\n      \"value\": \"flashlight\",\n      \"color\": \"orange\"\n    },\n    \"description\": \"Marca la empresa como aprobada\",\n    \"order_index\": 0,\n    \"placements\": [\n      \"overview\",\n      \"record_bar\"\n    ],\n    \"fields\": [\n      {\n        \"kind\": \"property\",\n        \"attribute\": \"city\"\n      },\n      {\n        \"kind\": \"input\",\n        \"key\": \"motivo\",\n        \"label\": \"Motivo\",\n        \"type\": \"text\",\n        \"required\": false\n      },\n      {\n        \"kind\": \"input\",\n        \"key\": \"canal\",\n        \"label\": \"Canal\",\n        \"type\": \"select\",\n        \"required\": false,\n        \"options\": [\n          {\n            \"value\": \"telefono\",\n            \"label\": \"Teléfono\"\n          },\n          {\n            \"value\": \"correo\",\n            \"label\": \"Correo\"\n          }\n        ]\n      }\n    ],\n    \"rules\": [\n      {\n        \"id\": \"r_1\",\n        \"controller_attribute\": \"input:canal\",\n        \"operator\": \"is_equal_to\",\n        \"comparison_values\": [\n          \"telefono\"\n        ],\n        \"dependents\": [\n          {\n            \"attribute\": \"input:motivo\",\n            \"make_required\": true\n          }\n        ]\n      }\n    ],\n    \"update_record\": {\n      \"enabled\": true,\n      \"fixed_values\": [\n        {\n          \"attribute\": \"status\",\n          \"value\": \"approved\",\n          \"label\": \"Aprobado\"\n        }\n      ]\n    },\n    \"access\": {\n      \"mode\": \"restricted\",\n      \"subjects\": [\n        {\n          \"subject_type\": \"role\",\n          \"subject_id\": \"Ventas\"\n        }\n      ]\n    },\n    \"visibility\": {\n      \"action\": \"show\",\n      \"match\": \"all\",\n      \"conditions\": [\n        {\n          \"id\": \"c_1\",\n          \"attribute\": \"stage\",\n          \"operator\": \"is\",\n          \"value\": \"f4b8d2e6-1c37-4a95-8d0e-9a2c5b7e3f16\"\n        }\n      ]\n    },\n    \"confirmation\": {\n      \"required\": true,\n      \"message\": \"\"\n    },\n    \"can_execute\": true\n  }\n}"
      }
     ]
    },
@@ -4407,6 +4443,18 @@
          "type": "integer",
          "description": "Posición en el widget Acciones.",
          "name": "order_index"
+        },
+        {
+         "type": "array de RecordActionPlacement",
+         "description": "Dónde sale la acción en la ficha: en el Resumen (`overview`), en la barra bajo el nombre del registro (`record_bar`) o en los dos, en ese orden. Una acción guardada antes de este campo se lee como `[\"overview\"]`.",
+         "constraints": [
+          "al menos 1 elementos"
+         ],
+         "enum": [
+          "overview",
+          "record_bar"
+         ],
+         "name": "placements"
         },
         {
          "type": "array de CustomActionField",
@@ -4834,7 +4882,7 @@
    "method": "PATCH",
    "path": "/v1/custom-actions/{id}",
    "summary": "Cambia una acción personalizada",
-   "description": "Cambia una acción personalizada: su formulario, lo que hace o quién puede ejecutarla.",
+   "description": "Cambia una acción personalizada: su formulario, lo que hace, quién puede ejecutarla o dónde se muestra en la ficha.",
    "beta": false,
    "auth": {
     "mode": "token",
@@ -4908,7 +4956,7 @@
      {
       "label": "200",
       "lang": "json",
-      "code": "{\n  \"data\": {\n    \"id\": \"6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n    \"object\": \"company\",\n    \"name\": \"Aprobar la empresa\",\n    \"submit_label\": \"Aprobar\",\n    \"icon\": {\n      \"type\": \"ds\",\n      \"value\": \"flashlight\",\n      \"color\": \"orange\"\n    },\n    \"description\": \"Marca la empresa como aprobada\",\n    \"order_index\": 0,\n    \"fields\": [\n      {\n        \"kind\": \"property\",\n        \"attribute\": \"city\"\n      },\n      {\n        \"kind\": \"input\",\n        \"key\": \"motivo\",\n        \"label\": \"Motivo\",\n        \"type\": \"text\",\n        \"required\": true\n      }\n    ],\n    \"rules\": [],\n    \"update_record\": {\n      \"enabled\": true,\n      \"fixed_values\": [\n        {\n          \"attribute\": \"status\",\n          \"value\": \"approved\",\n          \"label\": \"Aprobado\"\n        }\n      ]\n    },\n    \"access\": {\n      \"mode\": \"restricted\",\n      \"subjects\": [\n        {\n          \"subject_type\": \"role\",\n          \"subject_id\": \"Ventas\"\n        }\n      ]\n    },\n    \"visibility\": null,\n    \"confirmation\": {\n      \"required\": true,\n      \"message\": \"\"\n    },\n    \"can_execute\": true\n  }\n}"
+      "code": "{\n  \"data\": {\n    \"id\": \"6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n    \"object\": \"company\",\n    \"name\": \"Aprobar la empresa\",\n    \"submit_label\": \"Aprobar\",\n    \"icon\": {\n      \"type\": \"ds\",\n      \"value\": \"flashlight\",\n      \"color\": \"orange\"\n    },\n    \"description\": \"Marca la empresa como aprobada\",\n    \"order_index\": 0,\n    \"placements\": [\n      \"overview\",\n      \"record_bar\"\n    ],\n    \"fields\": [\n      {\n        \"kind\": \"property\",\n        \"attribute\": \"city\"\n      },\n      {\n        \"kind\": \"input\",\n        \"key\": \"motivo\",\n        \"label\": \"Motivo\",\n        \"type\": \"text\",\n        \"required\": true\n      }\n    ],\n    \"rules\": [],\n    \"update_record\": {\n      \"enabled\": true,\n      \"fixed_values\": [\n        {\n          \"attribute\": \"status\",\n          \"value\": \"approved\",\n          \"label\": \"Aprobado\"\n        }\n      ]\n    },\n    \"access\": {\n      \"mode\": \"restricted\",\n      \"subjects\": [\n        {\n          \"subject_type\": \"role\",\n          \"subject_id\": \"Ventas\"\n        }\n      ]\n    },\n    \"visibility\": null,\n    \"confirmation\": {\n      \"required\": true,\n      \"message\": \"\"\n    },\n    \"can_execute\": true\n  }\n}"
      }
     ]
    },
@@ -5269,6 +5317,18 @@
        "description": "La confirmación.",
        "open": true,
        "name": "confirmation"
+      },
+      {
+       "type": "array de RecordActionPlacement",
+       "description": "Dónde sale la acción en la ficha: `overview`, `record_bar` o los dos. Al crear sin este campo queda `[\"overview\"]`. Vacío, con un lugar desconocido o con uno repetido responde `422`.",
+       "constraints": [
+        "al menos 1 elementos"
+       ],
+       "enum": [
+        "overview",
+        "record_bar"
+       ],
+       "name": "placements"
       }
      ],
      "open": true
@@ -5375,6 +5435,18 @@
          "type": "integer",
          "description": "Posición en el widget Acciones.",
          "name": "order_index"
+        },
+        {
+         "type": "array de RecordActionPlacement",
+         "description": "Dónde sale la acción en la ficha: en el Resumen (`overview`), en la barra bajo el nombre del registro (`record_bar`) o en los dos, en ese orden. Una acción guardada antes de este campo se lee como `[\"overview\"]`.",
+         "constraints": [
+          "al menos 1 elementos"
+         ],
+         "enum": [
+          "overview",
+          "record_bar"
+         ],
+         "name": "placements"
         },
         {
          "type": "array de CustomActionField",

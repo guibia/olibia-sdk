@@ -349,7 +349,10 @@ export function ChangelogView() {
           Todo
           <span className="chip-count">{changelog.length}</span>
         </button>
-        {products.map((product) => (
+        {/* Solo los productos que ya tienen alguna entrega: un filtro vacío no sirve. */}
+        {products
+          .filter((product) => changelog.some((entry) => entry.products.includes(product.key)))
+          .map((product) => (
           <button
             key={product.key}
             type="button"

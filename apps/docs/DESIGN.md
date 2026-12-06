@@ -64,7 +64,7 @@ El pie cambia de sección y el menú de arriba sigue a la sección elegida
 | Aprende | `/learn` | Su nombre y «Esta sección llega pronto» | Cursos y videos cortos. Todavía vacía |
 | Changelog | `/changelog` | Una fila por entrega: el punto de su producto, el título y la fecha | Lo nuevo en Olibia, producto por producto |
 | Ahora | `/now` | Su nombre y una línea | Lanzamientos, notas del equipo y lo último del changelog |
-| Contactar a soporte | `NEXT_PUBLIC_SUPPORT_URL` | No tiene | Un enlace, no una sección |
+| Pedir ayuda | `NEXT_PUBLIC_SUPPORT_URL` (por defecto, los issues del repo) | No tiene | Un enlace, no una sección |
 
 Developers se queda en la raíz para no cambiar ninguna dirección que ya
 circule.
@@ -462,7 +462,7 @@ SDK porque solo las apps con código se empaquetan y se suben:
 | Novedades | Novedades |
 
 Ese es el menú de **Developers**. Pie de la barra lateral: Documentación ·
-Developers · Aprende · Changelog · Ahora · Contactar a soporte.
+Developers · Aprende · Changelog · Ahora · Pedir ayuda.
 
 «Novedades» (`/release-notes`) son las notas de versión de la API y del SDK,
 para quien programa. El Changelog (`/changelog`) es otra cosa: lo nuevo de

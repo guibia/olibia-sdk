@@ -93,14 +93,14 @@ Desde ahí, cada fusión a la rama principal sube una versión.
 
 - Es de una sola app.
 - Lo crea y lo revoca quien administra el espacio.
-- Sube versiones y consulta su revisión. No aprueba, no publica y no cambia la política del espacio.
+- Sube versiones y consulta su revisión. No aprueba, no publica y no cambia quién construye apps en el espacio.
 - Al revocarlo, lo que lo usa deja de poder subir versiones de inmediato.
 
 El token es un secreto. Va en los secretos del repositorio, nunca en el código ni en un archivo del proyecto.
 
 ## Qué pasa con cada versión
 
-Depende de la política de aprobación del espacio:
+Depende de cuándo se pide aprobación en el espacio (**Configuración > Developers > Apps**):
 
 | La versión | Con **Solo cuando pide más** | Con **Siempre** |
 | --- | --- | --- |

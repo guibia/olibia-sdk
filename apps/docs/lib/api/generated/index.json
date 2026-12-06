@@ -1,7 +1,7 @@
 {
  "source": {
   "file": "openapi/olibia-v1.openapi.yaml",
-  "sha256": "625bd4c202c820fdf22110f97fea41aefd3a95000ccab7681a25a04f6773f24b"
+  "sha256": "18b2aabc67bab369e40cbe3bbaf9d79035d3b1909ac8c24ff8f769206e1490ea"
  },
  "info": {
   "title": "API de Olibia",
@@ -1712,12 +1712,6 @@
      "summary": "Crea una app"
     },
     {
-     "id": "reorderApps",
-     "method": "PUT",
-     "path": "/v1/apps/order",
-     "summary": "Reordena las apps del menú Apps"
-    },
-    {
      "id": "getApp",
      "method": "GET",
      "path": "/v1/apps/{id}",
@@ -1751,7 +1745,7 @@
      "id": "requestAppPublish",
      "method": "POST",
      "path": "/v1/apps/{id}/request-publish",
-     "summary": "Pide la publicación de una app a quien administra"
+     "summary": "Manda el borrador de una app nativa como versión"
     },
     {
      "id": "listAppVersions",
@@ -1776,44 +1770,6 @@
      "method": "POST",
      "path": "/v1/apps/{id}/session-token",
      "summary": "Emite el token corto de la persona para una app"
-    },
-    {
-     "id": "listExtensions",
-     "method": "GET",
-     "path": "/v1/extensions",
-     "summary": "Lista todo lo que el espacio agregó a Olibia"
-    }
-   ]
-  },
-  {
-   "slug": "sdk-apps",
-   "name": "SDK apps",
-   "title": "Apps del SDK",
-   "description": "Lo propio de las apps hechas con código: sus versiones, sus chequeos, su aprobación, su prueba, su publicación, su instalación, sus lugares, su versión de desarrollo, sus ajustes y sus registros.",
-   "operations": [
-    {
-     "id": "createAppVersion",
-     "method": "POST",
-     "path": "/v1/apps/{id}/versions",
-     "summary": "Abre una versión de una app del SDK"
-    },
-    {
-     "id": "listAppExtensions",
-     "method": "GET",
-     "path": "/v1/apps/extensions",
-     "summary": "Lista los lugares de apps del SDK que quien mira puede ver"
-    },
-    {
-     "id": "getAppVersion",
-     "method": "GET",
-     "path": "/v1/apps/{id}/versions/{version}",
-     "summary": "Trae una versión de una app del SDK con su manifiesto"
-    },
-    {
-     "id": "completeAppVersion",
-     "method": "POST",
-     "path": "/v1/apps/{id}/versions/{version}/complete",
-     "summary": "Cierra una versión después de subir sus paquetes"
     },
     {
      "id": "getAppVersionChecks",
@@ -1846,22 +1802,72 @@
      "summary": "Cierra la prueba de una versión"
     },
     {
-     "id": "requestAppVersionApproval",
-     "method": "POST",
-     "path": "/v1/apps/{id}/versions/{version}/request-approval",
-     "summary": "Pide la aprobación de una versión"
-    },
-    {
      "id": "publishAppVersion",
      "method": "POST",
      "path": "/v1/apps/{id}/versions/{version}/publish",
-     "summary": "Vuelve activa una versión de una app del SDK"
+     "summary": "Vuelve activa una versión aprobada"
     },
     {
      "id": "rollbackApp",
      "method": "POST",
      "path": "/v1/apps/{id}/rollback",
-     "summary": "Activa una versión anterior de una app del SDK"
+     "summary": "Activa una versión anterior de una app"
+    },
+    {
+     "id": "getAppPermissions",
+     "method": "GET",
+     "path": "/v1/workspace/app-permissions",
+     "summary": "Trae quién construye apps en el espacio"
+    },
+    {
+     "id": "updateAppPermissions",
+     "method": "PUT",
+     "path": "/v1/workspace/app-permissions",
+     "summary": "Cambia quién construye apps en el espacio"
+    },
+    {
+     "id": "listExtensions",
+     "method": "GET",
+     "path": "/v1/extensions",
+     "summary": "Lista todo lo que el espacio agregó a Olibia"
+    }
+   ]
+  },
+  {
+   "slug": "sdk-apps",
+   "name": "SDK apps",
+   "title": "Apps del SDK",
+   "description": "Lo propio de las apps hechas con código: subir sus versiones, su instalación, sus lugares, su versión de desarrollo, sus ajustes y sus registros.",
+   "operations": [
+    {
+     "id": "createAppVersion",
+     "method": "POST",
+     "path": "/v1/apps/{id}/versions",
+     "summary": "Abre una versión de una app del SDK"
+    },
+    {
+     "id": "listAppExtensions",
+     "method": "GET",
+     "path": "/v1/apps/extensions",
+     "summary": "Lista los lugares de apps del SDK que quien mira puede ver"
+    },
+    {
+     "id": "getAppVersion",
+     "method": "GET",
+     "path": "/v1/apps/{id}/versions/{version}",
+     "summary": "Trae una versión de una app del SDK con su manifiesto"
+    },
+    {
+     "id": "completeAppVersion",
+     "method": "POST",
+     "path": "/v1/apps/{id}/versions/{version}/complete",
+     "summary": "Cierra una versión después de subir sus paquetes"
+    },
+    {
+     "id": "requestAppVersionApproval",
+     "method": "POST",
+     "path": "/v1/apps/{id}/versions/{version}/request-approval",
+     "summary": "Pide la aprobación de una versión"
     },
     {
      "id": "installApp",
@@ -1965,18 +1971,6 @@
      "method": "GET",
      "path": "/v1/apps/{id}/logs/stream",
      "summary": "Sigue en vivo los registros de una app"
-    },
-    {
-     "id": "getAppApprovalPolicy",
-     "method": "GET",
-     "path": "/v1/workspace/app-approval-policy",
-     "summary": "Trae la política de aprobación de versiones del espacio"
-    },
-    {
-     "id": "updateAppApprovalPolicy",
-     "method": "PUT",
-     "path": "/v1/workspace/app-approval-policy",
-     "summary": "Cambia la política de aprobación de versiones del espacio"
     },
     {
      "id": "listAppDeployTokens",

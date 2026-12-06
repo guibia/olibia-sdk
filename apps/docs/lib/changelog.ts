@@ -1,10 +1,10 @@
 /**
  * El changelog de Olibia: lo nuevo, producto por producto.
  *
- * CONTENIDO DE EJEMPLO. Las cuatro entradas de abajo existen para ver el
- * diseño terminado; antes de publicar el sitio se cambian por las novedades
- * reales. Cada entrada es un dato: la página (`app/changelog`) y la franja de
- * «Ahora» (`app/now`) las pintan desde aquí.
+ * Solo lleva lo que ya salió. La primera entrada es la de este lanzamiento:
+ * su fecha se ajusta al día en que se publique el sitio. Cada entrada es un
+ * dato: la página (`app/changelog`) y la franja de «Ahora» (`app/now`) las
+ * pintan desde aquí.
  */
 
 /** Los productos por los que se filtra. El color de cada uno vive en `globals.css` (`--product-*`). */
@@ -66,7 +66,7 @@ export const changelog: ChangelogEntry[] = [
       'El constructor de apps: a la izquierda una app de cobranza con tres cifras y una tabla de facturas; a la derecha, el panel de Oli con el pedido.',
     paragraphs: [
       'Olibia ya se puede extender. Tu equipo decide cuánto quiere construir: desde un botón que llama a un sistema propio hasta una app completa en React y TypeScript.',
-      'Lo que construyes aparece donde la gente trabaja: en la ficha de un registro, en el menú de apps, en las acciones masivas y en el buscador.',
+      'Lo que construyes aparece donde la gente trabaja: en la ficha de un registro, en la pantalla Apps, en las acciones masivas y en el buscador.',
     ],
     highlights: [
       {
@@ -91,98 +91,6 @@ export const changelog: ChangelogEntry[] = [
       { kind: 'improvement', text: 'Cada página de la documentación se puede copiar como Markdown para un agente.' },
     ],
     link: { label: 'Formas de construir', href: '/start-guide/ways-to-build' },
-  },
-  {
-    date: '2026-11-19',
-    title: 'Tablas de relación en la ficha',
-    summary: 'Lo relacionado con un registro, como una tabla en su ficha: con buscador, filtros, orden y las columnas que elijas.',
-    products: ['crm'],
-    figure: 'relation-table',
-    figureAlt:
-      'La ficha de una empresa con la pestaña Fronteras abierta: una tabla con buscador, filtros, orden y columnas.',
-    paragraphs: [
-      'Una empresa tiene contactos, negocios y fronteras. Hasta ahora había que ir a otro listado para verlos todos. Desde hoy, cada relación puede ser una pestaña de la ficha.',
-    ],
-    highlights: [
-      {
-        lead: 'Una tabla de verdad.',
-        text: 'Busca, filtra y ordena sin salir de la ficha. El orden y los filtros corren en el servidor, así que sirven igual con diez registros o con diez mil.',
-      },
-      {
-        lead: 'Tus columnas.',
-        text: 'Elige qué propiedades se ven y en qué orden. Cada persona conserva su vista.',
-      },
-      {
-        lead: 'Sin código.',
-        text: 'Quien administra el espacio la configura desde Apariencia, en un minuto.',
-      },
-    ],
-    fixes: [
-      { kind: 'improvement', text: 'El total de registros relacionados se ve en el nombre de la pestaña.' },
-      { kind: 'fix', text: 'El buscador de la ficha ya no pierde el texto al cambiar de pestaña.' },
-      { kind: 'fix', text: 'Las columnas de fecha respetan el formato del espacio.' },
-    ],
-    link: { label: 'Tablas de relación', href: '/no-code/relation-tables' },
-  },
-  {
-    date: '2026-11-04',
-    title: 'Metas en tus reportes',
-    summary: 'Ponle una meta a cualquier métrica y mira, en la misma gráfica, qué tan cerca está el equipo de cumplirla.',
-    products: ['analytics'],
-    figure: 'report-goal',
-    figureAlt:
-      'Una gráfica de barras por semana con una línea punteada que marca la meta, y una cifra que dice 86 % de la meta.',
-    paragraphs: [
-      'Un número solo no dice si la semana fue buena. Con una meta al lado, sí. Ahora cada métrica de Analytics puede tener la suya.',
-    ],
-    highlights: [
-      {
-        lead: 'La meta, en la gráfica.',
-        text: 'Una línea marca el objetivo del periodo. De un vistazo se ve qué semanas lo pasaron y cuáles se quedaron cortas.',
-      },
-      {
-        lead: 'Por equipo o por persona.',
-        text: 'Define una meta para todos o repártela. El avance se calcula solo.',
-      },
-      {
-        lead: 'Avisos a tiempo.',
-        text: 'Si a mitad de periodo el ritmo no alcanza, quien es responsable de la meta recibe un aviso.',
-      },
-    ],
-    fixes: [
-      { kind: 'improvement', text: 'Los reportes cargan más rápido al cambiar el rango de fechas.' },
-      { kind: 'fix', text: 'Las etiquetas de valor ya no se enciman en barras muy angostas.' },
-    ],
-  },
-  {
-    date: '2026-10-21',
-    title: 'Una sola bandeja para cada conversación',
-    summary: 'Correo, llamadas y WhatsApp de un mismo cliente, juntos y en orden, con el registro del CRM al lado.',
-    products: ['service', 'crm'],
-    figure: 'inbox',
-    figureAlt:
-      'Una bandeja con tres conversaciones a la izquierda, cada una con el ícono de su canal, y a la derecha un hilo de mensajes.',
-    paragraphs: [
-      'Un cliente escribe por correo, llama y sigue por WhatsApp. Para tu equipo es una sola conversación, y ahora Olibia la muestra así.',
-    ],
-    highlights: [
-      {
-        lead: 'Todos los canales, un hilo.',
-        text: 'Cada mensaje dice por dónde llegó. Respondes por el mismo canal sin cambiar de pantalla.',
-      },
-      {
-        lead: 'El contexto, al lado.',
-        text: 'La ficha del contacto, sus negocios y su actividad se ven junto a la conversación.',
-      },
-      {
-        lead: 'Nada se queda sin dueño.',
-        text: 'Cada conversación tiene una persona responsable y un estado, para que el equipo sepa qué falta por responder.',
-      },
-    ],
-    fixes: [
-      { kind: 'improvement', text: 'La bandeja recuerda el filtro con el que la dejaste.' },
-      { kind: 'fix', text: 'El contador de conversaciones abiertas se actualiza al responder.' },
-    ],
   },
 ];
 

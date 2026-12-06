@@ -53,7 +53,7 @@ const SCENARIOS: Scenario[] = [
       { name: 'Propuesta', detail: '34 negocios' },
       { name: 'Cierre', detail: '18 negocios' },
     ],
-    log: ['Agregó tres cifras', 'Agrupó los negocios por etapa', 'La dejó en el menú Apps'],
+    log: ['Agregó tres cifras', 'Agrupó los negocios por etapa', 'La dejó en la pantalla Apps'],
   },
   {
     label: 'Visitas de la semana',

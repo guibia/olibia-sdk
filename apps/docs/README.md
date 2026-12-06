@@ -25,7 +25,7 @@ Variables de entorno, todas opcionales:
 | `NEXT_PUBLIC_OLIBIA_URL` | A dónde lleva el botón «Abrir Olibia» de la barra superior. |
 | `NEXT_PUBLIC_API_STATUS` | `preview` o `live`. Si lo que depende del servidor de Olibia ya está abierto. Ver «Lo que todavía no está abierto». |
 | `NEXT_DIST_DIR` | Otra carpeta de salida, para compilar sin pisar el `.next` de un servidor abierto. |
-| `NEXT_PUBLIC_SUPPORT_URL` | A dónde lleva «Contactar a soporte» del pie (un formulario, una página o un `mailto:`). |
+| `NEXT_PUBLIC_SUPPORT_URL` | A dónde lleva «Pedir ayuda» del pie (un formulario, una página o un `mailto:`). Sin ella, a los issues del repo. |
 | `ANTHROPIC_API_KEY` | La llave con la que responde Oli. Sin ella, Oli dice que todavía no está conectado. Solo en el servidor; nunca en el repo. |
 | `OLI_MODEL` | El modelo de Oli. Por defecto, `claude-opus-5-5`. |
 | `OLI_EFFORT` | Cuánto razona Oli antes de responder: `low` (por defecto, más rápido), `medium`, `high`, `xhigh` o `max`. |

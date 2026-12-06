@@ -100,12 +100,12 @@
     {
       "name": "Apps",
       "x-displayName": "Apps",
-      "description": "Las apps del espacio: nativas, webviews y del SDK. Sus borradores, su publicación, sus versiones, el constructor con Oli y el token con el que una app actúa como quien la usa. Y el inventario de todo lo que el espacio agregó."
+      "description": "Las apps del espacio: nativas, webviews y del SDK. Sus borradores, su ciclo de publicación (versiones, chequeos, aprobación, prueba con un grupo y volver atrás, el mismo para todas las clases), el constructor con Oli y el token con el que una app actúa como quien la usa. Y el inventario de todo lo que el espacio agregó."
     },
     {
       "name": "SDK apps",
       "x-displayName": "Apps del SDK",
-      "description": "Lo propio de las apps hechas con código: sus versiones, sus chequeos, su aprobación, su prueba, su publicación, su instalación, sus lugares, su versión de desarrollo, sus ajustes y sus registros."
+      "description": "Lo propio de las apps hechas con código: subir sus versiones, su instalación, sus lugares, su versión de desarrollo, sus ajustes y sus registros. Su ciclo de publicación es el de toda app (etiqueta Apps)."
     },
     {
       "name": "Connections",
@@ -3504,10 +3504,74 @@
                     ],
                     "overview_order": [
                       "oli_summary",
-                      "custom_actions",
+                      "actions-91d3a7f4-5b2e-4c80-9f16-3a7d0e8b2c45",
+                      "properties-6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13",
                       "app:6f1d3b59-a2c4-4e87-b5d0-8c3e7a9f1b42"
                     ],
                     "overview_hidden": [],
+                    "overview_widgets": [
+                      {
+                        "key": "actions-91d3a7f4-5b2e-4c80-9f16-3a7d0e8b2c45",
+                        "kind": "actions",
+                        "title": "Cartera",
+                        "property_ids": [],
+                        "action_ids": [
+                          "2b7e4c19-8d3a-4f60-a1e5-9c0d7b3f6a28"
+                        ],
+                        "visible": true,
+                        "created_by": "u_8f2k1",
+                        "created_at": "2026-12-05T15:04:05Z",
+                        "updated_at": "2026-12-05T15:04:05Z"
+                      },
+                      {
+                        "key": "properties-6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13",
+                        "kind": "properties",
+                        "title": "Datos de facturación",
+                        "property_ids": [
+                          "nit",
+                          "billing_email"
+                        ],
+                        "action_ids": [],
+                        "visible": true,
+                        "created_by": "u_8f2k1",
+                        "created_at": "2026-12-05T15:04:05Z",
+                        "updated_at": "2026-12-05T15:04:05Z"
+                      }
+                    ],
+                    "quick_actions": [
+                      {
+                        "key": "compose_email",
+                        "visible": true
+                      },
+                      {
+                        "key": "custom:2b7e4c19-8d3a-4f60-a1e5-9c0d7b3f6a28",
+                        "visible": true
+                      },
+                      {
+                        "key": "call",
+                        "visible": false
+                      },
+                      {
+                        "key": "schedule_meeting",
+                        "visible": true
+                      },
+                      {
+                        "key": "new_task",
+                        "visible": true
+                      },
+                      {
+                        "key": "new_note",
+                        "visible": true
+                      },
+                      {
+                        "key": "log_activity",
+                        "visible": true
+                      },
+                      {
+                        "key": "sdk:9a1c3e57-b4d6-48f0-93c5-f19e1a3c7d02:firmar",
+                        "visible": true
+                      }
+                    ],
                     "pipelines_with_layout": [
                       "a9c3e5b7-4d18-4f62-9e0a-1b6d8c2f7e39"
                     ]
@@ -22601,6 +22665,7 @@
                       "use": true,
                       "create": true,
                       "publish": false,
+                      "approve": false,
                       "manage": false
                     }
                   }
@@ -23524,7 +23589,7 @@
       "get": {
         "operationId": "listApps",
         "summary": "Lista las apps que el token puede abrir",
-        "description": "Devuelve las apps publicadas que el token puede abrir y los borradores propios de quien llama, en el orden del menú Apps (`order_index`). Filtra por clase, por ubicación o por objeto.",
+        "description": "Devuelve las apps publicadas que el token puede abrir y los borradores propios de quien llama, ordenadas por nombre, como la pantalla Apps. Filtra por clase, por ubicación o por objeto.",
         "tags": [
           "Apps"
         ],
@@ -23558,7 +23623,7 @@
           {
             "name": "placement",
             "in": "query",
-            "description": "Solo las de una ubicación. `page` es el menú Apps.",
+            "description": "Solo las de una ubicación. `page` es la pantalla Apps.",
             "schema": {
               "type": "string",
               "enum": [
@@ -23671,6 +23736,7 @@
                       },
                       "published": {
                         "version": 4,
+                        "publication_status": "published",
                         "definition": {
                           "schemaVersion": 1,
                           "meta": {
@@ -23764,7 +23830,7 @@
         "tags": [
           "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder crear apps o desarrollar apps del SDK, según el caso.",
+        "x-permissions": "El rol de quien llama tiene que poder crear apps.",
         "security": [
           {
             "apiKey": [
@@ -23937,162 +24003,6 @@
         }
       }
     },
-    "/v1/apps/order": {
-      "put": {
-        "operationId": "reorderApps",
-        "summary": "Reordena las apps del menú Apps",
-        "description": "Cambia el orden de las apps en el menú Apps del espacio. Manda los ids en el orden nuevo: cada app toma su `order_index` según su posición y las que no mandes quedan después, en el orden que tenían. Responde todas las apps del menú en su orden nuevo. Un id que no es de una app del espacio responde `422`. Solo ordena el menú: el lugar de una pestaña o de un widget en la ficha lo decide Apariencia.",
-        "tags": [
-          "Apps"
-        ],
-        "x-permissions": "El rol de quien llama tiene que poder administrar las apps del espacio.",
-        "security": [
-          {
-            "apiKey": [
-              "apps:write"
-            ]
-          },
-          {
-            "oauth2": [
-              "apps:write"
-            ]
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OrderRequest"
-              },
-              "example": {
-                "ids": [
-                  "2c7e9a41-5b3d-4f60-8a1e-7d9c3b5f0e28",
-                  "6f1d3b59-a2c4-4e87-b5d0-8c3e7a9f1b42"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Correcto.",
-            "headers": {
-              "X-Request-Id": {
-                "$ref": "#/components/headers/X-Request-Id"
-              },
-              "X-RateLimit-Limit": {
-                "$ref": "#/components/headers/X-RateLimit-Limit"
-              },
-              "X-RateLimit-Remaining": {
-                "$ref": "#/components/headers/X-RateLimit-Remaining"
-              },
-              "X-RateLimit-Reset": {
-                "$ref": "#/components/headers/X-RateLimit-Reset"
-              },
-              "X-RateLimit-Policy": {
-                "$ref": "#/components/headers/X-RateLimit-Policy"
-              },
-              "Deprecation": {
-                "$ref": "#/components/headers/Deprecation"
-              },
-              "Sunset": {
-                "$ref": "#/components/headers/Sunset"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "data"
-                  ],
-                  "properties": {
-                    "data": {
-                      "type": "array",
-                      "description": "Las apps del menú, en su orden nuevo.",
-                      "items": {
-                        "$ref": "#/components/schemas/App"
-                      }
-                    }
-                  }
-                },
-                "example": {
-                  "data": [
-                    {
-                      "id": "2c7e9a41-5b3d-4f60-8a1e-7d9c3b5f0e28",
-                      "kind": "webview",
-                      "placement": {
-                        "kind": "page"
-                      },
-                      "name": "Consola de créditos",
-                      "icon": null,
-                      "access": {
-                        "mode": "everyone",
-                        "subjects": []
-                      },
-                      "order_index": 0,
-                      "created_by": "u_3m9x7",
-                      "description": null,
-                      "source": {
-                        "kind": "url",
-                        "url": "https://creditos.empresa.com/olibia"
-                      },
-                      "record": null,
-                      "visibility": null
-                    },
-                    {
-                      "id": "6f1d3b59-a2c4-4e87-b5d0-8c3e7a9f1b42",
-                      "kind": "native",
-                      "placement": {
-                        "kind": "page"
-                      },
-                      "name": "Tablero de ventas",
-                      "icon": {
-                        "type": "ds",
-                        "value": "chart"
-                      },
-                      "access": {
-                        "mode": "everyone",
-                        "subjects": []
-                      },
-                      "order_index": 1,
-                      "visibility": null,
-                      "created_by": "u_8f2k1",
-                      "published": {
-                        "version": 2,
-                        "definition": {
-                          "schemaVersion": 1,
-                          "meta": {
-                            "name": "Tablero de ventas"
-                          },
-                          "pages": []
-                        },
-                        "published_at": "2026-12-03T15:04:05Z",
-                        "published_by": "u_8f2k1"
-                      },
-                      "publish_requested": false
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "422": {
-            "$ref": "#/components/responses/UnprocessableEntity"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        }
-      }
-    },
     "/v1/apps/{id}": {
       "get": {
         "operationId": "getApp",
@@ -24198,6 +24108,7 @@
                     },
                     "published": {
                       "version": 4,
+                      "publication_status": "published",
                       "definition": {
                         "schemaVersion": 1,
                         "meta": {
@@ -24231,7 +24142,7 @@
       "patch": {
         "operationId": "updateApp",
         "summary": "Cambia el nombre, el ícono, el acceso o la visibilidad de una app",
-        "description": "Cambia el nombre, el ícono, el acceso, la visibilidad o el lugar en el menú Apps de una app y, en una webview, su descripción y las propiedades del registro que recibe. Solo cambia lo que viaja. Cambiar el acceso de una app publicada exige el mismo permiso que publicarla.",
+        "description": "Cambia el nombre, el ícono, el acceso, la visibilidad o la posición manual (`order_index`) de una app; en una webview, su descripción y las propiedades del registro que recibe, y en una app del SDK, dónde salen sus acciones de registro. Solo cambia lo que viaja. Cambiar el acceso de una app publicada exige el mismo permiso que publicarla.",
         "tags": [
           "Apps"
         ],
@@ -24346,6 +24257,7 @@
                     },
                     "published": {
                       "version": 4,
+                      "publication_status": "published",
                       "definition": {
                         "schemaVersion": 1,
                         "meta": {
@@ -24557,6 +24469,7 @@
                     },
                     "published": {
                       "version": 4,
+                      "publication_status": "published",
                       "definition": {
                         "schemaVersion": 1,
                         "meta": {
@@ -24628,11 +24541,11 @@
       "post": {
         "operationId": "publishApp",
         "summary": "Publica una app nativa",
-        "description": "Publica una app nativa: valida su definición contra el espacio y crea una versión inmutable. Los problemas que bloquean responden `422` con su `code`, su `path` y una pista. Puede llevar el acceso en el mismo pedido.",
+        "description": "Crea una versión inmutable desde el borrador, corre sus chequeos automáticos (los mismos de cada turno del constructor) y, si pasan, la publica en el mismo paso: es el atajo de quien puede aprobar. Un chequeo que bloquea responde `422` con sus problemas (`code`, `path`, `node_id`). Puede llevar el acceso en el mismo pedido.",
         "tags": [
           "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder publicar apps.",
+        "x-permissions": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.",
         "security": [
           {
             "apiKey": [
@@ -24754,6 +24667,7 @@
                     },
                     "published": {
                       "version": 4,
+                      "publication_status": "published",
                       "definition": {
                         "schemaVersion": 1,
                         "meta": {
@@ -24794,8 +24708,8 @@
     "/v1/apps/{id}/request-publish": {
       "post": {
         "operationId": "requestAppPublish",
-        "summary": "Pide la publicación de una app a quien administra",
-        "description": "Pide la publicación de una app a quien puede publicarla. Sirve a quien creó la app y no tiene permiso para publicar.",
+        "summary": "Manda el borrador de una app nativa como versión",
+        "description": "Crea una versión inmutable desde el borrador y corre sus chequeos automáticos. Si quien la manda no puede aprobar, la versión queda en `pending_approval` y se avisa a quien administra; con la política `on_new_permissions`, una versión que no lee, escribe, ejecuta ni enlaza nada nuevo queda `approved` sin esperar (la primera siempre espera). Si quien la manda puede aprobar, queda `approved`, lista para probar con un grupo o publicar. Un chequeo que bloquea responde `422`.",
         "tags": [
           "Apps"
         ],
@@ -24899,6 +24813,7 @@
                     },
                     "published": {
                       "version": 4,
+                      "publication_status": "published",
                       "definition": {
                         "schemaVersion": 1,
                         "meta": {
@@ -24909,6 +24824,64 @@
                       "published_at": "2026-12-03T15:04:05Z",
                       "published_by": "u_8f2k1"
                     },
+                    "awaiting": {
+                      "version": 5,
+                      "publication_status": "pending_approval",
+                      "definition": {
+                        "schemaVersion": 1,
+                        "meta": {
+                          "name": "Cobranza"
+                        },
+                        "pages": []
+                      },
+                      "created_by": "u_3m9q2",
+                      "created_at": "2026-12-04T10:00:00Z",
+                      "approval_requested_at": "2026-12-04T10:00:00Z",
+                      "preview_subjects": [],
+                      "published_at": null,
+                      "published_by": null,
+                      "checks": {
+                        "status": "passed",
+                        "checks": [
+                          {
+                            "key": "manifest",
+                            "status": "passed",
+                            "blocking": true
+                          },
+                          {
+                            "key": "catalog",
+                            "status": "passed",
+                            "blocking": true
+                          },
+                          {
+                            "key": "forbidden_content",
+                            "status": "passed",
+                            "blocking": true
+                          },
+                          {
+                            "key": "design_rules",
+                            "status": "warning",
+                            "blocking": false,
+                            "issues": [
+                              {
+                                "code": "long_text",
+                                "path": "pages[0].body[1]",
+                                "node_id": "intro"
+                              }
+                            ]
+                          }
+                        ],
+                        "changes": {
+                          "added_reads": [
+                            "deal"
+                          ],
+                          "added_writes": [],
+                          "added_actions": [],
+                          "added_links": []
+                        }
+                      }
+                    },
+                    "preview": null,
                     "publish_requested": true
                   }
                 }
@@ -24937,7 +24910,7 @@
       "get": {
         "operationId": "listAppVersions",
         "summary": "Lista las versiones de una app",
-        "description": "Devuelve las versiones de una app. En una app nativa, sus versiones publicadas; en una del SDK, cada versión subida con su estado.",
+        "description": "Devuelve las versiones de una app, cada una con su estado en el ciclo de publicación. En una app nativa, las que nacieron de su borrador; en una del SDK, las que se subieron.",
         "tags": [
           "Apps"
         ],
@@ -25345,7 +25318,7 @@
         "tags": [
           "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder publicar apps.",
+        "x-permissions": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.",
         "security": [
           {
             "apiKey": [
@@ -25459,6 +25432,7 @@
                     },
                     "published": {
                       "version": 4,
+                      "publication_status": "published",
                       "definition": {
                         "schemaVersion": 1,
                         "meta": {
@@ -25534,12 +25508,12 @@
             "example": "event: progress\ndata: {\"type\":\"progress\",\"output_chars\":2082}\n"
           },
           "usage": {
-            "description": "Los tokens acumulados del turno. Puede repetirse; el último es el total.",
-            "example": "event: usage\ndata: {\"type\":\"usage\",\"input_tokens\":41250,\"output_tokens\":3120,\"cache_read_input_tokens\":38400,\"cache_creation_input_tokens\":0}\n"
+            "description": "Los tokens acumulados del turno. Puede repetirse; el último es el total. `context_tokens` no se acumula: es el tamaño del pedido en curso o del último (lo que Oli tiene presente), y es lo que la interfaz muestra para la conversación.",
+            "example": "event: usage\ndata: {\"type\":\"usage\",\"input_tokens\":41250,\"output_tokens\":3120,\"cache_read_input_tokens\":38400,\"cache_creation_input_tokens\":0,\"context_tokens\":22640}\n"
           },
           "done": {
-            "description": "Fin del turno.",
-            "example": "event: done\ndata: {\"type\":\"done\",\"duration_ms\":16240}\n"
+            "description": "Fin del turno. `review` es la revisión del borrador como quedó, con la forma de `getAppVersionChecks` (`status`, `checks` con `node_id` en cada problema y `changes` frente a la publicada): la misma que corre al publicar.",
+            "example": "event: done\ndata: {\"type\":\"done\",\"duration_ms\":16240,\"review\":{\"status\":\"passed\",\"checks\":[{\"key\":\"manifest\",\"status\":\"passed\",\"blocking\":true,\"issues\":[]},{\"key\":\"catalog\",\"status\":\"passed\",\"blocking\":true,\"issues\":[]},{\"key\":\"forbidden_content\",\"status\":\"passed\",\"blocking\":true,\"issues\":[]},{\"key\":\"design_rules\",\"status\":\"warning\",\"blocking\":false,\"issues\":[{\"code\":\"all_caps\",\"path\":\"pages[0].body[1].props.title\",\"node_id\":\"n_companies_section\"}]}],\"changes\":{\"added_reads\":[\"company\"],\"added_writes\":[],\"added_actions\":[],\"added_links\":[]}}}\n"
           },
           "error": {
             "description": "El turno se cortó. `code` es `INVALID`, `RATE_LIMITED` o `INTERNAL`.",
@@ -26257,9 +26231,9 @@
       "get": {
         "operationId": "getAppVersionChecks",
         "summary": "Trae los chequeos automáticos de una versión",
-        "description": "Devuelve el resultado de los chequeos automáticos de una versión y el resumen de lo que cambia frente a la versión publicada.",
+        "description": "Devuelve el resultado de los chequeos automáticos de una versión y el resumen de lo que cambia frente a la versión publicada. Vale para todas las clases de app; cada una corre los chequeos que le aplican.",
         "tags": [
-          "SDK apps"
+          "Apps"
         ],
         "security": [
           {
@@ -26301,7 +26275,7 @@
             "name": "version",
             "in": "path",
             "required": true,
-            "description": "Versión de la app del SDK en su forma de texto, mayor y menor: `1.4`.",
+            "description": "Versión de la app en su forma de texto. En una app nativa, su número: `4`. En una del SDK, mayor y menor: `1.4`.",
             "schema": {
               "type": "string"
             }
@@ -26436,9 +26410,9 @@
         "summary": "Aprueba una versión",
         "description": "Aprueba una versión, que queda lista para probar o publicar. Aprobar acepta también los alcances y los destinos nuevos que la versión pide, así que quien aprueba no puede conceder un alcance que su propio rol no tiene.",
         "tags": [
-          "SDK apps"
+          "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder publicar apps.",
+        "x-permissions": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera.",
         "security": [
           {
             "apiKey": [
@@ -26459,7 +26433,7 @@
             "name": "version",
             "in": "path",
             "required": true,
-            "description": "Versión de la app del SDK en su forma de texto, mayor y menor: `1.4`.",
+            "description": "Versión de la app en su forma de texto. En una app nativa, su número: `4`. En una del SDK, mayor y menor: `1.4`.",
             "schema": {
               "type": "string"
             }
@@ -26503,7 +26477,7 @@
                   ],
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/SdkAppVersion"
+                      "$ref": "#/components/schemas/AppVersion"
                     }
                   }
                 },
@@ -26567,9 +26541,9 @@
         "summary": "Rechaza una versión",
         "description": "Rechaza una versión con un motivo. Una versión rechazada no se puede publicar: hay que subir otra.",
         "tags": [
-          "SDK apps"
+          "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder publicar apps.",
+        "x-permissions": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera.",
         "security": [
           {
             "apiKey": [
@@ -26590,7 +26564,7 @@
             "name": "version",
             "in": "path",
             "required": true,
-            "description": "Versión de la app del SDK en su forma de texto, mayor y menor: `1.4`.",
+            "description": "Versión de la app en su forma de texto. En una app nativa, su número: `4`. En una del SDK, mayor y menor: `1.4`.",
             "schema": {
               "type": "string"
             }
@@ -26647,7 +26621,7 @@
                   ],
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/SdkAppVersion"
+                      "$ref": "#/components/schemas/AppVersion"
                     }
                   }
                 },
@@ -26714,9 +26688,9 @@
         "summary": "Abre una versión aprobada solo para unas personas o equipos",
         "description": "Abre una versión aprobada solo para las personas o los equipos que indiques, sin cambiar la versión activa del resto. Cada lugar de la app se muestra con una insignia de prueba.",
         "tags": [
-          "SDK apps"
+          "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder publicar apps.",
+        "x-permissions": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.",
         "security": [
           {
             "apiKey": [
@@ -26737,7 +26711,7 @@
             "name": "version",
             "in": "path",
             "required": true,
-            "description": "Versión de la app del SDK en su forma de texto, mayor y menor: `1.4`.",
+            "description": "Versión de la app en su forma de texto. En una app nativa, su número: `4`. En una del SDK, mayor y menor: `1.4`.",
             "schema": {
               "type": "string"
             }
@@ -26799,7 +26773,7 @@
                   ],
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/SdkAppVersion"
+                      "$ref": "#/components/schemas/AppVersion"
                     }
                   }
                 },
@@ -26869,9 +26843,9 @@
         "summary": "Cierra la prueba de una versión",
         "description": "Cierra la prueba de una versión: quienes la veían vuelven a la versión activa. La versión sigue aprobada.",
         "tags": [
-          "SDK apps"
+          "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder publicar apps.",
+        "x-permissions": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.",
         "security": [
           {
             "apiKey": [
@@ -26892,7 +26866,7 @@
             "name": "version",
             "in": "path",
             "required": true,
-            "description": "Versión de la app del SDK en su forma de texto, mayor y menor: `1.4`.",
+            "description": "Versión de la app en su forma de texto. En una app nativa, su número: `4`. En una del SDK, mayor y menor: `1.4`.",
             "schema": {
               "type": "string"
             }
@@ -26933,7 +26907,7 @@
                   ],
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/SdkAppVersion"
+                      "$ref": "#/components/schemas/AppVersion"
                     }
                   }
                 },
@@ -27132,12 +27106,12 @@
     "/v1/apps/{id}/versions/{version}/publish": {
       "post": {
         "operationId": "publishAppVersion",
-        "summary": "Vuelve activa una versión de una app del SDK",
-        "description": "Vuelve activa una versión aprobada. Si la versión pide alcances, destinos u objetos que todavía no se aceptaron, o actuar sin una persona, responde `409` con `consent_required` y lo que falta en `context.missing`, salvo que mandes `accept_grants: true` y puedas aprobar.",
+        "summary": "Vuelve activa una versión aprobada",
+        "description": "Vuelve activa una versión aprobada, de cualquier clase de app. En una app nativa puede llevar el acceso en el mismo pedido. Si una versión del SDK pide alcances, destinos u objetos que todavía no se aceptaron, o actuar sin una persona, responde `409` con `consent_required` y lo que falta en `context.missing`, salvo que mandes `accept_grants: true` y puedas aprobar.",
         "tags": [
-          "SDK apps"
+          "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder publicar apps.",
+        "x-permissions": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.",
         "security": [
           {
             "apiKey": [
@@ -27168,7 +27142,7 @@
             "name": "version",
             "in": "path",
             "required": true,
-            "description": "Versión de la app del SDK en su forma de texto, mayor y menor: `1.4`.",
+            "description": "Versión de la app en su forma de texto. En una app nativa, su número: `4`. En una del SDK, mayor y menor: `1.4`.",
             "schema": {
               "type": "string"
             }
@@ -27225,7 +27199,7 @@
                   ],
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/SdkAppVersion"
+                      "$ref": "#/components/schemas/AppVersion"
                     }
                   }
                 },
@@ -27289,12 +27263,12 @@
     "/v1/apps/{id}/rollback": {
       "post": {
         "operationId": "rollbackApp",
-        "summary": "Activa una versión anterior de una app del SDK",
-        "description": "Vuelve a activar una versión que ya fue la activa. No crea una versión nueva. Si esa versión pide algo que ya no está aceptado responde `409` con `consent_required`, salvo que mandes `accept_grants: true` y puedas aprobar.",
+        "summary": "Activa una versión anterior de una app",
+        "description": "Vuelve a activar una versión que ya fue la activa, de cualquier clase de app. No crea una versión nueva. Si una versión del SDK pide algo que ya no está aceptado responde `409` con `consent_required`, salvo que mandes `accept_grants: true` y puedas aprobar.",
         "tags": [
-          "SDK apps"
+          "Apps"
         ],
-        "x-permissions": "El rol de quien llama tiene que poder publicar apps.",
+        "x-permissions": "El rol de quien llama tiene que poder aprobar y publicar las apps de cualquiera o publicar sus propias apps sin aprobación, según el caso.",
         "security": [
           {
             "apiKey": [
@@ -27457,7 +27431,7 @@
       "post": {
         "operationId": "installApp",
         "summary": "Instala una app del SDK en el espacio",
-        "description": "Instala una app del SDK en el espacio. `accept` tiene que cubrir todo lo que la versión pide; si falta algo responde `422` con `consent_incomplete`. Quien instala no puede conceder un alcance que su propio rol no tiene.",
+        "description": "Instala una app del SDK en el espacio. `accept` tiene que cubrir todo lo que la versión pide; si falta algo responde `422` con `consent_incomplete`. Quien instala no puede conceder un alcance que su propio rol no tiene. Sin `action_placements`, las acciones de registro de la app salen en el Resumen.",
         "tags": [
           "SDK apps"
         ],
@@ -27515,7 +27489,11 @@
                       "https://erp.acme.example"
                     ]
                   }
-                }
+                },
+                "action_placements": [
+                  "overview",
+                  "record_bar"
+                ]
               }
             }
           }
@@ -29512,13 +29490,13 @@
         }
       }
     },
-    "/v1/workspace/app-approval-policy": {
+    "/v1/workspace/app-permissions": {
       "get": {
-        "operationId": "getAppApprovalPolicy",
-        "summary": "Trae la política de aprobación de versiones del espacio",
-        "description": "Devuelve la política del espacio para aprobar versiones de apps: si toda versión espera aprobación o solo las que piden algo nuevo.",
+        "operationId": "getAppPermissions",
+        "summary": "Trae quién construye apps en el espacio",
+        "description": "Devuelve quién construye apps en el espacio, para las de Oli y las del SDK: quién crea, quién publica sin aprobación, quién aprueba y cuándo espera aprobación una versión. Quien administra (`apps:manage`) crea, publica y aprueba siempre. Para saber qué puede quien llama, sin resolver la política, está `apps` en `GET /v1/self/access`.",
         "tags": [
-          "SDK apps"
+          "Apps"
         ],
         "security": [
           {
@@ -29567,13 +29545,30 @@
                   ],
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/AppApprovalPolicy"
+                      "$ref": "#/components/schemas/AppPermissionsPolicy"
                     }
                   }
                 },
                 "example": {
                   "data": {
-                    "mode": "on_new_permissions"
+                    "creators": {
+                      "mode": "everyone",
+                      "subjects": []
+                    },
+                    "publishers": {
+                      "mode": "some",
+                      "subjects": [
+                        {
+                          "subject_type": "team",
+                          "subject_id": "team_01HZY3"
+                        }
+                      ]
+                    },
+                    "approvers": {
+                      "mode": "admins",
+                      "subjects": []
+                    },
+                    "approval_mode": "on_new_permissions"
                   }
                 }
               }
@@ -29591,11 +29586,11 @@
         }
       },
       "put": {
-        "operationId": "updateAppApprovalPolicy",
-        "summary": "Cambia la política de aprobación de versiones del espacio",
-        "description": "Cambia la política del espacio para aprobar versiones de apps. Con `on_new_permissions`, una versión que no agrega alcances, destinos ni objetos queda aprobada sin intervención.",
+        "operationId": "updateAppPermissions",
+        "summary": "Cambia quién construye apps en el espacio",
+        "description": "Cambia quién crea apps, quién publica sin aprobación, quién aprueba y cuándo espera aprobación una versión, para las de Oli y las del SDK. Se manda la política completa. Un grupo en `some` sin sujetos responde `422` con `subjects_required`; más de 100 sujetos en un grupo, `422` con `too_many_subjects`. Los sujetos de un grupo que no está en `some` se descartan. Con `on_new_permissions`, una versión que no pide nada nuevo queda aprobada sola: en una app del SDK, sin alcances, destinos ni objetos nuevos; en una de Oli, sin objetos que lea o escriba, acciones ni enlaces nuevos. Una versión que pide un token de app o sitios externos que nadie aceptó siempre espera a quien administra, diga lo que diga la política.",
         "tags": [
-          "SDK apps"
+          "Apps"
         ],
         "x-permissions": "El rol de quien llama tiene que poder administrar las apps del espacio.",
         "security": [
@@ -29615,10 +29610,27 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AppApprovalPolicy"
+                "$ref": "#/components/schemas/AppPermissionsPolicy"
               },
               "example": {
-                "mode": "always"
+                "creators": {
+                  "mode": "everyone",
+                  "subjects": []
+                },
+                "publishers": {
+                  "mode": "some",
+                  "subjects": [
+                    {
+                      "subject_type": "team",
+                      "subject_id": "team_01HZY3"
+                    }
+                  ]
+                },
+                "approvers": {
+                  "mode": "admins",
+                  "subjects": []
+                },
+                "approval_mode": "on_new_permissions"
               }
             }
           }
@@ -29658,13 +29670,30 @@
                   ],
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/AppApprovalPolicy"
+                      "$ref": "#/components/schemas/AppPermissionsPolicy"
                     }
                   }
                 },
                 "example": {
                   "data": {
-                    "mode": "always"
+                    "creators": {
+                      "mode": "everyone",
+                      "subjects": []
+                    },
+                    "publishers": {
+                      "mode": "some",
+                      "subjects": [
+                        {
+                          "subject_type": "team",
+                          "subject_id": "team_01HZY3"
+                        }
+                      ]
+                    },
+                    "approvers": {
+                      "mode": "admins",
+                      "subjects": []
+                    },
+                    "approval_mode": "on_new_permissions"
                   }
                 }
               }
@@ -36721,6 +36750,10 @@
                       },
                       "description": "Marca la empresa como aprobada",
                       "order_index": 0,
+                      "placements": [
+                        "overview",
+                        "record_bar"
+                      ],
                       "fields": [
                         {
                           "kind": "property",
@@ -36856,7 +36889,11 @@
                 "confirmation": {
                   "required": true,
                   "message": ""
-                }
+                },
+                "placements": [
+                  "overview",
+                  "record_bar"
+                ]
               }
             }
           }
@@ -36916,6 +36953,10 @@
                     },
                     "description": "Marca la empresa como aprobada",
                     "order_index": 0,
+                    "placements": [
+                      "overview",
+                      "record_bar"
+                    ],
                     "fields": [
                       {
                         "kind": "property",
@@ -37061,6 +37102,10 @@
                     },
                     "description": "Marca la empresa como aprobada",
                     "order_index": 0,
+                    "placements": [
+                      "overview",
+                      "record_bar"
+                    ],
                     "fields": [
                       {
                         "kind": "property",
@@ -37165,7 +37210,7 @@
       "patch": {
         "operationId": "updateCustomAction",
         "summary": "Cambia una acción personalizada",
-        "description": "Cambia una acción personalizada: su formulario, lo que hace o quién puede ejecutarla.",
+        "description": "Cambia una acción personalizada: su formulario, lo que hace, quién puede ejecutarla o dónde se muestra en la ficha.",
         "tags": [
           "Actions"
         ],
@@ -37257,6 +37302,10 @@
                     },
                     "description": "Marca la empresa como aprobada",
                     "order_index": 0,
+                    "placements": [
+                      "overview",
+                      "record_bar"
+                    ],
                     "fields": [
                       {
                         "kind": "property",
@@ -42438,16 +42487,30 @@
           },
           "overview_order": {
             "type": "array",
-            "description": "Orden de los widgets del Resumen. Incluye `custom_actions`, `app:<id>` y `app:<app_id>:<extension_id>`.",
+            "description": "Orden de los widgets del Resumen: los de fábrica, la `key` de cada widget de `overview_widgets` (`properties-<uuid>`, `actions-<uuid>`), `app:<id>` y `app:<app_id>:<extension_id>`. Una clave que no es de fábrica ni de `overview_widgets` responde `422`. Un widget que no está en el orden se devuelve al final. Con `overview_widgets`, `custom_actions` (el bloque fijo de acciones) deja de usarse: cada widget de acciones entra con su propia `key`.",
             "items": {
               "type": "string"
             }
           },
           "overview_hidden": {
             "type": "array",
-            "description": "Widgets del Resumen apagados.",
+            "description": "Widgets de fábrica del Resumen apagados. Los de `overview_widgets` se apagan con su `visible`.",
             "items": {
               "type": "string"
+            }
+          },
+          "overview_widgets": {
+            "type": "array",
+            "description": "Los widgets que arma el espacio en el Resumen: de propiedades o de acciones personalizadas. Opcional: ausente o vacío es un Resumen sin widgets propios. Puede haber varios del mismo tipo; dos con la misma `key` responden `422`. Por pipeline, como el resto del documento.",
+            "items": {
+              "$ref": "#/components/schemas/RecordOverviewWidget"
+            }
+          },
+          "quick_actions": {
+            "type": "array",
+            "description": "La barra bajo el nombre del registro, en orden. Lleva las seis acciones de fábrica y, entre ellas, las acciones personalizadas y las de apps del SDK que van en la barra. Al leer, una de fábrica que falta sale al final, visible, y se quitan sin error las claves de acciones borradas o de apps desinstaladas; una propia que va en la barra y no está en el arreglo sale al final. Una clave desconocida responde `422` con `UNKNOWN_QUICK_ACTION`, y una repetida se descarta.",
+            "items": {
+              "$ref": "#/components/schemas/RecordQuickAction"
             }
           },
           "pipelines_with_layout": {
@@ -42460,6 +42523,106 @@
           }
         },
         "additionalProperties": true
+      },
+      "RecordOverviewWidget": {
+        "type": "object",
+        "description": "Un widget del Resumen armado por el espacio.",
+        "required": [
+          "key",
+          "kind",
+          "title",
+          "visible"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Única en el documento. La genera quien lo crea: `{kind}-{uuid}`. Es la que va en `overview_order`.",
+            "example": "properties-6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13"
+          },
+          "kind": {
+            "type": "string",
+            "description": "`properties` (propiedades del registro) o `actions` (acciones personalizadas). Otro valor responde `422`.",
+            "enum": [
+              "properties",
+              "actions"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "El título del bloque.",
+            "minLength": 1,
+            "maxLength": 60,
+            "example": "Datos de facturación"
+          },
+          "property_ids": {
+            "type": "array",
+            "description": "Solo en `properties`: las propiedades del objeto, en orden, con el mismo formato que `highlights`. Una archivada o borrada no es error: se guarda y la ficha la salta.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "action_ids": {
+            "type": "array",
+            "description": "Solo en `actions`: los ids de acciones personalizadas del objeto, en orden. Una borrada no es error: se guarda y la ficha la salta.",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "visible": {
+            "type": "boolean",
+            "description": "Si la ficha lo pinta. Apagado conserva su lugar en `overview_order`.",
+            "example": true
+          },
+          "created_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Quién lo creó.",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Cuándo se creó.",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Último cambio.",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
+      "RecordQuickAction": {
+        "type": "object",
+        "description": "Un lugar de la barra bajo el nombre del registro.",
+        "required": [
+          "key",
+          "visible"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Una acción de fábrica (`compose_email`, `call`, `schedule_meeting`, `new_task`, `new_note`, `log_activity`), una acción personalizada del objeto con `record_bar` en `placements` (`custom:<id>`) o una acción de registro de una app del SDK instalada con `record_bar` en `action_placements` (`sdk:<app_id>:<extension_id>`).",
+            "example": "compose_email"
+          },
+          "visible": {
+            "type": "boolean",
+            "description": "Si sale en la barra. Solo oculta las de fábrica: una propia sale por su `placements` o por el `action_placements` de su app, y el arreglo solo dice dónde.",
+            "example": true
+          }
+        }
+      },
+      "RecordActionPlacement": {
+        "type": "string",
+        "description": "Un lugar de la ficha donde sale una acción: el Resumen (`overview`) o la barra bajo el nombre del registro (`record_bar`).",
+        "enum": [
+          "overview",
+          "record_bar"
+        ]
       },
       "RecordForm": {
         "type": "object",
@@ -47118,6 +47281,7 @@
               "use",
               "create",
               "publish",
+              "approve",
               "manage"
             ],
             "properties": {
@@ -47127,15 +47291,19 @@
               },
               "create": {
                 "type": "boolean",
-                "description": "`apps:create`."
+                "description": "`apps:create`: crea apps con Oli y sube apps del SDK. Sale de `creators` en `GET /v1/workspace/app-permissions`."
               },
               "publish": {
                 "type": "boolean",
-                "description": "`apps:publish`."
+                "description": "`apps:publish`: publica sus propias apps sin esperar aprobación. Sale de `publishers`."
+              },
+              "approve": {
+                "type": "boolean",
+                "description": "`apps:approve`: aprueba, rechaza y publica las versiones de cualquiera. Sale de `approvers`."
               },
               "manage": {
                 "type": "boolean",
-                "description": "`apps:manage`."
+                "description": "`apps:manage`: administra las apps. Con él, las otras cuatro son `true`."
               }
             }
           }
@@ -47381,7 +47549,7 @@
         "properties": {
           "kind": {
             "type": "string",
-            "description": "Dónde vive: el menú Apps, una pestaña de la ficha o un widget del Resumen.",
+            "description": "Dónde vive: la pantalla Apps, una pestaña de la ficha o un widget del Resumen.",
             "enum": [
               "page",
               "record_tab",
@@ -47425,31 +47593,114 @@
           }
         }
       },
-      "AppPublished": {
+      "NativeAppVersion": {
         "type": "object",
-        "description": "La versión publicada de una app nativa. Es inmutable.",
+        "description": "Una versión de una app nativa: nace del borrador y es inmutable; solo cambia su paso por el ciclo de publicación, el mismo de una versión del SDK.",
         "required": [
           "version",
           "definition",
-          "published_at",
-          "published_by"
+          "publication_status"
         ],
         "properties": {
           "version": {
             "type": "integer",
-            "description": "Número de la versión publicada."
+            "description": "Número de la versión, desde 1."
           },
           "definition": {
             "$ref": "#/components/schemas/AppDefinition"
           },
-          "published_at": {
+          "publication_status": {
             "type": "string",
-            "description": "Cuándo se publicó.",
+            "description": "Estado de la versión. Una nativa no pasa por `uploaded`, `checking` ni `checks_failed`: sus chequeos corren al crearla y una que no pasa no llega a ser versión.",
+            "enum": [
+              "uploaded",
+              "checking",
+              "checks_failed",
+              "pending_approval",
+              "approved",
+              "published",
+              "rejected",
+              "superseded"
+            ]
+          },
+          "created_by": {
+            "type": "string",
+            "description": "Quién la mandó desde el constructor."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Cuándo.",
+            "format": "date-time"
+          },
+          "approval_requested_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Cuándo se pidió su aprobación.",
+            "format": "date-time"
+          },
+          "approved_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Quién la aprobó."
+          },
+          "approved_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Cuándo se aprobó.",
+            "format": "date-time"
+          },
+          "rejected_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Quién la rechazó."
+          },
+          "rejected_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Cuándo se rechazó.",
+            "format": "date-time"
+          },
+          "rejection_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Por qué se rechazó."
+          },
+          "preview_subjects": {
+            "type": "array",
+            "description": "Las personas, los equipos y los roles que la ven a prueba. Vacío cuando no hay una prueba abierta.",
+            "items": {
+              "$ref": "#/components/schemas/Subject"
+            }
+          },
+          "published_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "La última vez que pasó a ser la activa.",
             "format": "date-time"
           },
           "published_by": {
-            "type": "string",
-            "description": "Quién la publicó."
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Quién la activó."
+          },
+          "checks": {
+            "$ref": "#/components/schemas/AppVersionChecks"
           }
         }
       },
@@ -47490,7 +47741,7 @@
           },
           "order_index": {
             "type": "integer",
-            "description": "Posición de la app en el menú Apps del espacio, desde 0. La cambian `updateApp` y, para varias a la vez, `reorderApps`."
+            "description": "Posición manual de la app, desde 0. La pantalla Apps no la usa: ordena por columna (`name` por defecto). La cambia `updateApp`."
           },
           "created_by": {
             "type": "string",
@@ -47529,10 +47780,32 @@
             "$ref": "#/components/schemas/AppDraft"
           },
           "published": {
-            "description": "`null` mientras nunca se publicó.",
+            "description": "La versión activa. `null` mientras nunca se publicó.",
             "oneOf": [
               {
-                "$ref": "#/components/schemas/AppPublished"
+                "$ref": "#/components/schemas/NativeAppVersion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "awaiting": {
+            "description": "La versión más nueva que espera una decisión: `pending_approval` o `approved`. `null` si no hay ninguna.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NativeAppVersion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preview": {
+            "description": "La versión abierta a prueba para un grupo. Solo viaja a quien edita la app o está en ese grupo; para él, reemplaza a la publicada en todos los lugares de la app.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NativeAppVersion"
               },
               {
                 "type": "null"
@@ -47541,7 +47814,7 @@
           },
           "publish_requested": {
             "type": "boolean",
-            "description": "Alguien sin permiso pidió publicarla."
+            "description": "Hay una versión que espera la aprobación de quien administra."
           }
         }
       },
@@ -47624,7 +47897,7 @@
           },
           "order_index": {
             "type": "integer",
-            "description": "Posición de la app en el menú Apps del espacio, desde 0. La cambian `updateApp` y, para varias a la vez, `reorderApps`."
+            "description": "Posición manual de la app, desde 0. La pantalla Apps no la usa: ordena por columna (`name` por defecto). La cambia `updateApp`."
           },
           "created_by": {
             "type": "string",
@@ -47899,6 +48172,15 @@
             "type": "string",
             "description": "Cuándo.",
             "format": "date-time"
+          },
+          "action_placements": {
+            "type": "array",
+            "description": "Dónde salen en la ficha las acciones de registro de la app (`record-action`): en el Resumen, en la barra bajo el nombre del registro o en los dos. Vale para todas sus acciones en el espacio y una versión nueva lo conserva. Una instalación anterior a este campo se lee como `[\"overview\"]`.",
+            "items": {
+              "$ref": "#/components/schemas/RecordActionPlacement"
+            },
+            "minItems": 1,
+            "uniqueItems": true
           }
         }
       },
@@ -47937,7 +48219,7 @@
           },
           "order_index": {
             "type": "integer",
-            "description": "Posición de la app en el menú Apps del espacio, desde 0. La cambian `updateApp` y, para varias a la vez, `reorderApps`."
+            "description": "Posición manual de la app, desde 0. La pantalla Apps no la usa: ordena por columna (`name` por defecto). La cambia `updateApp`."
           },
           "created_by": {
             "type": "string",
@@ -48073,7 +48355,7 @@
       },
       "AppUpdate": {
         "type": "object",
-        "description": "Cambios sobre una app. Cambiar `access` de una app publicada exige el mismo permiso que publicar. `placement` solo cambia mientras la app nunca se publicó. En una webview, `description` y `record` cambian como al crearla. En una app del SDK, `granted` sirve para quitar alcances u hosts ya aceptados.",
+        "description": "Cambios sobre una app. Cambiar `access` de una app publicada exige el mismo permiso que publicar. `placement` solo cambia mientras la app nunca se publicó. En una webview, `description` y `record` cambian como al crearla. En una app del SDK, `granted` sirve para quitar alcances u hosts ya aceptados y `action_placements` cambia dónde salen sus acciones de registro.",
         "properties": {
           "name": {
             "type": "string",
@@ -48104,7 +48386,7 @@
           },
           "order_index": {
             "type": "integer",
-            "description": "Posición de la app en el menú Apps del espacio, desde 0. Para mover varias a la vez, `reorderApps`."
+            "description": "Posición manual de la app, desde 0. La pantalla Apps no la usa: ordena por columna (`name` por defecto). La cambia `updateApp`."
           },
           "placement": {
             "$ref": "#/components/schemas/AppPlacement"
@@ -48148,6 +48430,15 @@
           },
           "granted": {
             "$ref": "#/components/schemas/AppGrant"
+          },
+          "action_placements": {
+            "type": "array",
+            "description": "En una app del SDK: dónde salen en la ficha sus acciones de registro. Lo cambia quien tiene `apps:manage` o puede gestionar la Apariencia del objeto. Vacío, con un lugar desconocido o con uno repetido responde `422`.",
+            "items": {
+              "$ref": "#/components/schemas/RecordActionPlacement"
+            },
+            "minItems": 1,
+            "uniqueItems": true
           }
         }
       },
@@ -48397,10 +48688,10 @@
         "additionalProperties": true
       },
       "AppVersion": {
-        "description": "Una versión de una app. En una app nativa es la definición publicada; en una del SDK, el registro del paquete.",
+        "description": "Una versión de una app, con su paso por el ciclo de publicación. En una app nativa, la definición que nació del borrador; en una del SDK, el registro del paquete.",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/AppPublished"
+            "$ref": "#/components/schemas/NativeAppVersion"
           },
           {
             "$ref": "#/components/schemas/SdkAppVersion"
@@ -48463,7 +48754,7 @@
       },
       "ManifestPage": {
         "type": "object",
-        "description": "Una página que una app suma al menú Apps.",
+        "description": "Una página que una app suma a la pantalla Apps.",
         "required": [
           "slug",
           "name"
@@ -48688,7 +48979,7 @@
           },
           "pages": {
             "type": "array",
-            "description": "Las páginas que suma al menú Apps.",
+            "description": "Las páginas que suma a la pantalla Apps.",
             "items": {
               "$ref": "#/components/schemas/ManifestPage"
             },
@@ -48788,7 +49079,7 @@
         "properties": {
           "type": {
             "type": "string",
-            "description": "Clase de lugar. `page` es una página del menú Apps; las demás son las extensiones del manifiesto.",
+            "description": "Clase de lugar. `page` es una página de la pantalla Apps; las demás son las extensiones del manifiesto.",
             "enum": [
               "page",
               "record-tab",
@@ -48982,6 +49273,10 @@
             "type": "string",
             "description": "Ruta."
           },
+          "node_id": {
+            "type": "string",
+            "description": "En una app nativa, el componente donde está el problema."
+          },
           "message": {
             "type": "string",
             "description": "Explicación."
@@ -48991,7 +49286,7 @@
       },
       "AppVersionChecks": {
         "type": "object",
-        "description": "Los chequeos automáticos de una versión y el resumen de lo que cambia. Son los mismos que corre `olibia validate`.",
+        "description": "Los chequeos automáticos de una versión y el resumen de lo que cambia. En una app del SDK son los mismos que corre `olibia validate`; en una nativa, los mismos que corren en cada turno del constructor, y solo los que le aplican: `manifest`, `catalog`, `forbidden_content` y `design_rules`.",
         "required": [
           "status",
           "checks"
@@ -49100,6 +49395,34 @@
               "added_app_token": {
                 "type": "boolean",
                 "description": "La versión empieza a usar la API sin una persona. Solo viaja en `true`."
+              },
+              "added_reads": {
+                "type": "array",
+                "description": "En una app nativa, los objetos que empieza a leer.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "added_writes": {
+                "type": "array",
+                "description": "En una app nativa, los objetos en los que empieza a crear o editar registros.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "added_actions": {
+                "type": "array",
+                "description": "En una app nativa, las acciones personalizadas que empieza a ejecutar.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "added_links": {
+                "type": "array",
+                "description": "En una app nativa, los sitios de afuera a los que empieza a llevar (solo `https`).",
+                "items": {
+                  "type": "string"
+                }
               }
             }
           }
@@ -49143,7 +49466,16 @@
         ],
         "properties": {
           "version": {
-            "$ref": "#/components/schemas/SdkVersionNumber"
+            "description": "En una app nativa, su número; en una del SDK, mayor y menor.",
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "$ref": "#/components/schemas/SdkVersionNumber"
+              }
+            ]
           },
           "accept_grants": {
             "type": "boolean",
@@ -49156,6 +49488,14 @@
         "type": "object",
         "description": "Opciones al publicar una versión.",
         "properties": {
+          "access": {
+            "description": "En una app nativa, quién la usa desde que se publique. Sin esto, se queda el acceso de antes.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubjectAccess"
+              }
+            ]
+          },
           "accept_grants": {
             "type": "boolean",
             "description": "Acepta en el mismo pedido los alcances, los destinos y los objetos nuevos que la versión pide. Solo vale si quien llama puede aprobar.",
@@ -49331,6 +49671,15 @@
           },
           "accept": {
             "$ref": "#/components/schemas/AppConsent"
+          },
+          "action_placements": {
+            "type": "array",
+            "description": "Dónde salen en la ficha las acciones de registro de la app. Sin este campo, `[\"overview\"]`. Vacío, con un lugar desconocido o con uno repetido responde `422`.",
+            "items": {
+              "$ref": "#/components/schemas/RecordActionPlacement"
+            },
+            "minItems": 1,
+            "uniqueItems": true
           }
         }
       },
@@ -49676,16 +50025,102 @@
           }
         }
       },
-      "AppApprovalPolicy": {
+      "AppPermissionsPolicy": {
         "type": "object",
-        "description": "La política de aprobación de versiones del espacio.",
+        "description": "Quién construye apps en el espacio, para las de Oli y las del SDK. Quien administra (`apps:manage`) crea, publica y aprueba siempre. Una versión que pide un token de app o sitios externos que nadie aceptó siempre espera a quien administra.",
         "required": [
-          "mode"
+          "creators",
+          "publishers",
+          "approvers",
+          "approval_mode"
         ],
         "properties": {
-          "mode": {
+          "creators": {
+            "type": "object",
+            "description": "Quién crea apps con Oli y sube apps del SDK.",
+            "required": [
+              "mode",
+              "subjects"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "description": "`admins`: solo quien administra. `everyone`: todo el espacio. `some`: quien administra y los sujetos listados.",
+                "enum": [
+                  "admins",
+                  "everyone",
+                  "some"
+                ],
+                "default": "everyone"
+              },
+              "subjects": {
+                "type": "array",
+                "description": "Con `some`, los roles, equipos o personas que se suman a quien administra. Hasta 100. En los demás modos llega vacío.",
+                "maxItems": 100,
+                "items": {
+                  "$ref": "#/components/schemas/Subject"
+                }
+              }
+            }
+          },
+          "publishers": {
+            "type": "object",
+            "description": "Quién publica sus propias apps sin esperar aprobación. Los demás que crean piden aprobación.",
+            "required": [
+              "mode",
+              "subjects"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "description": "`admins`: solo quien administra. `creators`: todos los que crean. `some`: quien administra y los sujetos listados.",
+                "enum": [
+                  "admins",
+                  "creators",
+                  "some"
+                ],
+                "default": "admins"
+              },
+              "subjects": {
+                "type": "array",
+                "description": "Con `some`, los roles, equipos o personas que se suman a quien administra. Hasta 100. En los demás modos llega vacío.",
+                "maxItems": 100,
+                "items": {
+                  "$ref": "#/components/schemas/Subject"
+                }
+              }
+            }
+          },
+          "approvers": {
+            "type": "object",
+            "description": "Quién aprueba, rechaza y publica las versiones de cualquiera.",
+            "required": [
+              "mode",
+              "subjects"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "description": "`admins`: solo quien administra. `some`: quien administra y los sujetos listados.",
+                "enum": [
+                  "admins",
+                  "some"
+                ],
+                "default": "admins"
+              },
+              "subjects": {
+                "type": "array",
+                "description": "Con `some`, los roles, equipos o personas que se suman a quien administra. Hasta 100. En los demás modos llega vacío.",
+                "maxItems": 100,
+                "items": {
+                  "$ref": "#/components/schemas/Subject"
+                }
+              }
+            }
+          },
+          "approval_mode": {
             "type": "string",
-            "description": "Cuándo una versión espera aprobación.",
+            "description": "Cuándo espera aprobación una versión de quien no publica sin aprobación. `always`: siempre. `on_new_permissions`: solo cuando pide algo nuevo.",
             "enum": [
               "always",
               "on_new_permissions"
@@ -49783,7 +50218,7 @@
           },
           "data": {
             "type": "object",
-            "description": "El objeto JSON de la línea `data:`. Siempre trae `type`, igual a `event`, y además el cuerpo del tipo. `heartbeat`: nada más, cada 5 s. `delta`: `{ text }`. `thinking`: `{ text }`; `text` vacío avisa que Oli empezó a pensar. `tool_use`: `{ id, name, status }` con `running`, `ok` o `error`; el `id` es el mismo del `app_patch` que produce. `app_patch`: `{ id, base_revision, ops, summary, discarded, remaining_issues? }`. `progress`: `{ output_chars }`. `usage`: `{ input_tokens, output_tokens, cache_read_input_tokens, cache_creation_input_tokens }`, acumulado del turno. `sample_record`: `{ search?, filters?, pick }`. `done`: `{ duration_ms? }`, fin del turno. `error`: `{ code, message? }` con `INVALID`, `RATE_LIMITED` o `INTERNAL`; cierra el turno.",
+            "description": "El objeto JSON de la línea `data:`. Siempre trae `type`, igual a `event`, y además el cuerpo del tipo. `heartbeat`: nada más, cada 5 s. `delta`: `{ text }`. `thinking`: `{ text }`; `text` vacío avisa que Oli empezó a pensar. `tool_use`: `{ id, name, status }` con `running`, `ok` o `error`; el `id` es el mismo del `app_patch` que produce. `app_patch`: `{ id, base_revision, ops, summary, discarded, remaining_issues? }`. `progress`: `{ output_chars }`. `usage`: `{ input_tokens, output_tokens, cache_read_input_tokens, cache_creation_input_tokens, context_tokens }`, acumulado del turno salvo `context_tokens`, que es el tamaño del último pedido. `sample_record`: `{ search?, filters?, pick }`. `done`: `{ duration_ms? }`, fin del turno. `error`: `{ code, message? }` con `INVALID`, `RATE_LIMITED` o `INTERNAL`; cierra el turno.",
             "required": [
               "type"
             ],
@@ -51472,7 +51907,7 @@
         "properties": {
           "kind": {
             "type": "string",
-            "description": "`menu`: el menú Apps. `record_tab`, `record_widget` y `record_action`: la ficha de un registro. `list`: los listados. `search`: el buscador.",
+            "description": "`menu`: la pantalla Apps. `record_tab`, `record_widget` y `record_action`: la ficha de un registro. `list`: los listados. `search`: el buscador.",
             "enum": [
               "menu",
               "record_tab",
@@ -52279,6 +52714,15 @@
             "type": "integer",
             "description": "Posición en el widget Acciones."
           },
+          "placements": {
+            "type": "array",
+            "description": "Dónde sale la acción en la ficha: en el Resumen (`overview`), en la barra bajo el nombre del registro (`record_bar`) o en los dos, en ese orden. Una acción guardada antes de este campo se lee como `[\"overview\"]`.",
+            "items": {
+              "$ref": "#/components/schemas/RecordActionPlacement"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
           "fields": {
             "type": "array",
             "description": "Lo que pide el formulario.",
@@ -52531,6 +52975,15 @@
             "type": "object",
             "description": "La confirmación.",
             "additionalProperties": true
+          },
+          "placements": {
+            "type": "array",
+            "description": "Dónde sale la acción en la ficha: `overview`, `record_bar` o los dos. Al crear sin este campo queda `[\"overview\"]`. Vacío, con un lugar desconocido o con uno repetido responde `422`.",
+            "items": {
+              "$ref": "#/components/schemas/RecordActionPlacement"
+            },
+            "minItems": 1,
+            "uniqueItems": true
           }
         },
         "additionalProperties": true

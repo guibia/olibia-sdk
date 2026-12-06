@@ -19,7 +19,7 @@ de desarrollo, y se recarga cada vez que guardas un archivo.
 | Archivo | Qué es |
 | --- | --- |
 | `olibia.config.ts` | El nombre de la app, su ícono, los permisos que pide, los hosts a los que puede salir y sus conexiones |
-| `src/app/pages/inicio/page.tsx` | Una página en el menú Apps, con una cifra y una tabla de empresas |
+| `src/app/pages/inicio/page.tsx` | Una página en la pantalla Apps, con una cifra y una tabla de empresas |
 | `src/app/extensions/corregir-nombre/` | Una acción en la ficha de una empresa: abre un diálogo con un formulario y pide confirmación antes de guardar |
 
 ## Comandos

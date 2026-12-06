@@ -1,10 +1,12 @@
 ---
 title: "Apps del SDK"
-description: "Lo propio de las apps hechas con código: sus versiones, sus chequeos, su aprobación, su prueba, su publicación, su instalación, sus lugares, su versión de desarrollo, sus ajustes y sus registros."
+description: "Lo propio de las apps hechas con código: subir sus versiones, su instalación, sus lugares, su versión de desarrollo, sus ajustes y sus registros."
 reference: "sdk-apps"
 ---
 
 {/* Generado por `pnpm --filter docs gen:api` a partir de openapi/olibia-v1.openapi.yaml. No lo edites a mano. */}
+
+Su ciclo de publicación es el de toda app (etiqueta Apps).
 
 <ApiOperation id="createAppVersion">
 
@@ -30,51 +32,9 @@ reference: "sdk-apps"
 
 </ApiOperation>
 
-<ApiOperation id="getAppVersionChecks">
-
-## Trae los chequeos automáticos de una versión [#getAppVersionChecks]
-
-</ApiOperation>
-
-<ApiOperation id="approveAppVersion">
-
-## Aprueba una versión [#approveAppVersion]
-
-</ApiOperation>
-
-<ApiOperation id="rejectAppVersion">
-
-## Rechaza una versión [#rejectAppVersion]
-
-</ApiOperation>
-
-<ApiOperation id="previewAppVersion">
-
-## Abre una versión aprobada solo para unas personas o equipos [#previewAppVersion]
-
-</ApiOperation>
-
-<ApiOperation id="closeAppVersionPreview">
-
-## Cierra la prueba de una versión [#closeAppVersionPreview]
-
-</ApiOperation>
-
 <ApiOperation id="requestAppVersionApproval">
 
 ## Pide la aprobación de una versión [#requestAppVersionApproval]
-
-</ApiOperation>
-
-<ApiOperation id="publishAppVersion">
-
-## Vuelve activa una versión de una app del SDK [#publishAppVersion]
-
-</ApiOperation>
-
-<ApiOperation id="rollbackApp">
-
-## Activa una versión anterior de una app del SDK [#rollbackApp]
 
 </ApiOperation>
 
@@ -177,18 +137,6 @@ reference: "sdk-apps"
 <ApiOperation id="streamAppLogs">
 
 ## Sigue en vivo los registros de una app [#streamAppLogs]
-
-</ApiOperation>
-
-<ApiOperation id="getAppApprovalPolicy">
-
-## Trae la política de aprobación de versiones del espacio [#getAppApprovalPolicy]
-
-</ApiOperation>
-
-<ApiOperation id="updateAppApprovalPolicy">
-
-## Cambia la política de aprobación de versiones del espacio [#updateAppApprovalPolicy]
 
 </ApiOperation>
 

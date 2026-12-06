@@ -6815,7 +6815,7 @@
      {
       "label": "200",
       "lang": "json",
-      "code": "{\n  \"data\": {\n    \"pipeline_id\": null,\n    \"tabs\": [\n      {\n        \"key\": \"overview\",\n        \"kind\": \"overview\",\n        \"visible\": true,\n        \"order_index\": 0\n      },\n      {\n        \"key\": \"app-cobranza\",\n        \"kind\": \"app\",\n        \"visible\": true,\n        \"order_index\": 4,\n        \"title\": \"Cobranza\",\n        \"app_id\": \"6f1d3b59-a2c4-4e87-b5d0-8c3e7a9f1b42\"\n      }\n    ],\n    \"overview_order\": [\n      \"oli_summary\",\n      \"custom_actions\",\n      \"app:6f1d3b59-a2c4-4e87-b5d0-8c3e7a9f1b42\"\n    ],\n    \"overview_hidden\": [],\n    \"pipelines_with_layout\": [\n      \"a9c3e5b7-4d18-4f62-9e0a-1b6d8c2f7e39\"\n    ]\n  }\n}"
+      "code": "{\n  \"data\": {\n    \"pipeline_id\": null,\n    \"tabs\": [\n      {\n        \"key\": \"overview\",\n        \"kind\": \"overview\",\n        \"visible\": true,\n        \"order_index\": 0\n      },\n      {\n        \"key\": \"app-cobranza\",\n        \"kind\": \"app\",\n        \"visible\": true,\n        \"order_index\": 4,\n        \"title\": \"Cobranza\",\n        \"app_id\": \"6f1d3b59-a2c4-4e87-b5d0-8c3e7a9f1b42\"\n      }\n    ],\n    \"overview_order\": [\n      \"oli_summary\",\n      \"actions-91d3a7f4-5b2e-4c80-9f16-3a7d0e8b2c45\",\n      \"properties-6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n      \"app:6f1d3b59-a2c4-4e87-b5d0-8c3e7a9f1b42\"\n    ],\n    \"overview_hidden\": [],\n    \"overview_widgets\": [\n      {\n        \"key\": \"actions-91d3a7f4-5b2e-4c80-9f16-3a7d0e8b2c45\",\n        \"kind\": \"actions\",\n        \"title\": \"Cartera\",\n        \"property_ids\": [],\n        \"action_ids\": [\n          \"2b7e4c19-8d3a-4f60-a1e5-9c0d7b3f6a28\"\n        ],\n        \"visible\": true,\n        \"created_by\": \"u_8f2k1\",\n        \"created_at\": \"2026-12-05T15:04:05Z\",\n        \"updated_at\": \"2026-12-05T15:04:05Z\"\n      },\n      {\n        \"key\": \"properties-6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n        \"kind\": \"properties\",\n        \"title\": \"Datos de facturación\",\n        \"property_ids\": [\n          \"nit\",\n          \"billing_email\"\n        ],\n        \"action_ids\": [],\n        \"visible\": true,\n        \"created_by\": \"u_8f2k1\",\n        \"created_at\": \"2026-12-05T15:04:05Z\",\n        \"updated_at\": \"2026-12-05T15:04:05Z\"\n      }\n    ],\n    \"quick_actions\": [\n      {\n        \"key\": \"compose_email\",\n        \"visible\": true\n      },\n      {\n        \"key\": \"custom:2b7e4c19-8d3a-4f60-a1e5-9c0d7b3f6a28\",\n        \"visible\": true\n      },\n      {\n        \"key\": \"call\",\n        \"visible\": false\n      },\n      {\n        \"key\": \"schedule_meeting\",\n        \"visible\": true\n      },\n      {\n        \"key\": \"new_task\",\n        \"visible\": true\n      },\n      {\n        \"key\": \"new_note\",\n        \"visible\": true\n      },\n      {\n        \"key\": \"log_activity\",\n        \"visible\": true\n      },\n      {\n        \"key\": \"sdk:9a1c3e57-b4d6-48f0-93c5-f19e1a3c7d02:firmar\",\n        \"visible\": true\n      }\n    ],\n    \"pipelines_with_layout\": [\n      \"a9c3e5b7-4d18-4f62-9e0a-1b6d8c2f7e39\"\n    ]\n  }\n}"
      }
     ]
    },
@@ -7034,13 +7034,102 @@
         },
         {
          "type": "array de string",
-         "description": "Orden de los widgets del Resumen. Incluye `custom_actions`, `app:<id>` y `app:<app_id>:<extension_id>`.",
+         "description": "Orden de los widgets del Resumen: los de fábrica, la `key` de cada widget de `overview_widgets` (`properties-<uuid>`, `actions-<uuid>`), `app:<id>` y `app:<app_id>:<extension_id>`. Una clave que no es de fábrica ni de `overview_widgets` responde `422`. Un widget que no está en el orden se devuelve al final. Con `overview_widgets`, `custom_actions` (el bloque fijo de acciones) deja de usarse: cada widget de acciones entra con su propia `key`.",
          "name": "overview_order"
         },
         {
          "type": "array de string",
-         "description": "Widgets del Resumen apagados.",
+         "description": "Widgets de fábrica del Resumen apagados. Los de `overview_widgets` se apagan con su `visible`.",
          "name": "overview_hidden"
+        },
+        {
+         "type": "array de RecordOverviewWidget",
+         "description": "Los widgets que arma el espacio en el Resumen: de propiedades o de acciones personalizadas. Opcional: ausente o vacío es un Resumen sin widgets propios. Puede haber varios del mismo tipo; dos con la misma `key` responden `422`. Por pipeline, como el resto del documento.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Única en el documento. La genera quien lo crea: `{kind}-{uuid}`. Es la que va en `overview_order`.",
+           "name": "key",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "`properties` (propiedades del registro) o `actions` (acciones personalizadas). Otro valor responde `422`.",
+           "enum": [
+            "properties",
+            "actions"
+           ],
+           "name": "kind",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "El título del bloque.",
+           "constraints": [
+            "al menos 1 caracteres",
+            "hasta 60 caracteres"
+           ],
+           "name": "title",
+           "required": true
+          },
+          {
+           "type": "array de string",
+           "description": "Solo en `properties`: las propiedades del objeto, en orden, con el mismo formato que `highlights`. Una archivada o borrada no es error: se guarda y la ficha la salta.",
+           "name": "property_ids"
+          },
+          {
+           "type": "array de string",
+           "description": "Solo en `actions`: los ids de acciones personalizadas del objeto, en orden. Una borrada no es error: se guarda y la ficha la salta.",
+           "name": "action_ids"
+          },
+          {
+           "type": "boolean",
+           "description": "Si la ficha lo pinta. Apagado conserva su lugar en `overview_order`.",
+           "name": "visible",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Quién lo creó.",
+           "nullable": true,
+           "readOnly": true,
+           "name": "created_by"
+          },
+          {
+           "type": "string",
+           "description": "Cuándo se creó.",
+           "format": "date-time",
+           "readOnly": true,
+           "name": "created_at"
+          },
+          {
+           "type": "string",
+           "description": "Último cambio.",
+           "format": "date-time",
+           "readOnly": true,
+           "name": "updated_at"
+          }
+         ],
+         "name": "overview_widgets"
+        },
+        {
+         "type": "array de RecordQuickAction",
+         "description": "La barra bajo el nombre del registro, en orden. Lleva las seis acciones de fábrica y, entre ellas, las acciones personalizadas y las de apps del SDK que van en la barra. Al leer, una de fábrica que falta sale al final, visible, y se quitan sin error las claves de acciones borradas o de apps desinstaladas; una propia que va en la barra y no está en el arreglo sale al final. Una clave desconocida responde `422` con `UNKNOWN_QUICK_ACTION`, y una repetida se descarta.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Una acción de fábrica (`compose_email`, `call`, `schedule_meeting`, `new_task`, `new_note`, `log_activity`), una acción personalizada del objeto con `record_bar` en `placements` (`custom:<id>`) o una acción de registro de una app del SDK instalada con `record_bar` en `action_placements` (`sdk:<app_id>:<extension_id>`).",
+           "name": "key",
+           "required": true
+          },
+          {
+           "type": "boolean",
+           "description": "Si sale en la barra. Solo oculta las de fábrica: una propia sale por su `placements` o por el `action_placements` de su app, y el arreglo solo dice dónde.",
+           "name": "visible",
+           "required": true
+          }
+         ],
+         "name": "quick_actions"
         },
         {
          "type": "array de string",
@@ -7146,7 +7235,7 @@
      {
       "label": "200",
       "lang": "json",
-      "code": "{\n  \"data\": {\n    \"pipeline_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"tabs\": [\n      {\n        \"key\": \"string\",\n        \"kind\": \"string\",\n        \"visible\": true,\n        \"order_index\": 1,\n        \"title\": \"string\",\n        \"icon\": {},\n        \"visibility\": {},\n        \"relation\": \"string\",\n        \"app_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n        \"extension_id\": \"string\"\n      }\n    ],\n    \"overview_order\": [\n      \"string\"\n    ],\n    \"overview_hidden\": [\n      \"string\"\n    ],\n    \"pipelines_with_layout\": [\n      \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\"\n    ]\n  }\n}",
+      "code": "{\n  \"data\": {\n    \"pipeline_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n    \"tabs\": [\n      {\n        \"key\": \"string\",\n        \"kind\": \"string\",\n        \"visible\": true,\n        \"order_index\": 1,\n        \"title\": \"string\",\n        \"icon\": {},\n        \"visibility\": {},\n        \"relation\": \"string\",\n        \"app_id\": \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\",\n        \"extension_id\": \"string\"\n      }\n    ],\n    \"overview_order\": [\n      \"string\"\n    ],\n    \"overview_hidden\": [\n      \"string\"\n    ],\n    \"overview_widgets\": [\n      {\n        \"key\": \"properties-6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n        \"kind\": \"properties\",\n        \"title\": \"Datos de facturación\",\n        \"property_ids\": [\n          \"string\"\n        ],\n        \"action_ids\": [\n          \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\"\n        ],\n        \"visible\": true,\n        \"created_by\": \"string\",\n        \"created_at\": \"2026-11-20T14:12:09Z\",\n        \"updated_at\": \"2026-11-20T14:12:09Z\"\n      }\n    ],\n    \"quick_actions\": [\n      {\n        \"key\": \"compose_email\",\n        \"visible\": true\n      }\n    ],\n    \"pipelines_with_layout\": [\n      \"7c1f0c9e-3b52-4a7e-9d43-2f6a1b8e5c10\"\n    ]\n  }\n}",
       "generated": true
      }
     ]
@@ -7362,13 +7451,102 @@
       },
       {
        "type": "array de string",
-       "description": "Orden de los widgets del Resumen. Incluye `custom_actions`, `app:<id>` y `app:<app_id>:<extension_id>`.",
+       "description": "Orden de los widgets del Resumen: los de fábrica, la `key` de cada widget de `overview_widgets` (`properties-<uuid>`, `actions-<uuid>`), `app:<id>` y `app:<app_id>:<extension_id>`. Una clave que no es de fábrica ni de `overview_widgets` responde `422`. Un widget que no está en el orden se devuelve al final. Con `overview_widgets`, `custom_actions` (el bloque fijo de acciones) deja de usarse: cada widget de acciones entra con su propia `key`.",
        "name": "overview_order"
       },
       {
        "type": "array de string",
-       "description": "Widgets del Resumen apagados.",
+       "description": "Widgets de fábrica del Resumen apagados. Los de `overview_widgets` se apagan con su `visible`.",
        "name": "overview_hidden"
+      },
+      {
+       "type": "array de RecordOverviewWidget",
+       "description": "Los widgets que arma el espacio en el Resumen: de propiedades o de acciones personalizadas. Opcional: ausente o vacío es un Resumen sin widgets propios. Puede haber varios del mismo tipo; dos con la misma `key` responden `422`. Por pipeline, como el resto del documento.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Única en el documento. La genera quien lo crea: `{kind}-{uuid}`. Es la que va en `overview_order`.",
+         "name": "key",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "`properties` (propiedades del registro) o `actions` (acciones personalizadas). Otro valor responde `422`.",
+         "enum": [
+          "properties",
+          "actions"
+         ],
+         "name": "kind",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "El título del bloque.",
+         "constraints": [
+          "al menos 1 caracteres",
+          "hasta 60 caracteres"
+         ],
+         "name": "title",
+         "required": true
+        },
+        {
+         "type": "array de string",
+         "description": "Solo en `properties`: las propiedades del objeto, en orden, con el mismo formato que `highlights`. Una archivada o borrada no es error: se guarda y la ficha la salta.",
+         "name": "property_ids"
+        },
+        {
+         "type": "array de string",
+         "description": "Solo en `actions`: los ids de acciones personalizadas del objeto, en orden. Una borrada no es error: se guarda y la ficha la salta.",
+         "name": "action_ids"
+        },
+        {
+         "type": "boolean",
+         "description": "Si la ficha lo pinta. Apagado conserva su lugar en `overview_order`.",
+         "name": "visible",
+         "required": true
+        },
+        {
+         "type": "string",
+         "description": "Quién lo creó.",
+         "nullable": true,
+         "readOnly": true,
+         "name": "created_by"
+        },
+        {
+         "type": "string",
+         "description": "Cuándo se creó.",
+         "format": "date-time",
+         "readOnly": true,
+         "name": "created_at"
+        },
+        {
+         "type": "string",
+         "description": "Último cambio.",
+         "format": "date-time",
+         "readOnly": true,
+         "name": "updated_at"
+        }
+       ],
+       "name": "overview_widgets"
+      },
+      {
+       "type": "array de RecordQuickAction",
+       "description": "La barra bajo el nombre del registro, en orden. Lleva las seis acciones de fábrica y, entre ellas, las acciones personalizadas y las de apps del SDK que van en la barra. Al leer, una de fábrica que falta sale al final, visible, y se quitan sin error las claves de acciones borradas o de apps desinstaladas; una propia que va en la barra y no está en el arreglo sale al final. Una clave desconocida responde `422` con `UNKNOWN_QUICK_ACTION`, y una repetida se descarta.",
+       "children": [
+        {
+         "type": "string",
+         "description": "Una acción de fábrica (`compose_email`, `call`, `schedule_meeting`, `new_task`, `new_note`, `log_activity`), una acción personalizada del objeto con `record_bar` en `placements` (`custom:<id>`) o una acción de registro de una app del SDK instalada con `record_bar` en `action_placements` (`sdk:<app_id>:<extension_id>`).",
+         "name": "key",
+         "required": true
+        },
+        {
+         "type": "boolean",
+         "description": "Si sale en la barra. Solo oculta las de fábrica: una propia sale por su `placements` o por el `action_placements` de su app, y el arreglo solo dice dónde.",
+         "name": "visible",
+         "required": true
+        }
+       ],
+       "name": "quick_actions"
       },
       {
        "type": "array de string",
@@ -7594,13 +7772,102 @@
         },
         {
          "type": "array de string",
-         "description": "Orden de los widgets del Resumen. Incluye `custom_actions`, `app:<id>` y `app:<app_id>:<extension_id>`.",
+         "description": "Orden de los widgets del Resumen: los de fábrica, la `key` de cada widget de `overview_widgets` (`properties-<uuid>`, `actions-<uuid>`), `app:<id>` y `app:<app_id>:<extension_id>`. Una clave que no es de fábrica ni de `overview_widgets` responde `422`. Un widget que no está en el orden se devuelve al final. Con `overview_widgets`, `custom_actions` (el bloque fijo de acciones) deja de usarse: cada widget de acciones entra con su propia `key`.",
          "name": "overview_order"
         },
         {
          "type": "array de string",
-         "description": "Widgets del Resumen apagados.",
+         "description": "Widgets de fábrica del Resumen apagados. Los de `overview_widgets` se apagan con su `visible`.",
          "name": "overview_hidden"
+        },
+        {
+         "type": "array de RecordOverviewWidget",
+         "description": "Los widgets que arma el espacio en el Resumen: de propiedades o de acciones personalizadas. Opcional: ausente o vacío es un Resumen sin widgets propios. Puede haber varios del mismo tipo; dos con la misma `key` responden `422`. Por pipeline, como el resto del documento.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Única en el documento. La genera quien lo crea: `{kind}-{uuid}`. Es la que va en `overview_order`.",
+           "name": "key",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "`properties` (propiedades del registro) o `actions` (acciones personalizadas). Otro valor responde `422`.",
+           "enum": [
+            "properties",
+            "actions"
+           ],
+           "name": "kind",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "El título del bloque.",
+           "constraints": [
+            "al menos 1 caracteres",
+            "hasta 60 caracteres"
+           ],
+           "name": "title",
+           "required": true
+          },
+          {
+           "type": "array de string",
+           "description": "Solo en `properties`: las propiedades del objeto, en orden, con el mismo formato que `highlights`. Una archivada o borrada no es error: se guarda y la ficha la salta.",
+           "name": "property_ids"
+          },
+          {
+           "type": "array de string",
+           "description": "Solo en `actions`: los ids de acciones personalizadas del objeto, en orden. Una borrada no es error: se guarda y la ficha la salta.",
+           "name": "action_ids"
+          },
+          {
+           "type": "boolean",
+           "description": "Si la ficha lo pinta. Apagado conserva su lugar en `overview_order`.",
+           "name": "visible",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "Quién lo creó.",
+           "nullable": true,
+           "readOnly": true,
+           "name": "created_by"
+          },
+          {
+           "type": "string",
+           "description": "Cuándo se creó.",
+           "format": "date-time",
+           "readOnly": true,
+           "name": "created_at"
+          },
+          {
+           "type": "string",
+           "description": "Último cambio.",
+           "format": "date-time",
+           "readOnly": true,
+           "name": "updated_at"
+          }
+         ],
+         "name": "overview_widgets"
+        },
+        {
+         "type": "array de RecordQuickAction",
+         "description": "La barra bajo el nombre del registro, en orden. Lleva las seis acciones de fábrica y, entre ellas, las acciones personalizadas y las de apps del SDK que van en la barra. Al leer, una de fábrica que falta sale al final, visible, y se quitan sin error las claves de acciones borradas o de apps desinstaladas; una propia que va en la barra y no está en el arreglo sale al final. Una clave desconocida responde `422` con `UNKNOWN_QUICK_ACTION`, y una repetida se descarta.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Una acción de fábrica (`compose_email`, `call`, `schedule_meeting`, `new_task`, `new_note`, `log_activity`), una acción personalizada del objeto con `record_bar` en `placements` (`custom:<id>`) o una acción de registro de una app del SDK instalada con `record_bar` en `action_placements` (`sdk:<app_id>:<extension_id>`).",
+           "name": "key",
+           "required": true
+          },
+          {
+           "type": "boolean",
+           "description": "Si sale en la barra. Solo oculta las de fábrica: una propia sale por su `placements` o por el `action_placements` de su app, y el arreglo solo dice dónde.",
+           "name": "visible",
+           "required": true
+          }
+         ],
+         "name": "quick_actions"
         },
         {
          "type": "array de string",
