@@ -47828,48 +47828,23 @@
         }
       },
       "WebviewSource": {
-        "description": "El origen de una webview: una URL `https` de otro origen que Olibia, o un HTML subido de hasta 512 KB que corre sin origen.",
-        "oneOf": [
-          {
-            "type": "object",
-            "required": [
-              "kind",
-              "url"
-            ],
-            "properties": {
-              "kind": {
-                "type": "string",
-                "const": "url"
-              },
-              "url": {
-                "type": "string",
-                "description": "La URL de la web.",
-                "format": "uri"
-              }
-            }
+        "type": "object",
+        "description": "El origen de una webview: una URL `https` de otro origen que Olibia. Olibia no aloja archivos HTML: `kind` tiene un solo valor, `url`, y otro responde `422`.",
+        "required": [
+          "kind",
+          "url"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "url"
           },
-          {
-            "type": "object",
-            "required": [
-              "kind",
-              "html"
-            ],
-            "properties": {
-              "kind": {
-                "type": "string",
-                "const": "html"
-              },
-              "html": {
-                "type": "string",
-                "description": "El HTML."
-              },
-              "file_name": {
-                "type": "string",
-                "description": "Nombre del archivo."
-              }
-            }
+          "url": {
+            "type": "string",
+            "description": "La URL de la web.",
+            "format": "uri"
           }
-        ]
+        }
       },
       "WebviewApp": {
         "type": "object",

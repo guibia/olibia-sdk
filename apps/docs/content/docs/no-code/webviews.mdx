@@ -20,17 +20,14 @@ El contexto, los avisos y la navegación ya funcionan. El token de sesión firma
 
 ## Agregar una webview
 
-Hay dos formas de agregar una web:
-
-- Una URL que tú hospedas, como `https://app.tuempresa.com/olibia`.
-- Un archivo HTML que subes: una sola página, de hasta 512 KB.
+Una webview se agrega por su URL: una web que tú hospedas, como `https://app.tuempresa.com/olibia`. Olibia no aloja archivos HTML.
 
 Para agregarla necesitas poder gestionar la configuración.
 
 <Steps>
 
 1. En el menú **Apps**, elige **Agregar**.
-2. En **Origen**, pega la URL o sube el archivo HTML. Ponle un nombre y un ícono.
+2. En **Origen**, pega la URL. Ponle un nombre y un ícono.
 3. En **Conexión**, elige qué datos de la persona recibe tu web y copia el fragmento para pegar en tu página.
 4. En **Acceso**, elige quién ve la app.
 
@@ -55,7 +52,7 @@ Una app creada para la pestaña de un registro no aparece en el menú **Apps**. 
 
 ## Conectar tu web
 
-En una web por URL, carga el SDK y saluda:
+Carga el SDK y saluda:
 
 ```html title="index.html"
 <script src="https://<tu-olibia>/embed/olibia-embed.v1.js"></script>
@@ -66,8 +63,6 @@ En una web por URL, carga el SDK y saluda:
   });
 </script>
 ```
-
-En un archivo HTML subido, Olibia carga el SDK por ti. Usa `Olibia` directamente, sin la primera línea.
 
 Cuando tu web saluda, la barra de la app pasa de **Vista externa** a **Conectada a Olibia**.
 
@@ -136,12 +131,6 @@ Olibia.init({ hostOrigin: 'https://<tu-olibia>' });
 ```http title="Encabezado de tu servidor"
 Content-Security-Policy: frame-ancestors https://<tu-olibia>
 ```
-
-## Un archivo HTML subido
-
-Un archivo subido corre aislado y sin origen propio. No puede leer cookies ni almacenamiento, ni de Olibia ni suyos, y no recuerda nada entre visitas.
-
-Es una buena opción para una vista simple que consulta tu API. Para hablar con tu backend, pide el token de sesión y mándalo en tus llamadas.
 
 ## Si algo no funciona
 

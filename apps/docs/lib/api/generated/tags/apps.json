@@ -1109,55 +1109,22 @@
             "name": "description"
            },
            {
-            "type": "uno de",
+            "type": "object",
             "ref": "WebviewSource",
-            "description": "El origen de una webview: una URL `https` de otro origen que Olibia, o un HTML subido de hasta 512 KB que corre sin origen.",
-            "variants": [
+            "description": "El origen de una webview: una URL `https` de otro origen que Olibia. Olibia no aloja archivos HTML: `kind` tiene un solo valor, `url`, y otro responde `422`.",
+            "children": [
              {
-              "label": "Opción 1",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "url",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "La URL de la web.",
-                 "format": "uri",
-                 "name": "url",
-                 "required": true
-                }
-               ]
-              }
+              "type": "string",
+              "const": "url",
+              "name": "kind",
+              "required": true
              },
              {
-              "label": "Opción 2",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "html",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "El HTML.",
-                 "name": "html",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "Nombre del archivo.",
-                 "name": "file_name"
-                }
-               ]
-              }
+              "type": "string",
+              "description": "La URL de la web.",
+              "format": "uri",
+              "name": "url",
+              "required": true
              }
             ],
             "name": "source",
@@ -1896,55 +1863,22 @@
        "name": "description"
       },
       {
-       "type": "uno de",
+       "type": "object",
        "ref": "WebviewSource",
-       "description": "El origen de una webview: una URL `https` de otro origen que Olibia, o un HTML subido de hasta 512 KB que corre sin origen.",
-       "variants": [
+       "description": "El origen de una webview: una URL `https` de otro origen que Olibia. Olibia no aloja archivos HTML: `kind` tiene un solo valor, `url`, y otro responde `422`.",
+       "children": [
         {
-         "label": "Opción 1",
-         "node": {
-          "type": "object",
-          "children": [
-           {
-            "type": "string",
-            "const": "url",
-            "name": "kind",
-            "required": true
-           },
-           {
-            "type": "string",
-            "description": "La URL de la web.",
-            "format": "uri",
-            "name": "url",
-            "required": true
-           }
-          ]
-         }
+         "type": "string",
+         "const": "url",
+         "name": "kind",
+         "required": true
         },
         {
-         "label": "Opción 2",
-         "node": {
-          "type": "object",
-          "children": [
-           {
-            "type": "string",
-            "const": "html",
-            "name": "kind",
-            "required": true
-           },
-           {
-            "type": "string",
-            "description": "El HTML.",
-            "name": "html",
-            "required": true
-           },
-           {
-            "type": "string",
-            "description": "Nombre del archivo.",
-            "name": "file_name"
-           }
-          ]
-         }
+         "type": "string",
+         "description": "La URL de la web.",
+         "format": "uri",
+         "name": "url",
+         "required": true
         }
        ],
        "name": "source"
@@ -2983,55 +2917,22 @@
             "name": "description"
            },
            {
-            "type": "uno de",
+            "type": "object",
             "ref": "WebviewSource",
-            "description": "El origen de una webview: una URL `https` de otro origen que Olibia, o un HTML subido de hasta 512 KB que corre sin origen.",
-            "variants": [
+            "description": "El origen de una webview: una URL `https` de otro origen que Olibia. Olibia no aloja archivos HTML: `kind` tiene un solo valor, `url`, y otro responde `422`.",
+            "children": [
              {
-              "label": "Opción 1",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "url",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "La URL de la web.",
-                 "format": "uri",
-                 "name": "url",
-                 "required": true
-                }
-               ]
-              }
+              "type": "string",
+              "const": "url",
+              "name": "kind",
+              "required": true
              },
              {
-              "label": "Opción 2",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "html",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "El HTML.",
-                 "name": "html",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "Nombre del archivo.",
-                 "name": "file_name"
-                }
-               ]
-              }
+              "type": "string",
+              "description": "La URL de la web.",
+              "format": "uri",
+              "name": "url",
+              "required": true
              }
             ],
             "name": "source",
@@ -4594,55 +4495,22 @@
             "name": "description"
            },
            {
-            "type": "uno de",
+            "type": "object",
             "ref": "WebviewSource",
-            "description": "El origen de una webview: una URL `https` de otro origen que Olibia, o un HTML subido de hasta 512 KB que corre sin origen.",
-            "variants": [
+            "description": "El origen de una webview: una URL `https` de otro origen que Olibia. Olibia no aloja archivos HTML: `kind` tiene un solo valor, `url`, y otro responde `422`.",
+            "children": [
              {
-              "label": "Opción 1",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "url",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "La URL de la web.",
-                 "format": "uri",
-                 "name": "url",
-                 "required": true
-                }
-               ]
-              }
+              "type": "string",
+              "const": "url",
+              "name": "kind",
+              "required": true
              },
              {
-              "label": "Opción 2",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "html",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "El HTML.",
-                 "name": "html",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "Nombre del archivo.",
-                 "name": "file_name"
-                }
-               ]
-              }
+              "type": "string",
+              "description": "La URL de la web.",
+              "format": "uri",
+              "name": "url",
+              "required": true
              }
             ],
             "name": "source",
@@ -5452,55 +5320,22 @@
        "name": "description"
       },
       {
-       "type": "uno de",
+       "type": "object",
        "ref": "WebviewSource",
-       "description": "El origen de una webview: una URL `https` de otro origen que Olibia, o un HTML subido de hasta 512 KB que corre sin origen.",
-       "variants": [
+       "description": "El origen de una webview: una URL `https` de otro origen que Olibia. Olibia no aloja archivos HTML: `kind` tiene un solo valor, `url`, y otro responde `422`.",
+       "children": [
         {
-         "label": "Opción 1",
-         "node": {
-          "type": "object",
-          "children": [
-           {
-            "type": "string",
-            "const": "url",
-            "name": "kind",
-            "required": true
-           },
-           {
-            "type": "string",
-            "description": "La URL de la web.",
-            "format": "uri",
-            "name": "url",
-            "required": true
-           }
-          ]
-         }
+         "type": "string",
+         "const": "url",
+         "name": "kind",
+         "required": true
         },
         {
-         "label": "Opción 2",
-         "node": {
-          "type": "object",
-          "children": [
-           {
-            "type": "string",
-            "const": "html",
-            "name": "kind",
-            "required": true
-           },
-           {
-            "type": "string",
-            "description": "El HTML.",
-            "name": "html",
-            "required": true
-           },
-           {
-            "type": "string",
-            "description": "Nombre del archivo.",
-            "name": "file_name"
-           }
-          ]
-         }
+         "type": "string",
+         "description": "La URL de la web.",
+         "format": "uri",
+         "name": "url",
+         "required": true
         }
        ],
        "name": "source"
@@ -6621,55 +6456,22 @@
             "name": "description"
            },
            {
-            "type": "uno de",
+            "type": "object",
             "ref": "WebviewSource",
-            "description": "El origen de una webview: una URL `https` de otro origen que Olibia, o un HTML subido de hasta 512 KB que corre sin origen.",
-            "variants": [
+            "description": "El origen de una webview: una URL `https` de otro origen que Olibia. Olibia no aloja archivos HTML: `kind` tiene un solo valor, `url`, y otro responde `422`.",
+            "children": [
              {
-              "label": "Opción 1",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "url",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "La URL de la web.",
-                 "format": "uri",
-                 "name": "url",
-                 "required": true
-                }
-               ]
-              }
+              "type": "string",
+              "const": "url",
+              "name": "kind",
+              "required": true
              },
              {
-              "label": "Opción 2",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "html",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "El HTML.",
-                 "name": "html",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "Nombre del archivo.",
-                 "name": "file_name"
-                }
-               ]
-              }
+              "type": "string",
+              "description": "La URL de la web.",
+              "format": "uri",
+              "name": "url",
+              "required": true
              }
             ],
             "name": "source",
@@ -8345,55 +8147,22 @@
             "name": "description"
            },
            {
-            "type": "uno de",
+            "type": "object",
             "ref": "WebviewSource",
-            "description": "El origen de una webview: una URL `https` de otro origen que Olibia, o un HTML subido de hasta 512 KB que corre sin origen.",
-            "variants": [
+            "description": "El origen de una webview: una URL `https` de otro origen que Olibia. Olibia no aloja archivos HTML: `kind` tiene un solo valor, `url`, y otro responde `422`.",
+            "children": [
              {
-              "label": "Opción 1",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "url",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "La URL de la web.",
-                 "format": "uri",
-                 "name": "url",
-                 "required": true
-                }
-               ]
-              }
+              "type": "string",
+              "const": "url",
+              "name": "kind",
+              "required": true
              },
              {
-              "label": "Opción 2",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "html",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "El HTML.",
-                 "name": "html",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "Nombre del archivo.",
-                 "name": "file_name"
-                }
-               ]
-              }
+              "type": "string",
+              "description": "La URL de la web.",
+              "format": "uri",
+              "name": "url",
+              "required": true
              }
             ],
             "name": "source",
@@ -10027,55 +9796,22 @@
             "name": "description"
            },
            {
-            "type": "uno de",
+            "type": "object",
             "ref": "WebviewSource",
-            "description": "El origen de una webview: una URL `https` de otro origen que Olibia, o un HTML subido de hasta 512 KB que corre sin origen.",
-            "variants": [
+            "description": "El origen de una webview: una URL `https` de otro origen que Olibia. Olibia no aloja archivos HTML: `kind` tiene un solo valor, `url`, y otro responde `422`.",
+            "children": [
              {
-              "label": "Opción 1",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "url",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "La URL de la web.",
-                 "format": "uri",
-                 "name": "url",
-                 "required": true
-                }
-               ]
-              }
+              "type": "string",
+              "const": "url",
+              "name": "kind",
+              "required": true
              },
              {
-              "label": "Opción 2",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "html",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "El HTML.",
-                 "name": "html",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "Nombre del archivo.",
-                 "name": "file_name"
-                }
-               ]
-              }
+              "type": "string",
+              "description": "La URL de la web.",
+              "format": "uri",
+              "name": "url",
+              "required": true
              }
             ],
             "name": "source",
@@ -11650,55 +11386,22 @@
             "name": "description"
            },
            {
-            "type": "uno de",
+            "type": "object",
             "ref": "WebviewSource",
-            "description": "El origen de una webview: una URL `https` de otro origen que Olibia, o un HTML subido de hasta 512 KB que corre sin origen.",
-            "variants": [
+            "description": "El origen de una webview: una URL `https` de otro origen que Olibia. Olibia no aloja archivos HTML: `kind` tiene un solo valor, `url`, y otro responde `422`.",
+            "children": [
              {
-              "label": "Opción 1",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "url",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "La URL de la web.",
-                 "format": "uri",
-                 "name": "url",
-                 "required": true
-                }
-               ]
-              }
+              "type": "string",
+              "const": "url",
+              "name": "kind",
+              "required": true
              },
              {
-              "label": "Opción 2",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "html",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "El HTML.",
-                 "name": "html",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "Nombre del archivo.",
-                 "name": "file_name"
-                }
-               ]
-              }
+              "type": "string",
+              "description": "La URL de la web.",
+              "format": "uri",
+              "name": "url",
+              "required": true
              }
             ],
             "name": "source",
@@ -14313,55 +14016,22 @@
             "name": "description"
            },
            {
-            "type": "uno de",
+            "type": "object",
             "ref": "WebviewSource",
-            "description": "El origen de una webview: una URL `https` de otro origen que Olibia, o un HTML subido de hasta 512 KB que corre sin origen.",
-            "variants": [
+            "description": "El origen de una webview: una URL `https` de otro origen que Olibia. Olibia no aloja archivos HTML: `kind` tiene un solo valor, `url`, y otro responde `422`.",
+            "children": [
              {
-              "label": "Opción 1",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "url",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "La URL de la web.",
-                 "format": "uri",
-                 "name": "url",
-                 "required": true
-                }
-               ]
-              }
+              "type": "string",
+              "const": "url",
+              "name": "kind",
+              "required": true
              },
              {
-              "label": "Opción 2",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "html",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "El HTML.",
-                 "name": "html",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "Nombre del archivo.",
-                 "name": "file_name"
-                }
-               ]
-              }
+              "type": "string",
+              "description": "La URL de la web.",
+              "format": "uri",
+              "name": "url",
+              "required": true
              }
             ],
             "name": "source",
@@ -21601,55 +21271,22 @@
             "name": "description"
            },
            {
-            "type": "uno de",
+            "type": "object",
             "ref": "WebviewSource",
-            "description": "El origen de una webview: una URL `https` de otro origen que Olibia, o un HTML subido de hasta 512 KB que corre sin origen.",
-            "variants": [
+            "description": "El origen de una webview: una URL `https` de otro origen que Olibia. Olibia no aloja archivos HTML: `kind` tiene un solo valor, `url`, y otro responde `422`.",
+            "children": [
              {
-              "label": "Opción 1",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "url",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "La URL de la web.",
-                 "format": "uri",
-                 "name": "url",
-                 "required": true
-                }
-               ]
-              }
+              "type": "string",
+              "const": "url",
+              "name": "kind",
+              "required": true
              },
              {
-              "label": "Opción 2",
-              "node": {
-               "type": "object",
-               "children": [
-                {
-                 "type": "string",
-                 "const": "html",
-                 "name": "kind",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "El HTML.",
-                 "name": "html",
-                 "required": true
-                },
-                {
-                 "type": "string",
-                 "description": "Nombre del archivo.",
-                 "name": "file_name"
-                }
-               ]
-              }
+              "type": "string",
+              "description": "La URL de la web.",
+              "format": "uri",
+              "name": "url",
+              "required": true
              }
             ],
             "name": "source",
