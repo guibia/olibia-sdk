@@ -609,6 +609,25 @@
          "name": "response"
         },
         {
+         "type": "object",
+         "description": "Solo en una acción que corre una automatización y llegó a ese paso: cuál. La automatización corre aparte, después de responder: `done` dice que quedó en marcha, no que terminó. Con `failed`, no se pudo correr y los cambios del registro, si los hubo, ya quedaron.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Id de la regla de Automatizaciones.",
+           "format": "uuid",
+           "name": "rule_id",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "El nombre que tenía la automatización al correr.",
+           "name": "name"
+          }
+         ],
+         "name": "workflow"
+        },
+        {
          "type": "uno de",
          "variants": [
           {
@@ -1392,6 +1411,25 @@
           }
          ],
          "name": "response"
+        },
+        {
+         "type": "object",
+         "description": "Solo en una acción que corre una automatización y llegó a ese paso: cuál. La automatización corre aparte, después de responder: `done` dice que quedó en marcha, no que terminó. Con `failed`, no se pudo correr y los cambios del registro, si los hubo, ya quedaron.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Id de la regla de Automatizaciones.",
+           "format": "uuid",
+           "name": "rule_id",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "El nombre que tenía la automatización al correr.",
+           "name": "name"
+          }
+         ],
+         "name": "workflow"
         },
         {
          "type": "uno de",
@@ -2415,6 +2453,25 @@
          "name": "response"
         },
         {
+         "type": "object",
+         "description": "Solo en una acción que corre una automatización y llegó a ese paso: cuál. La automatización corre aparte, después de responder: `done` dice que quedó en marcha, no que terminó. Con `failed`, no se pudo correr y los cambios del registro, si los hubo, ya quedaron.",
+         "children": [
+          {
+           "type": "string",
+           "description": "Id de la regla de Automatizaciones.",
+           "format": "uuid",
+           "name": "rule_id",
+           "required": true
+          },
+          {
+           "type": "string",
+           "description": "El nombre que tenía la automatización al correr.",
+           "name": "name"
+          }
+         ],
+         "name": "workflow"
+        },
+        {
          "type": "uno de",
          "variants": [
           {
@@ -2720,7 +2777,7 @@
      {
       "label": "200",
       "lang": "json",
-      "code": "{\n  \"data\": [\n    {\n      \"id\": \"6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n      \"object\": \"company\",\n      \"name\": \"Aprobar empresa\",\n      \"submit_label\": \"Aprobar\",\n      \"icon\": {\n        \"type\": \"ds\",\n        \"value\": \"flashlight\",\n        \"color\": \"orange\"\n      },\n      \"description\": \"Marca la empresa como aprobada\",\n      \"order_index\": 0,\n      \"placements\": [\n        \"overview\",\n        \"record_bar\"\n      ],\n      \"fields\": [\n        {\n          \"kind\": \"property\",\n          \"attribute\": \"city\"\n        },\n        {\n          \"kind\": \"input\",\n          \"key\": \"motivo\",\n          \"label\": \"Motivo\",\n          \"type\": \"text\",\n          \"required\": true\n        }\n      ],\n      \"rules\": [],\n      \"update_record\": {\n        \"enabled\": true,\n        \"fixed_values\": [\n          {\n            \"attribute\": \"status\",\n            \"value\": \"approved\",\n            \"label\": \"Aprobado\"\n          }\n        ]\n      },\n      \"access\": {\n        \"mode\": \"restricted\",\n        \"subjects\": [\n          {\n            \"subject_type\": \"role\",\n            \"subject_id\": \"Ventas\"\n          }\n        ]\n      },\n      \"visibility\": null,\n      \"confirmation\": {\n        \"required\": true,\n        \"message\": \"\"\n      },\n      \"can_execute\": true\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": null,\n    \"has_more\": false\n  }\n}"
+      "code": "{\n  \"data\": [\n    {\n      \"id\": \"6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n      \"object\": \"company\",\n      \"name\": \"Aprobar empresa\",\n      \"submit_label\": \"Aprobar\",\n      \"icon\": {\n        \"type\": \"ds\",\n        \"value\": \"flashlight\",\n        \"color\": \"orange\"\n      },\n      \"description\": \"Marca la empresa como aprobada\",\n      \"order_index\": 0,\n      \"placements\": [\n        \"overview\",\n        \"record_bar\"\n      ],\n      \"fields\": [\n        {\n          \"kind\": \"property\",\n          \"attribute\": \"city\"\n        },\n        {\n          \"kind\": \"input\",\n          \"key\": \"motivo\",\n          \"label\": \"Motivo\",\n          \"type\": \"text\",\n          \"required\": true\n        }\n      ],\n      \"rules\": [],\n      \"update_record\": {\n        \"enabled\": true,\n        \"fixed_values\": [\n          {\n            \"attribute\": \"status\",\n            \"value\": \"approved\",\n            \"label\": \"Aprobado\"\n          }\n        ]\n      },\n      \"access\": {\n        \"mode\": \"restricted\",\n        \"subjects\": [\n          {\n            \"subject_type\": \"role\",\n            \"subject_id\": \"Ventas\"\n          }\n        ]\n      },\n      \"visibility\": null,\n      \"workflow\": null,\n      \"confirmation\": {\n        \"required\": true,\n        \"message\": \"\"\n      },\n      \"can_execute\": true\n    }\n  ],\n  \"pagination\": {\n    \"next_cursor\": null,\n    \"has_more\": false\n  }\n}"
      }
     ]
    },
@@ -3067,6 +3124,37 @@
          "name": "request"
         },
         {
+         "type": "uno de",
+         "description": "La automatización que corre al ejecutar, después del endpoint y de los cambios del registro. `null`, o la falta del campo en una acción guardada antes de él, es que no corre ninguna.",
+         "variants": [
+          {
+           "label": "CustomActionWorkflow",
+           "node": {
+            "type": "object",
+            "ref": "CustomActionWorkflow",
+            "description": "La automatización que corre una acción sobre el registro: una regla activa del mismo objeto que se pueda correr a pedido, como «Correr sobre un registro» en Automatizaciones. No sirven las programadas (`schedule`) ni las de validación (`before_*`).",
+            "children": [
+             {
+              "type": "string",
+              "description": "Id de la regla de Automatizaciones (`/workflow-rules/{id}`).",
+              "format": "uuid",
+              "name": "rule_id",
+              "required": true
+             }
+            ]
+           }
+          },
+          {
+           "label": "Opción 2",
+           "node": {
+            "type": "cualquiera",
+            "nullable": true
+           }
+          }
+         ],
+         "name": "workflow"
+        },
+        {
          "type": "object",
          "ref": "SubjectAccess",
          "description": "Quién ve y ejecuta una app o una acción. No es control de acceso a datos: lo que cada quien ve adentro lo decide su rol.",
@@ -3289,7 +3377,7 @@
    "method": "POST",
    "path": "/v1/objects/{object}/custom-actions",
    "summary": "Crea una acción personalizada",
-   "description": "Crea una acción personalizada para un objeto: un botón de la ficha que abre un formulario y, al confirmar, actualiza el registro o llama a un endpoint. Entra al catálogo como `custom.{id}`.",
+   "description": "Crea una acción personalizada para un objeto: un botón de la ficha que abre un formulario y, al confirmar, actualiza el registro, llama a un endpoint, corre una automatización o combina las tres. Entra al catálogo como `custom.{id}`.",
    "beta": false,
    "auth": {
     "mode": "token",
@@ -3363,7 +3451,7 @@
      {
       "label": "201",
       "lang": "json",
-      "code": "{\n  \"data\": {\n    \"id\": \"6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n    \"object\": \"company\",\n    \"name\": \"Aprobar empresa\",\n    \"submit_label\": \"Aprobar\",\n    \"icon\": {\n      \"type\": \"ds\",\n      \"value\": \"flashlight\",\n      \"color\": \"orange\"\n    },\n    \"description\": \"Marca la empresa como aprobada\",\n    \"order_index\": 0,\n    \"placements\": [\n      \"overview\",\n      \"record_bar\"\n    ],\n    \"fields\": [\n      {\n        \"kind\": \"property\",\n        \"attribute\": \"city\"\n      },\n      {\n        \"kind\": \"input\",\n        \"key\": \"motivo\",\n        \"label\": \"Motivo\",\n        \"type\": \"text\",\n        \"required\": true\n      }\n    ],\n    \"rules\": [],\n    \"update_record\": {\n      \"enabled\": true,\n      \"fixed_values\": [\n        {\n          \"attribute\": \"status\",\n          \"value\": \"approved\",\n          \"label\": \"Aprobado\"\n        }\n      ]\n    },\n    \"access\": {\n      \"mode\": \"restricted\",\n      \"subjects\": [\n        {\n          \"subject_type\": \"role\",\n          \"subject_id\": \"Ventas\"\n        }\n      ]\n    },\n    \"visibility\": null,\n    \"confirmation\": {\n      \"required\": true,\n      \"message\": \"\"\n    },\n    \"can_execute\": true\n  }\n}"
+      "code": "{\n  \"data\": {\n    \"id\": \"6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n    \"object\": \"company\",\n    \"name\": \"Aprobar empresa\",\n    \"submit_label\": \"Aprobar\",\n    \"icon\": {\n      \"type\": \"ds\",\n      \"value\": \"flashlight\",\n      \"color\": \"orange\"\n    },\n    \"description\": \"Marca la empresa como aprobada\",\n    \"order_index\": 0,\n    \"placements\": [\n      \"overview\",\n      \"record_bar\"\n    ],\n    \"fields\": [\n      {\n        \"kind\": \"property\",\n        \"attribute\": \"city\"\n      },\n      {\n        \"kind\": \"input\",\n        \"key\": \"motivo\",\n        \"label\": \"Motivo\",\n        \"type\": \"text\",\n        \"required\": true\n      }\n    ],\n    \"rules\": [],\n    \"update_record\": {\n      \"enabled\": true,\n      \"fixed_values\": [\n        {\n          \"attribute\": \"status\",\n          \"value\": \"approved\",\n          \"label\": \"Aprobado\"\n        }\n      ]\n    },\n    \"access\": {\n      \"mode\": \"restricted\",\n      \"subjects\": [\n        {\n          \"subject_type\": \"role\",\n          \"subject_id\": \"Ventas\"\n        }\n      ]\n    },\n    \"visibility\": null,\n    \"workflow\": null,\n    \"confirmation\": {\n      \"required\": true,\n      \"message\": \"\"\n    },\n    \"can_execute\": true\n  }\n}"
      }
     ]
    },
@@ -3373,7 +3461,7 @@
     "schema": {
      "type": "object",
      "ref": "CustomActionInput",
-     "description": "Datos para crear o cambiar una acción personalizada. Al crear, `name` es obligatorio. Al cambiar, lo que no viaja queda igual y `null` en `group`, en `submit_label` o en `icon` lo quita. Una acción sin efecto responde `422`.",
+     "description": "Datos para crear o cambiar una acción personalizada. Al crear, `name` es obligatorio. Al cambiar, lo que no viaja queda igual y `null` en `group`, en `submit_label`, en `icon` o en `workflow` lo quita. Una acción sin efecto (no actualiza el registro, no llama a un endpoint ni corre una automatización) responde `422`.",
      "children": [
       {
        "type": "string",
@@ -3578,6 +3666,37 @@
        "description": "La llamada a un endpoint.",
        "open": true,
        "name": "request"
+      },
+      {
+       "type": "uno de",
+       "description": "La automatización que corre al ejecutar. `null` la quita. Una regla que no existe, que es de otro objeto, que no está activa o que no se puede correr sobre un registro responde `422`.",
+       "variants": [
+        {
+         "label": "CustomActionWorkflow",
+         "node": {
+          "type": "object",
+          "ref": "CustomActionWorkflow",
+          "description": "La automatización que corre una acción sobre el registro: una regla activa del mismo objeto que se pueda correr a pedido, como «Correr sobre un registro» en Automatizaciones. No sirven las programadas (`schedule`) ni las de validación (`before_*`).",
+          "children": [
+           {
+            "type": "string",
+            "description": "Id de la regla de Automatizaciones (`/workflow-rules/{id}`).",
+            "format": "uuid",
+            "name": "rule_id",
+            "required": true
+           }
+          ]
+         }
+        },
+        {
+         "label": "Opción 2",
+         "node": {
+          "type": "cualquiera",
+          "nullable": true
+         }
+        }
+       ],
+       "name": "workflow"
       },
       {
        "type": "object",
@@ -4086,6 +4205,37 @@
          "name": "request"
         },
         {
+         "type": "uno de",
+         "description": "La automatización que corre al ejecutar, después del endpoint y de los cambios del registro. `null`, o la falta del campo en una acción guardada antes de él, es que no corre ninguna.",
+         "variants": [
+          {
+           "label": "CustomActionWorkflow",
+           "node": {
+            "type": "object",
+            "ref": "CustomActionWorkflow",
+            "description": "La automatización que corre una acción sobre el registro: una regla activa del mismo objeto que se pueda correr a pedido, como «Correr sobre un registro» en Automatizaciones. No sirven las programadas (`schedule`) ni las de validación (`before_*`).",
+            "children": [
+             {
+              "type": "string",
+              "description": "Id de la regla de Automatizaciones (`/workflow-rules/{id}`).",
+              "format": "uuid",
+              "name": "rule_id",
+              "required": true
+             }
+            ]
+           }
+          },
+          {
+           "label": "Opción 2",
+           "node": {
+            "type": "cualquiera",
+            "nullable": true
+           }
+          }
+         ],
+         "name": "workflow"
+        },
+        {
          "type": "object",
          "ref": "SubjectAccess",
          "description": "Quién ve y ejecuta una app o una acción. No es control de acceso a datos: lo que cada quien ve adentro lo decide su rol.",
@@ -4338,7 +4488,7 @@
      {
       "label": "200",
       "lang": "json",
-      "code": "{\n  \"data\": {\n    \"id\": \"6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n    \"object\": \"company\",\n    \"name\": \"Aprobar empresa\",\n    \"submit_label\": \"Aprobar\",\n    \"icon\": {\n      \"type\": \"ds\",\n      \"value\": \"flashlight\",\n      \"color\": \"orange\"\n    },\n    \"description\": \"Marca la empresa como aprobada\",\n    \"order_index\": 0,\n    \"placements\": [\n      \"overview\",\n      \"record_bar\"\n    ],\n    \"fields\": [\n      {\n        \"kind\": \"property\",\n        \"attribute\": \"city\"\n      },\n      {\n        \"kind\": \"input\",\n        \"key\": \"motivo\",\n        \"label\": \"Motivo\",\n        \"type\": \"text\",\n        \"required\": false\n      },\n      {\n        \"kind\": \"input\",\n        \"key\": \"canal\",\n        \"label\": \"Canal\",\n        \"type\": \"select\",\n        \"required\": false,\n        \"options\": [\n          {\n            \"value\": \"telefono\",\n            \"label\": \"Teléfono\"\n          },\n          {\n            \"value\": \"correo\",\n            \"label\": \"Correo\"\n          }\n        ]\n      }\n    ],\n    \"rules\": [\n      {\n        \"id\": \"r_1\",\n        \"controller_attribute\": \"input:canal\",\n        \"operator\": \"is_equal_to\",\n        \"comparison_values\": [\n          \"telefono\"\n        ],\n        \"dependents\": [\n          {\n            \"attribute\": \"input:motivo\",\n            \"make_required\": true\n          }\n        ]\n      }\n    ],\n    \"update_record\": {\n      \"enabled\": true,\n      \"fixed_values\": [\n        {\n          \"attribute\": \"status\",\n          \"value\": \"approved\",\n          \"label\": \"Aprobado\"\n        }\n      ]\n    },\n    \"access\": {\n      \"mode\": \"restricted\",\n      \"subjects\": [\n        {\n          \"subject_type\": \"role\",\n          \"subject_id\": \"Ventas\"\n        }\n      ]\n    },\n    \"visibility\": {\n      \"action\": \"show\",\n      \"match\": \"all\",\n      \"conditions\": [\n        {\n          \"id\": \"c_1\",\n          \"attribute\": \"stage\",\n          \"operator\": \"is\",\n          \"value\": \"f4b8d2e6-1c37-4a95-8d0e-9a2c5b7e3f16\"\n        }\n      ]\n    },\n    \"confirmation\": {\n      \"required\": true,\n      \"message\": \"\"\n    },\n    \"can_execute\": true\n  }\n}"
+      "code": "{\n  \"data\": {\n    \"id\": \"6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n    \"object\": \"company\",\n    \"name\": \"Aprobar empresa\",\n    \"submit_label\": \"Aprobar\",\n    \"icon\": {\n      \"type\": \"ds\",\n      \"value\": \"flashlight\",\n      \"color\": \"orange\"\n    },\n    \"description\": \"Marca la empresa como aprobada\",\n    \"order_index\": 0,\n    \"placements\": [\n      \"overview\",\n      \"record_bar\"\n    ],\n    \"fields\": [\n      {\n        \"kind\": \"property\",\n        \"attribute\": \"city\"\n      },\n      {\n        \"kind\": \"input\",\n        \"key\": \"motivo\",\n        \"label\": \"Motivo\",\n        \"type\": \"text\",\n        \"required\": false\n      },\n      {\n        \"kind\": \"input\",\n        \"key\": \"canal\",\n        \"label\": \"Canal\",\n        \"type\": \"select\",\n        \"required\": false,\n        \"options\": [\n          {\n            \"value\": \"telefono\",\n            \"label\": \"Teléfono\"\n          },\n          {\n            \"value\": \"correo\",\n            \"label\": \"Correo\"\n          }\n        ]\n      }\n    ],\n    \"rules\": [\n      {\n        \"id\": \"r_1\",\n        \"controller_attribute\": \"input:canal\",\n        \"operator\": \"is_equal_to\",\n        \"comparison_values\": [\n          \"telefono\"\n        ],\n        \"dependents\": [\n          {\n            \"attribute\": \"input:motivo\",\n            \"make_required\": true\n          }\n        ]\n      }\n    ],\n    \"update_record\": {\n      \"enabled\": true,\n      \"fixed_values\": [\n        {\n          \"attribute\": \"status\",\n          \"value\": \"approved\",\n          \"label\": \"Aprobado\"\n        }\n      ]\n    },\n    \"workflow\": {\n      \"rule_id\": \"4f8a2c1e-9b3d-4e7a-8c5f-1d2e3f4a5b6c\"\n    },\n    \"access\": {\n      \"mode\": \"restricted\",\n      \"subjects\": [\n        {\n          \"subject_type\": \"role\",\n          \"subject_id\": \"Ventas\"\n        }\n      ]\n    },\n    \"visibility\": {\n      \"action\": \"show\",\n      \"match\": \"all\",\n      \"conditions\": [\n        {\n          \"id\": \"c_1\",\n          \"attribute\": \"stage\",\n          \"operator\": \"is\",\n          \"value\": \"f4b8d2e6-1c37-4a95-8d0e-9a2c5b7e3f16\"\n        }\n      ]\n    },\n    \"confirmation\": {\n      \"required\": true,\n      \"message\": \"\"\n    },\n    \"can_execute\": true\n  }\n}"
      }
     ]
    },
@@ -4687,6 +4837,37 @@
          "name": "request"
         },
         {
+         "type": "uno de",
+         "description": "La automatización que corre al ejecutar, después del endpoint y de los cambios del registro. `null`, o la falta del campo en una acción guardada antes de él, es que no corre ninguna.",
+         "variants": [
+          {
+           "label": "CustomActionWorkflow",
+           "node": {
+            "type": "object",
+            "ref": "CustomActionWorkflow",
+            "description": "La automatización que corre una acción sobre el registro: una regla activa del mismo objeto que se pueda correr a pedido, como «Correr sobre un registro» en Automatizaciones. No sirven las programadas (`schedule`) ni las de validación (`before_*`).",
+            "children": [
+             {
+              "type": "string",
+              "description": "Id de la regla de Automatizaciones (`/workflow-rules/{id}`).",
+              "format": "uuid",
+              "name": "rule_id",
+              "required": true
+             }
+            ]
+           }
+          },
+          {
+           "label": "Opción 2",
+           "node": {
+            "type": "cualquiera",
+            "nullable": true
+           }
+          }
+         ],
+         "name": "workflow"
+        },
+        {
          "type": "object",
          "ref": "SubjectAccess",
          "description": "Quién ve y ejecuta una app o una acción. No es control de acceso a datos: lo que cada quien ve adentro lo decide su rol.",
@@ -4949,14 +5130,14 @@
      {
       "label": "curl",
       "lang": "bash",
-      "code": "curl -X PATCH 'https://api.olibia.example/v1/custom-actions/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"name\": \"Aprobar la empresa\"\n}'"
+      "code": "curl -X PATCH 'https://api.olibia.example/v1/custom-actions/{id}' \\\n  -H 'Authorization: Bearer olb_live_••••••••••••••••••••' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n  \"name\": \"Aprobar la empresa\",\n  \"workflow\": {\n    \"rule_id\": \"4f8a2c1e-9b3d-4e7a-8c5f-1d2e3f4a5b6c\"\n  }\n}'"
      }
     ],
     "response": [
      {
       "label": "200",
       "lang": "json",
-      "code": "{\n  \"data\": {\n    \"id\": \"6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n    \"object\": \"company\",\n    \"name\": \"Aprobar la empresa\",\n    \"submit_label\": \"Aprobar\",\n    \"icon\": {\n      \"type\": \"ds\",\n      \"value\": \"flashlight\",\n      \"color\": \"orange\"\n    },\n    \"description\": \"Marca la empresa como aprobada\",\n    \"order_index\": 0,\n    \"placements\": [\n      \"overview\",\n      \"record_bar\"\n    ],\n    \"fields\": [\n      {\n        \"kind\": \"property\",\n        \"attribute\": \"city\"\n      },\n      {\n        \"kind\": \"input\",\n        \"key\": \"motivo\",\n        \"label\": \"Motivo\",\n        \"type\": \"text\",\n        \"required\": true\n      }\n    ],\n    \"rules\": [],\n    \"update_record\": {\n      \"enabled\": true,\n      \"fixed_values\": [\n        {\n          \"attribute\": \"status\",\n          \"value\": \"approved\",\n          \"label\": \"Aprobado\"\n        }\n      ]\n    },\n    \"access\": {\n      \"mode\": \"restricted\",\n      \"subjects\": [\n        {\n          \"subject_type\": \"role\",\n          \"subject_id\": \"Ventas\"\n        }\n      ]\n    },\n    \"visibility\": null,\n    \"confirmation\": {\n      \"required\": true,\n      \"message\": \"\"\n    },\n    \"can_execute\": true\n  }\n}"
+      "code": "{\n  \"data\": {\n    \"id\": \"6b0f2c1e-d5e7-4a01-a4d6-02af2b4d8e13\",\n    \"object\": \"company\",\n    \"name\": \"Aprobar la empresa\",\n    \"submit_label\": \"Aprobar\",\n    \"icon\": {\n      \"type\": \"ds\",\n      \"value\": \"flashlight\",\n      \"color\": \"orange\"\n    },\n    \"description\": \"Marca la empresa como aprobada\",\n    \"order_index\": 0,\n    \"placements\": [\n      \"overview\",\n      \"record_bar\"\n    ],\n    \"fields\": [\n      {\n        \"kind\": \"property\",\n        \"attribute\": \"city\"\n      },\n      {\n        \"kind\": \"input\",\n        \"key\": \"motivo\",\n        \"label\": \"Motivo\",\n        \"type\": \"text\",\n        \"required\": true\n      }\n    ],\n    \"rules\": [],\n    \"update_record\": {\n      \"enabled\": true,\n      \"fixed_values\": [\n        {\n          \"attribute\": \"status\",\n          \"value\": \"approved\",\n          \"label\": \"Aprobado\"\n        }\n      ]\n    },\n    \"access\": {\n      \"mode\": \"restricted\",\n      \"subjects\": [\n        {\n          \"subject_type\": \"role\",\n          \"subject_id\": \"Ventas\"\n        }\n      ]\n    },\n    \"visibility\": null,\n    \"workflow\": null,\n    \"confirmation\": {\n      \"required\": true,\n      \"message\": \"\"\n    },\n    \"can_execute\": true\n  }\n}"
      }
     ]
    },
@@ -4966,7 +5147,7 @@
     "schema": {
      "type": "object",
      "ref": "CustomActionInput",
-     "description": "Datos para crear o cambiar una acción personalizada. Al crear, `name` es obligatorio. Al cambiar, lo que no viaja queda igual y `null` en `group`, en `submit_label` o en `icon` lo quita. Una acción sin efecto responde `422`.",
+     "description": "Datos para crear o cambiar una acción personalizada. Al crear, `name` es obligatorio. Al cambiar, lo que no viaja queda igual y `null` en `group`, en `submit_label`, en `icon` o en `workflow` lo quita. Una acción sin efecto (no actualiza el registro, no llama a un endpoint ni corre una automatización) responde `422`.",
      "children": [
       {
        "type": "string",
@@ -5171,6 +5352,37 @@
        "description": "La llamada a un endpoint.",
        "open": true,
        "name": "request"
+      },
+      {
+       "type": "uno de",
+       "description": "La automatización que corre al ejecutar. `null` la quita. Una regla que no existe, que es de otro objeto, que no está activa o que no se puede correr sobre un registro responde `422`.",
+       "variants": [
+        {
+         "label": "CustomActionWorkflow",
+         "node": {
+          "type": "object",
+          "ref": "CustomActionWorkflow",
+          "description": "La automatización que corre una acción sobre el registro: una regla activa del mismo objeto que se pueda correr a pedido, como «Correr sobre un registro» en Automatizaciones. No sirven las programadas (`schedule`) ni las de validación (`before_*`).",
+          "children": [
+           {
+            "type": "string",
+            "description": "Id de la regla de Automatizaciones (`/workflow-rules/{id}`).",
+            "format": "uuid",
+            "name": "rule_id",
+            "required": true
+           }
+          ]
+         }
+        },
+        {
+         "label": "Opción 2",
+         "node": {
+          "type": "cualquiera",
+          "nullable": true
+         }
+        }
+       ],
+       "name": "workflow"
       },
       {
        "type": "object",
@@ -5677,6 +5889,37 @@
          ],
          "open": true,
          "name": "request"
+        },
+        {
+         "type": "uno de",
+         "description": "La automatización que corre al ejecutar, después del endpoint y de los cambios del registro. `null`, o la falta del campo en una acción guardada antes de él, es que no corre ninguna.",
+         "variants": [
+          {
+           "label": "CustomActionWorkflow",
+           "node": {
+            "type": "object",
+            "ref": "CustomActionWorkflow",
+            "description": "La automatización que corre una acción sobre el registro: una regla activa del mismo objeto que se pueda correr a pedido, como «Correr sobre un registro» en Automatizaciones. No sirven las programadas (`schedule`) ni las de validación (`before_*`).",
+            "children": [
+             {
+              "type": "string",
+              "description": "Id de la regla de Automatizaciones (`/workflow-rules/{id}`).",
+              "format": "uuid",
+              "name": "rule_id",
+              "required": true
+             }
+            ]
+           }
+          },
+          {
+           "label": "Opción 2",
+           "node": {
+            "type": "cualquiera",
+            "nullable": true
+           }
+          }
+         ],
+         "name": "workflow"
         },
         {
          "type": "object",

@@ -16441,6 +16441,7 @@ paths:
                         - subject_type: role
                           subject_id: Ventas
                     visibility: null
+                    workflow: null
                     confirmation:
                       required: true
                       message: ''
@@ -16455,7 +16456,7 @@ paths:
     post:
       operationId: createCustomAction
       summary: Crea una acción personalizada
-      description: 'Crea una acción personalizada para un objeto: un botón de la ficha que abre un formulario y, al confirmar, actualiza el registro o llama a un endpoint. Entra al catálogo como `custom.{id}`.'
+      description: 'Crea una acción personalizada para un objeto: un botón de la ficha que abre un formulario y, al confirmar, actualiza el registro, llama a un endpoint, corre una automatización o combina las tres. Entra al catálogo como `custom.{id}`.'
       tags: [ Actions ]
       security:
         - apiKey: [ schema:write ]
@@ -16545,6 +16546,7 @@ paths:
                       - subject_type: role
                         subject_id: Ventas
                   visibility: null
+                  workflow: null
                   confirmation:
                     required: true
                     message: ''
@@ -16629,6 +16631,8 @@ paths:
                       - attribute: status
                         value: approved
                         label: Aprobado
+                  workflow:
+                    rule_id: 4f8a2c1e-9b3d-4e7a-8c5f-1d2e3f4a5b6c
                   access:
                     mode: restricted
                     subjects:
@@ -16666,6 +16670,8 @@ paths:
             schema: { $ref: '#/components/schemas/CustomActionInput' }
             example:
               name: Aprobar la empresa
+              workflow:
+                rule_id: 4f8a2c1e-9b3d-4e7a-8c5f-1d2e3f4a5b6c
       responses:
         '200':
           description: Correcto.
@@ -16719,6 +16725,7 @@ paths:
                       - subject_type: role
                         subject_id: Ventas
                   visibility: null
+                  workflow: null
                   confirmation:
                     required: true
                     message: ''
@@ -25542,6 +25549,18 @@ components:
             message:
               type: string
               description: El texto del campo `response_message_path` de la respuesta, hasta 300 caracteres. Falta si la acción no lo pide o la respuesta no lo trae como texto.
+        workflow:
+          type: object
+          description: 'Solo en una acción que corre una automatización y llegó a ese paso: cuál. La automatización corre aparte, después de responder: `done` dice que quedó en marcha, no que terminó. Con `failed`, no se pudo correr y los cambios del registro, si los hubo, ya quedaron.'
+          required: [ rule_id ]
+          properties:
+            rule_id:
+              type: string
+              description: Id de la regla de Automatizaciones.
+              format: uuid
+            name:
+              type: string
+              description: El nombre que tenía la automatización al correr.
         error:
           oneOf:
             - { $ref: '#/components/schemas/ErrorBody' }
@@ -25745,6 +25764,11 @@ components:
                     description: Slug de la propiedad donde se guarda.
                 additionalProperties: true
           additionalProperties: true
+        workflow:
+          description: 'La automatización que corre al ejecutar, después del endpoint y de los cambios del registro. `null`, o la falta del campo en una acción guardada antes de él, es que no corre ninguna.'
+          oneOf:
+            - { $ref: '#/components/schemas/CustomActionWorkflow' }
+            - type: 'null'
         access: { $ref: '#/components/schemas/SubjectAccess' }
         visibility:
           oneOf:
@@ -25776,9 +25800,18 @@ components:
           description: Último cambio.
           format: date-time
       additionalProperties: true
+    CustomActionWorkflow:
+      type: object
+      description: 'La automatización que corre una acción sobre el registro: una regla activa del mismo objeto que se pueda correr a pedido, como «Correr sobre un registro» en Automatizaciones. No sirven las programadas (`schedule`) ni las de validación (`before_*`).'
+      required: [ rule_id ]
+      properties:
+        rule_id:
+          type: string
+          description: Id de la regla de Automatizaciones (`/workflow-rules/{id}`).
+          format: uuid
     CustomActionInput:
       type: object
-      description: Datos para crear o cambiar una acción personalizada. Al crear, `name` es obligatorio. Al cambiar, lo que no viaja queda igual y `null` en `group`, en `submit_label` o en `icon` lo quita. Una acción sin efecto responde `422`.
+      description: Datos para crear o cambiar una acción personalizada. Al crear, `name` es obligatorio. Al cambiar, lo que no viaja queda igual y `null` en `group`, en `submit_label`, en `icon` o en `workflow` lo quita. Una acción sin efecto (no actualiza el registro, no llama a un endpoint ni corre una automatización) responde `422`.
       properties:
         name:
           type: string
@@ -25814,6 +25847,11 @@ components:
           type: object
           description: La llamada a un endpoint.
           additionalProperties: true
+        workflow:
+          description: 'La automatización que corre al ejecutar. `null` la quita. Una regla que no existe, que es de otro objeto, que no está activa o que no se puede correr sobre un registro responde `422`.'
+          oneOf:
+            - { $ref: '#/components/schemas/CustomActionWorkflow' }
+            - type: 'null'
         access: { $ref: '#/components/schemas/SubjectAccess' }
         visibility:
           oneOf:
