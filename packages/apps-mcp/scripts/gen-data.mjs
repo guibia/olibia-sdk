@@ -7,7 +7,10 @@
 //
 // De dónde sale cada cosa:
 //
-//   docs.ts        apps/docs/content/docs/**.mdx, pasadas a Markdown
+//   docs.ts        las páginas de https://olibia.com/docs, pasadas a Markdown.
+//                  Viven en olibia-web (`scripts/lib/olibia-web-docs.mjs` lo
+//                  busca en `OLIBIA_WEB_DIR` o en `../olibia-web`). Sin ese
+//                  repo, las páginas quedan como están en `docs.ts`
 //   api.ts         openapi/olibia-v1.openapi.yaml
 //   catalog.ts     packages/sdk/components.json y los tipos generados del runtime
 //   extensions.ts  el generador de `olibia add` y examples/cobranza
@@ -21,6 +24,9 @@
 //
 // Necesita el CLI compilado (`corepack pnpm --filter @olibia-internal/cli build`):
 // de ahí salen los tipos de lugar y lo que crea `olibia add`.
+//
+// Para traer las páginas de la documentación:
+//   OLIBIA_WEB_DIR=<ruta-a-olibia-web> node scripts/gen-data.mjs
 
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -33,6 +39,7 @@ import { buildCatalog } from './gen/catalog.mjs';
 import { buildDocs } from './gen/docs.mjs';
 import { buildExtensions } from './gen/extensions.mjs';
 import { findForbidden } from './gen/sanitize.mjs';
+import { findOlibiaWebDocs } from '../../../scripts/lib/olibia-web-docs.mjs';
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = resolve(packageRoot, '../..');
@@ -40,7 +47,6 @@ const outDir = join(packageRoot, 'src', 'data', 'generated');
 
 const SOURCES = {
   contract: join(repoRoot, 'openapi', 'olibia-v1.openapi.yaml'),
-  docs: join(repoRoot, 'apps', 'docs'),
   components: join(repoRoot, 'packages', 'sdk', 'components.json'),
   componentTypes: join(repoRoot, 'packages', 'runtime', 'src', 'client', 'components.generated.ts'),
   forms: join(repoRoot, 'packages', 'runtime', 'src', 'client', 'forms.ts'),
@@ -69,11 +75,26 @@ try {
   );
 }
 
+// ── Las páginas ya generadas ────────────────────────────────────────────────
+
+/**
+ * Las páginas que ya tiene `docs.ts`, para cuando el repo de olibia-web no
+ * está a mano. Cada elemento de la lista es un JSON dentro de comillas.
+ */
+const readGeneratedPages = file => {
+  if (!existsSync(file)) fail(`falta ${relative(repoRoot, file)} y no se encontró olibia-web para generarlo: indica su ruta en OLIBIA_WEB_DIR`);
+  const text = readFileSync(file, 'utf8');
+  const list = text.slice(text.indexOf('export const DOC_PAGES'));
+  return [...list.matchAll(/^ {2}("(?:[^"\\]|\\.)*"),?$/gmu)].map(match => JSON.parse(JSON.parse(match[1])));
+};
+
 // ── Los datos ───────────────────────────────────────────────────────────────
 
 const contractText = readFileSync(SOURCES.contract, 'utf8');
 const api = buildApi(YAML.parse(contractText));
-const docs = await buildDocs({ docsRoot: SOURCES.docs, api: api.data });
+const webDocs = findOlibiaWebDocs(repoRoot);
+if (!webDocs) say('aviso: no se encontró olibia-web (`OLIBIA_WEB_DIR` o `../olibia-web`): las páginas de la documentación quedan como están en docs.ts');
+const docs = webDocs ? await buildDocs({ ...webDocs, api: api.data }) : { pages: readGeneratedPages(join(outDir, 'docs.ts')), warnings: [] };
 const catalog = buildCatalog({ componentsFile: SOURCES.components, typesFile: SOURCES.componentTypes, formsFile: SOURCES.forms });
 const extensions = buildExtensions({ exampleDir: SOURCES.example, cli });
 const actions = buildActions({ pages: docs.pages });
@@ -118,7 +139,7 @@ const { components, ...catalogIndex } = catalog;
 const { kinds, ...extensionFacts } = extensions;
 
 const outputs = new Map([
-  ['docs.ts', [header('apps/docs/content/docs'), many('DOC_PAGES', 'Las páginas de la documentación, en el orden del menú.', docs.pages)].join('\n')],
+  ['docs.ts', [header('las páginas de https://olibia.com/docs (olibia-web)'), many('DOC_PAGES', 'Las páginas de la documentación, en el orden del menú.', docs.pages)].join('\n')],
   [
     'api.ts',
     [

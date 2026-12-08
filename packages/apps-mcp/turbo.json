@@ -5,11 +5,7 @@
     "build": {
       "inputs": [
         "$TURBO_DEFAULT$",
-        "../../apps/docs/content/**",
-        "../../apps/docs/lib/markdown.ts",
-        "../../apps/docs/lib/navigation.ts",
-        "../../apps/docs/lib/site.ts",
-        "../../apps/docs/lib/api/**",
+        "../../scripts/lib/olibia-web-docs.mjs",
         "../../openapi/**",
         "../../packages/sdk/components.json",
         "../../packages/sdk/package.json",
@@ -17,7 +13,8 @@
         "../../packages/runtime/src/client/forms.ts",
         "../../examples/cobranza/src/**"
       ],
-      "outputs": ["dist/**", "src/data/generated/**"]
+      "outputs": ["dist/**", "src/data/generated/**"],
+      "env": ["OLIBIA_WEB_DIR"]
     },
     "test": {
       "dependsOn": ["^build", "build"]

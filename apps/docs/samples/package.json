@@ -1,7 +1,0 @@
-{
-  "name": "docs-samples",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Las muestras de código de la documentación, como una app de Olibia: así se revisan con el mismo comando que cualquier app",
-  "type": "module"
-}

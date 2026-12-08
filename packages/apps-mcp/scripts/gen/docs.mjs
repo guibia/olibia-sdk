@@ -1,11 +1,14 @@
-// Convierte las páginas del sitio de documentación (`apps/docs/content/docs`)
+// Convierte las páginas del sitio de documentación (https://olibia.com/docs)
 // en Markdown, con su título, su resumen y su ruta. Es lo que consultan
 // `search_docs` y `fetch_doc`.
 //
-// El paso de MDX a Markdown es el mismo del sitio (`apps/docs/lib/markdown.ts`,
-// que sirve cada página como `/<ruta>.md`). La diferencia está en la
-// referencia de la API: acá cada operación queda en una línea, y su detalle se
-// pide con `get_api_operation`.
+// El sitio vive en el repo de olibia-web, en su módulo `developer-docs`
+// (`scripts/lib/olibia-web-docs.mjs` lo encuentra): de ahí salen las páginas
+// (`content/docs`), el menú (`models/navigation.ts`) y el paso de MDX a
+// Markdown (`utils/mdxToMarkdown.ts`, el mismo con el que el sitio sirve cada
+// página como `/docs/<ruta>.md`). La diferencia está en la referencia de la
+// API: acá cada operación queda en una línea, y su detalle se pide con
+// `get_api_operation`.
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -43,8 +46,11 @@ const propertyOf = (object, name) =>
     property => ts.isPropertyAssignment(property) && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) && property.name.text === name
   )?.initializer;
 
+/** El nombre de la lista del menú en `models/navigation.ts`. */
+const NAVIGATION_NAMES = new Set(['DOCS_NAVIGATION', 'navigation']);
+
 /**
- * Los grupos del menú con sus páginas, leídos de `lib/navigation.ts` sin
+ * Los grupos del menú con sus páginas, leídos de `models/navigation.ts` sin
  * ejecutarlo. Si el archivo cambia de forma, devuelve una lista vacía y las
  * páginas se agrupan por su carpeta.
  */
@@ -57,7 +63,13 @@ export const readNavigation = navigationFile => {
   }
   let array;
   const visit = node => {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === 'navigation' && node.initializer && ts.isArrayLiteralExpression(node.initializer)) {
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      NAVIGATION_NAMES.has(node.name.text) &&
+      node.initializer &&
+      ts.isArrayLiteralExpression(node.initializer)
+    ) {
       array = node.initializer;
     }
     if (!array) ts.forEachChild(node, visit);
@@ -112,17 +124,30 @@ const createPlacer = navigation => {
 
 // ── De MDX a Markdown ───────────────────────────────────────────────────────
 //
-// El sitio ya sabe pasar una página a Markdown (`apps/docs/lib/markdown.ts`,
-// lo que sirve como `/<ruta>.md`). Se usa ese mismo código, compilado al
-// vuelo: así una pieza nueva del sitio se traduce acá igual que allá. Si no se
-// puede cargar, queda la copia de este archivo, que cubre las piezas básicas.
+// El sitio ya sabe pasar una página a Markdown (`utils/mdxToMarkdown.ts`, lo
+// que sirve como `/docs/<ruta>.md`). Se usa ese mismo código, compilado al
+// vuelo: así una pieza nueva del sitio se traduce acá igual que allá, con los
+// enlaces bajo `/docs`. Si no se puede cargar, queda la copia de este archivo,
+// que cubre las piezas básicas.
 
-/** Compila `lib/markdown.ts` del sitio y devuelve su `mdxToMarkdown`, o `null` si no se puede. */
-export const loadSiteConverter = async docsRoot => {
+/** Lo que se compila: el paso a Markdown y los datos del sitio que pide. */
+const CONVERTER_ENTRY = [
+  "export { mdxToMarkdown } from './utils/mdxToMarkdown';",
+  "export { DOCS_API_STATUS, DOCS_SITE } from './models/site';"
+].join('\n');
+
+/**
+ * Compila el paso a Markdown del sitio y devuelve una función que pasa una
+ * página, o `null` si no se puede.
+ *
+ * @param {object} input
+ * @param {string} input.moduleDir  La carpeta del módulo `developer-docs` de olibia-web.
+ * @param {{ name: string, description: string }[]} input.scopes  Los alcances del contrato.
+ */
+export const loadSiteConverter = async ({ moduleDir, scopes }) => {
   try {
     const result = await build({
-      absWorkingDir: docsRoot,
-      entryPoints: [join(docsRoot, 'lib', 'markdown.ts')],
+      stdin: { contents: CONVERTER_ENTRY, resolveDir: moduleDir, sourcefile: 'site-markdown.ts', loader: 'ts' },
       bundle: true,
       write: false,
       format: 'esm',
@@ -133,7 +158,9 @@ export const loadSiteConverter = async docsRoot => {
     const code = result.outputFiles[0]?.text;
     if (!code) return null;
     const module = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
-    return typeof module.mdxToMarkdown === 'function' ? module.mdxToMarkdown : null;
+    if (typeof module.mdxToMarkdown !== 'function') return null;
+    const options = { scopes, apiStatus: module.DOCS_API_STATUS, previewNote: module.DOCS_SITE?.previewNote ?? '' };
+    return source => module.mdxToMarkdown(source, options);
   } catch {
     return null;
   }
@@ -269,12 +296,17 @@ const headingsOf = markdown =>
     .split(/(^```[\s\S]*?^```[ \t]*$)/m)
     .flatMap((segment, index) => (index % 2 === 1 ? [] : [...segment.matchAll(/^#{2,3} (.+)$/gm)].map(match => match[1].trim())));
 
-export const buildDocs = async ({ docsRoot, api }) => {
-  const contentDir = join(docsRoot, 'content', 'docs');
-  const navigationFile = join(docsRoot, 'lib', 'navigation.ts');
+/**
+ * @param {object} input
+ * @param {string} input.moduleDir       La carpeta del módulo `developer-docs` de olibia-web.
+ * @param {string} input.contentDir      Sus páginas (`content/docs`).
+ * @param {string} input.navigationFile  Su menú (`models/navigation.ts`).
+ * @param {object} input.api             El índice de la API de este paquete.
+ */
+export const buildDocs = async ({ moduleDir, contentDir, navigationFile, api }) => {
   const warnings = [];
-  const convert = await loadSiteConverter(docsRoot);
-  if (!convert) warnings.push('no se pudo cargar el paso a Markdown del sitio (apps/docs/lib/markdown.ts): se usa la copia de respaldo');
+  const convert = await loadSiteConverter({ moduleDir, scopes: api.scopes });
+  if (!convert) warnings.push('no se pudo cargar el paso a Markdown del sitio (utils/mdxToMarkdown.ts): se usa la copia de respaldo');
   const navigation = readNavigation(navigationFile);
   if (navigation.length === 0) warnings.push('no se pudo leer el menú del sitio: las páginas se agrupan por su carpeta');
   const place = createPlacer(navigation);
@@ -284,7 +316,7 @@ export const buildDocs = async ({ docsRoot, api }) => {
     const path = pathOf(contentDir, file);
     const source = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
     const frontmatter = FRONTMATTER.exec(source);
-    const data = frontmatter ? parseFrontmatter(frontmatter[1] ?? '', relative(docsRoot, file), warnings) : {};
+    const data = frontmatter ? parseFrontmatter(frontmatter[1] ?? '', `content/docs/${relative(contentDir, file)}`, warnings) : {};
     if (typeof data.title !== 'string' || typeof data.description !== 'string') {
       throw new Error(`${relative(process.cwd(), file)}: la página no tiene \`title\` y \`description\` en su encabezado`);
     }

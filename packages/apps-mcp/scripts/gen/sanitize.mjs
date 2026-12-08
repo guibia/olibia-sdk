@@ -2,7 +2,7 @@
 // del MCP Olibia: Creador de Apps. El contrato lo escriben equipos internos
 // y sus descripciones nombran tickets, épicas, documentos y equipos: nada de
 // eso llega a un agente. Son las mismas reglas con las que el sitio de
-// documentación arma la referencia (`apps/docs/scripts/gen-api/sanitize.mjs`).
+// documentación arma la referencia (`scripts/lib/contract-sanitize.mjs`).
 
 // `\b` no reconoce una letra con tilde como parte de una palabra: «épica» se
 // delimita a mano.

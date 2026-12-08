@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Trae el contrato de la API de olibia-web a `openapi/` como una **copia
 // pública**: el mismo contrato, sin lo que solo le sirve al equipo que lo
-// escribe. De esa copia salen la referencia de la API del sitio de
-// documentación y el contrato que el sitio sirve (`pnpm --filter docs
-// gen:api`), y los datos del MCP Olibia: Creador de Apps.
+// escribe. De esa copia salen los datos del MCP Olibia: Creador de Apps
+// (`corepack pnpm --filter @olibia-internal/apps-mcp gen:data`) y la
+// referencia de la API del sitio de documentación (https://olibia.com/docs),
+// que vive en olibia-web: allá se copia y se regenera.
 //
 // Qué quita al copiar:
 //
@@ -71,17 +72,17 @@ export const hashOf = content => createHash('sha256').update(content).digest('he
 
 const hashLineOf = hash => `${hash}  ${FILE_NAME}\n`;
 
-// El analizador de YAML y el limpiador de textos son los del sitio de
-// documentación: la copia y la referencia se limpian con las mismas reglas.
-const docsDir = join(repoRoot, 'apps', 'docs');
+// El limpiador de textos es el mismo con el que el sitio de documentación
+// arma la referencia: la copia y la referencia se limpian con las mismas
+// reglas. El analizador de YAML es el del MCP.
 const loadTools = async () => {
   let yaml;
   try {
-    yaml = createRequire(join(docsDir, 'package.json'))('yaml');
+    yaml = createRequire(join(repoRoot, 'packages', 'apps-mcp', 'package.json'))('yaml');
   } catch {
     fail('falta instalar las dependencias: corre `corepack pnpm install` en la raíz');
   }
-  const sanitize = await import(new URL('../apps/docs/scripts/gen-api/sanitize.mjs', import.meta.url).href);
+  const sanitize = await import(new URL('./lib/contract-sanitize.mjs', import.meta.url).href);
   return { yaml, sanitize };
 };
 
@@ -220,7 +221,7 @@ if (args.includes('--check')) {
   if (hashOf(expected.text) !== copyHash) {
     fail(
       'la copia quedó vieja: el contrato de olibia-web cambió. ' +
-        'Corre `node scripts/sync-openapi.mjs` y después `pnpm --filter docs gen:api`'
+        'Corre `node scripts/sync-openapi.mjs` y después `corepack pnpm --filter @olibia-internal/apps-mcp gen:data`'
     );
   }
   say(`la copia está al día y se puede publicar (${copyHash.slice(0, 12)})`);
@@ -272,5 +273,7 @@ if (problems.length > 0) {
   );
   process.exitCode = 1;
 } else {
-  say('ahora corre `pnpm --filter docs gen:api` para regenerar la referencia de la API');
+  say(
+    'ahora corre `corepack pnpm --filter @olibia-internal/apps-mcp gen:data` y copia el contrato al sitio de documentación de olibia-web, que regenera su referencia de la API'
+  );
 }

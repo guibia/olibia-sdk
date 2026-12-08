@@ -2,7 +2,7 @@
   "name": "olibia-sdk-monorepo",
   "version": "0.0.0",
   "private": true,
-  "description": "SDK, CLI, MCP Olibia: Creador de Apps y documentación para construir apps en Olibia",
+  "description": "SDK, CLI y MCP Olibia: Creador de Apps para construir apps en Olibia. La documentación está en https://olibia.com/docs",
   "license": "MIT",
   "packageManager": "pnpm@10.30.3",
   "engines": {

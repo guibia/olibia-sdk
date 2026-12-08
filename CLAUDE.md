@@ -1,9 +1,11 @@
 # CLAUDE.md - olibia-sdk
 
-Repo del SDK de Olibia: el paquete `olibia`, su CLI, el MCP Olibia: Creador de Apps, las
-plantillas y el sitio de documentación. Es **público**: acá va solo lo del
-SDK. El anfitrión, que carga y pinta las apps, vive en el repo privado de
-Olibia.
+Repo del SDK de Olibia: el paquete `olibia`, su CLI, el MCP Olibia: Creador de Apps y las
+plantillas. Es **público**: acá va solo lo del SDK. El anfitrión, que carga
+y pinta las apps, vive en el repo privado de Olibia, igual que el sitio de
+documentación (https://olibia.com/docs): este repo lee sus páginas para los
+datos del MCP y para revisar las muestras de código
+(`scripts/lib/olibia-web-docs.mjs`).
 
 ## Reglas
 
@@ -36,7 +38,11 @@ packages/
 templates/default/ la app que crea `create-olibia` (con AGENTS.md, CLAUDE.md,
                    .mcp.json y el skill `olibia-apps`).
 examples/cobranza/ app de ejemplo que usa todos los lugares.
-apps/docs/         sitio de documentación (Next + Fumadocs).
+examples/docs-samples/
+                   las muestras de código de la documentación, como una app.
+                   `corepack pnpm --filter docs-samples check` las valida y
+                   revisa que cada bloque de código de las páginas salga de
+                   un archivo de verdad.
 openapi/           copia sincronizada del contrato de la API.
 catalog/           copia sincronizada del manifiesto de componentes.
 ```

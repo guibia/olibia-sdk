@@ -6,6 +6,15 @@ y en el buscador.
 
 > En construcción. Todavía no hay una versión publicada.
 
+## Documentación
+
+Todo lo del SDK, la API y el MCP está en **[olibia.com/docs](https://olibia.com/docs)**:
+
+- [Guía de inicio](https://olibia.com/docs/start-guide)
+- [Tu primera app](https://olibia.com/docs/sdk/first-app)
+- [Referencia de la API](https://olibia.com/docs/api/reference)
+- [MCP para construir](https://olibia.com/docs/ai/apps-mcp)
+
 ## Empezar
 
 ```bash
@@ -26,7 +35,7 @@ npm run dev
 | `packages/protocol` | El contrato entre la app y Olibia |
 | `templates/default` | La app con la que empiezas |
 | `examples/cobranza` | Un ejemplo que usa todos los lugares |
-| `apps/docs` | El sitio de documentación |
+| `examples/docs-samples` | Las muestras de código de la documentación, revisadas contra el SDK |
 
 ## Desarrollo
 

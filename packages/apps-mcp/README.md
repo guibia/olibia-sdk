@@ -8,8 +8,8 @@ Es un servidor de [MCP](https://modelcontextprotocol.io) para construir. No
 lee ni cambia datos del CRM: eso es del MCP Olibia, que es otro servidor.
 
 Paquete interno: `@olibia-internal/apps-mcp`. No se publica solo: viaja
-dentro del paquete `olibia`, y el sitio de documentación sirve su versión
-remota.
+dentro del paquete `olibia`, y el sitio de documentación
+([olibia.com/docs](https://olibia.com/docs)) sirve su versión remota.
 
 ## Para qué sirve
 
@@ -72,13 +72,13 @@ raíz de la app). Solo necesita el paquete `olibia` instalado; no usa la red.
 Con la variable de entorno `OLIBIA_DOCS_URL` (la dirección pública del sitio
 de documentación), `fetch_doc` devuelve además la dirección de cada página.
 
-### Remoto, en `/mcp`
+### Remoto, en `olibia.com/docs/mcp`
 
-El sitio de documentación sirve el MCP Olibia: Creador de Apps en su
-ruta `/mcp` (`apps/docs/app/mcp/route.ts`). En Claude Code:
+El sitio de documentación sirve el MCP Olibia: Creador de Apps en
+`https://olibia.com/docs/mcp`. En Claude Code:
 
 ```bash
-claude mcp add --transport http olibia-apps https://<sitio de documentación>/mcp
+claude mcp add --transport http olibia-apps https://olibia.com/docs/mcp
 ```
 
 En Cursor, en `.cursor/mcp.json`:
@@ -86,13 +86,13 @@ En Cursor, en `.cursor/mcp.json`:
 ```json
 {
   "mcpServers": {
-    "olibia-apps": { "url": "https://<sitio de documentación>/mcp" }
+    "olibia-apps": { "url": "https://olibia.com/docs/mcp" }
   }
 }
 ```
 
-Si el sitio conoce su dirección pública (la variable `NEXT_PUBLIC_SITE_URL`),
-`fetch_doc` devuelve además la dirección de cada página.
+`fetch_doc` devuelve además la dirección de cada página, en el sitio desde el
+que se le habla.
 
 El remoto no guarda sesiones: cada pedido se atiende solo. Por eso acepta
 solo `POST` (un `GET` o un `DELETE` responden `405`) y responde con JSON, sin
@@ -326,7 +326,7 @@ servidor. Los genera `scripts/gen-data.mjs` al compilar el paquete, en
 
 | Módulo | Qué trae | De dónde sale |
 | --- | --- | --- |
-| `docs.ts` | Las páginas de la documentación en Markdown, con su título, su resumen, su ruta y su grupo del menú | `apps/docs/content/docs/**.mdx`. El paso a Markdown es el del sitio (`apps/docs/lib/markdown.ts`), compilado al vuelo |
+| `docs.ts` | Las páginas de la documentación en Markdown, con su título, su resumen, su ruta y su grupo del menú | Las páginas de [olibia.com/docs](https://olibia.com/docs), que viven en el repo de Olibia (olibia-web). El paso a Markdown es el del sitio, compilado al vuelo. Sin ese repo al lado, quedan como están |
 | `catalog.ts` | Los componentes con sus propiedades y sus tipos, los controles de formulario, las reglas de diseño, los íconos, los formatos y los operadores de filtro | `packages/sdk/components.json` y los tipos generados del runtime (`components.generated.ts`, `forms.ts`) |
 | `api.ts` | Las operaciones de la API con sus parámetros, sus esquemas sin expandir, sus errores y sus ejemplos; los esquemas con nombre; los grupos, los alcances y los tipos de evento | `openapi/olibia-v1.openapi.yaml` |
 | `extensions.ts` | Las dos muestras de cada lugar y los ids reservados de las pestañas | El generador de `olibia add` y `examples/cobranza` |
@@ -341,6 +341,15 @@ corepack pnpm --filter @olibia-internal/apps-mcp gen:data --report   # lista lo 
 
 Necesita el CLI compilado: de ahí salen los tipos de lugar y lo que crea
 `olibia add`. `build` lo corre siempre antes de compilar.
+
+Las páginas de la documentación se leen del repo de olibia-web, que se busca
+en `OLIBIA_WEB_DIR` o en `../olibia-web` (`scripts/lib/olibia-web-docs.mjs`,
+en la raíz). Sin él, por ejemplo en CI, `docs.ts` queda como está y el resto
+se genera igual:
+
+```bash
+OLIBIA_WEB_DIR=../olibia-web corepack pnpm --filter @olibia-internal/apps-mcp gen:data
+```
 
 Lo que no llega a los datos:
 
@@ -380,12 +389,13 @@ herramientas coincida con las que el servidor ofrece.
   así.
 
 El servidor remoto es otro archivo, `dist/bundle/remote/remote.js`, que no
-importa nada de Node. Lo usa el sitio de documentación:
+importa nada de Node. El sitio de documentación, en olibia-web, lleva una
+copia de ese archivo y lo usa así:
 
 ```ts
 import { createRemoteHandler } from '@olibia-internal/apps-mcp/remote';
 
-const handler = createRemoteHandler({ siteUrl: 'https://<sitio de documentación>' });
+const handler = createRemoteHandler({ siteUrl: 'https://olibia.com/docs' });
 
 export { handler as GET, handler as POST, handler as DELETE, handler as OPTIONS };
 ```
